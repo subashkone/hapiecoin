@@ -531,7 +531,7 @@ export function AutopilotPage() {
                           <>
                             <span className={cn("num", back.mean > 0 ? "text-profit" : back.mean < 0 ? "text-loss" : "")}>{fmtMoney(back.mean, money, { signed: true })} {back.per === "expiry" ? "an" : "a"} {back.per}</span>
                             <span className="text-muted-foreground">{back.positivePct}% won · worst {fmtMoney(back.worst, money, { signed: true })}</span>
-                            <span className="text-muted-foreground" data-testid="autopilot-card-basis">{catalogue.isSaved(p.id) ? `${back.samples} trades tested · figures entered by hand: ${back.basis}` : (back.basis ?? `${back.samples} ${back.per === "expiry" ? "expirie" : back.per}s tested`)}</span>
+                            <span className="text-muted-foreground" data-testid="autopilot-card-basis">{catalogue.isSaved(p.id) ? `${back.samples} trades tested · ${catalogue.figuresFromApp(p.id) ? "run in the app" : "figures entered by hand"}: ${back.basis}` : (back.basis ?? `${back.samples} ${back.per === "expiry" ? "expirie" : back.per}s tested`)}</span>
                           </>
                         ) : (
                           <span className="text-muted-foreground">Recorded per coin, under Now</span>

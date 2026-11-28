@@ -135,6 +135,16 @@ describe("HC-TR-279 saved strategies on the Autopilot screen", () => {
     expect(screen.getByTestId("autopilot-gone").textContent).toBe("2 strategies you had on are no longer offered and have stopped entering");
   });
 
+  it("HC-TR-317 a saved strategy whose figures are a backtest run in the app says so on its card, never that they were entered by hand", async () => {
+    publish("sv_typed");
+    publish("sv_app", { backtest: { ...FIGURES, basis: "HapieCoin backtest, 2026-07-30 to 2026-11-27", run: { id: "bt_1", from: "2026-07-30", to: "2026-11-27", resolution: "5m" as const, notes: [] } } });
+    renderWithProviders(<AutopilotPage />);
+    await ready();
+    const basis = (id: string) => within(cardOf(id)!).getByTestId("autopilot-card-basis").textContent;
+    expect(basis("sv_app")).toBe(`${FIGURES.samples} trades tested · run in the app: HapieCoin backtest, 2026-07-30 to 2026-11-27`);
+    expect(basis("sv_typed")).toBe(`${FIGURES.samples} trades tested · figures entered by hand: ${FIGURES.basis}`);
+  });
+
   it("HC-TR-284 a saved strategy with exits on the whole trade reads with them, in its tags, its line and its sentences, and never as held to expiry", async () => {
     const SPREAD = { ...DAILY, fromHourUtc: 0, toHourUtc: 24, oncePerExpiry: true, minDte: 14, maxDte: 400, legs: [{ kind: "call", side: "buy", by: "strikes", value: 0 }, { kind: "call", side: "sell", by: "strikes", value: 2 }] };
     publish("sv_spread", { name: "Call spread on the trend", definition: SavedDefinition.parse({ ...SPREAD, exits: { targetOfMax: 0.5, stopOfMax: 0.5, timeStopDte: 2 } }) });

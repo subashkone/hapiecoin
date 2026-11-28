@@ -9709,6 +9709,21 @@
   "evidence": "ADR-158 (28 Nov 2026): apps/api/src/rules-engine.ts (coversSold, the exit loop), apps/api/src/routes/strategies.ts (POST /v1/strategies/{id}/close); tests: apps/api/src/autopilot-live.test.ts HC-TR-316 (four tests), apps/api/src/rules-engine.test.ts (a bought call beside a refused sold put is still sold)"
  },
  {
+  "id": "HC-TR-317",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/autopilot",
+  "screen": "Trading · Autopilot",
+  "feature": "Autopilot: a saved strategy's card says whether its backtest figures were run in the app or entered by hand",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (schema, web) + component (web)",
+  "acceptance": "On the Autopilot screen the backtest line of a saved strategy reads \"run in the app\" when its figures are a run of the app's own backtest, and \"figures entered by hand\" when an admin typed them. Before, it read \"entered by hand\" for every saved strategy. The note on the strategy's trials says the same",
+  "evidence": "28 Nov 2026 (GAPS #194): apps/web/src/lib/strategy/autopilot-catalogue.ts (figuresFromApp), apps/web/src/components/autopilot/AutopilotPage.tsx (autopilot-card-basis), packages/schema/src/autopilot-saved.ts (savedPlaybookOf trials.note); tests: apps/web/src/components/autopilot/autopilot-saved.test.tsx HC-TR-317, apps/web/src/lib/strategy/autopilot-catalogue.test.ts HC-TR-279, packages/schema/src/autopilot-saved.test.ts HC-TR-288"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",
