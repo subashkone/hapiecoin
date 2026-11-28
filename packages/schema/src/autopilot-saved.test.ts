@@ -288,6 +288,10 @@ describe("HC-TR-288 figures computed in the app (ADR-144)", () => {
     expect(claim(typed)).toBe("$12.4 a day on 106 trades, 71 % of them positive, worst -$180 (USD, figures entered by hand).");
     expect(claim({ ...typed, run: origin })).toBe("$12.4 a day on 106 trades, 71 % of them positive, worst -$180 (USD, backtested in the app on 5-minute prices, 2026-08-01 to 2026-11-20).");
     expect(claim({ ...typed, run: { ...origin, resolution: "1h" } })).toContain("backtested in the app on hourly prices, 2026-08-01 to 2026-11-20");
+    // HC-TR-317: the note on its trials says the same, never "entered by hand" for a run in the app
+    const note = (backtest: object | null) => savedPlaybookOf({ id: "sv_a", name: "A", summary: "s", definition: SavedDefinition.parse(daily), backtest: backtest === null ? null : SavedBacktest.parse(backtest) }).trials.note;
+    expect([note(typed), note(null)]).toEqual(Array(2).fill("Saved in the strategy builder; its backtest figures are entered by hand"));
+    expect(note({ ...typed, run: origin })).toBe("Saved in the strategy builder; its backtest figures are a run of the backtest in the app");
     expect(claim(null)).toBe("No backtest entered.");
   });
 

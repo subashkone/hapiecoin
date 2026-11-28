@@ -256,7 +256,7 @@ export function savedPlaybookOf(row: { id: string; name: string; summary: string
     assets: d.assets,
     // never judged by the daily record: Autopilot's own results are its record
     thresholds: { minTrades: Number.MAX_SAFE_INTEGER, netPositive: true, outOfSamplePositive: true },
-    trials: { count: 1, note: "Saved in the strategy builder; its backtest figures are entered by hand" },
+    trials: { count: 1, note: b?.run ? "Saved in the strategy builder; its backtest figures are a run of the backtest in the app" : "Saved in the strategy builder; its backtest figures are entered by hand" },
     control: false,
     clock: { fromHourUtc: d.fromHourUtc, toHourUtc: d.toHourUtc, weekdayUtc: d.weekdayUtc, cadence: d.cadence === "monthly" ? "monthly" : undefined, oncePerExpiry: d.oncePerExpiry || undefined, window: d.cadence === "weekly" ? `${WEEKDAYS[savedIstWeekday(d.weekdayUtc!, d.fromHourUtc)]}s, ${savedWindowText(d)}` : savedWindowText(d), describe: savedEntryText(d), maxDte: d.maxDte, venues: d.venues, moveSide: d.moveSide, ...clockExits },
   };

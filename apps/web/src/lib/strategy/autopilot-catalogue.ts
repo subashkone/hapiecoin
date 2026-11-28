@@ -13,8 +13,10 @@ export interface AutopilotCatalogue {
   cadenceOf: (playbookId: string | null | undefined) => PlaybookCadence | null;
   /** The backtest figures of a strategy: the built-in table, or the figures an admin entered for a saved one. */
   backtestOf: (playbookId: string) => PlaybookBacktest | undefined;
-  /** Whether a strategy was built in the app (its figures are entered by hand, and say so). */
+  /** Whether a strategy was built in the app (its card says where its figures come from). */
   isSaved: (playbookId: string) => boolean;
+  /** HC-TR-317: whether a saved strategy's figures are a backtest run in the app (ADR-144), not figures an admin typed. */
+  figuresFromApp: (playbookId: string) => boolean;
 }
 
 function build(saved: readonly SavedCard[]): AutopilotCatalogue {
@@ -23,6 +25,7 @@ function build(saved: readonly SavedCard[]): AutopilotCatalogue {
   const byId = new Map<string, Playbook>([...AUTOPILOT_PLAYBOOKS.map((p): [string, Playbook] => [p.id, p]), ...mine.map((m): [string, Playbook] => [m.card.id, m.playbook])]);
   const figures = new Map(mine.filter((m) => m.card.backtest !== null).map((m): [string, PlaybookBacktest] => [m.card.id, m.card.backtest!]));
   const savedIds = new Set(mine.map((m) => m.card.id));
+  const fromApp = new Set(mine.filter((m) => m.card.backtest?.run !== undefined).map((m) => m.card.id));
   const find = (playbookId: string | null | undefined) => (playbookId ? byId.get(playbookId) : undefined);
   return {
     tradable: mine.some((m) => m.card.usable) ? [...AUTOPILOT_PLAYBOOKS, ...mine.filter((m) => m.card.usable).map((m) => m.playbook)] : AUTOPILOT_PLAYBOOKS,
@@ -34,6 +37,7 @@ function build(saved: readonly SavedCard[]): AutopilotCatalogue {
     },
     backtestOf: (playbookId) => figures.get(playbookId) ?? playbookBacktest(playbookId),
     isSaved: (playbookId) => savedIds.has(playbookId),
+    figuresFromApp: (playbookId) => fromApp.has(playbookId),
   };
 }
 

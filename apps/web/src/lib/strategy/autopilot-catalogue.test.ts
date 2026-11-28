@@ -33,6 +33,10 @@ describe("HC-TR-279 the Autopilot catalogue of one trader", () => {
     expect(c.backtestOf("sv_a")).toMatchObject({ mean: 12.4, per: "day", samples: 106, basis: "autopilot-study" });
     expect(c.backtestOf("sv_w")).toBeUndefined();
     expect([c.isSaved("sv_a"), c.isSaved(BUILT_IN.id)]).toEqual([true, false]);
+    // HC-TR-317: typed figures are not a run in the app, and a built-in strategy has neither
+    expect([c.figuresFromApp("sv_a"), c.figuresFromApp(BUILT_IN.id), c.figuresFromApp("sv_w")]).toEqual([false, false, false]);
+    const ran = catalogueOf([card({ id: "sv_run", backtest: { mean: 2.83, per: "day", positivePct: 94.2, worst: -35.06, samples: 120, basis: "HapieCoin backtest", run: { id: "bt_1", from: "2026-07-30", to: "2026-11-27", resolution: "5m" as const, notes: [] } } })]);
+    expect(ran.figuresFromApp("sv_run")).toBe(true);
   });
 
   it("HC-TR-279 one the trader can no longer switch on is not offered, and keeps its name", () => {
