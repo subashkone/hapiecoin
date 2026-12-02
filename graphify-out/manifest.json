@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "mockup-v2/features/00-chrome.json": {
-    "mtime": 1795842674.3181684,
-    "seen": 1795857745.4440536,
-    "ast_hash": "17d81e469d0ff4acd7889a2364f858eb",
+    "mtime": 1796231715.7193165,
+    "seen": 1796231870.7030413,
+    "ast_hash": "ff1fab13bdb16f32d617eee8e02cd786",
     "semantic_hash": ""
   },
   "mockup-v2/features/10-public.json": {
@@ -318,21 +318,21 @@
     "semantic_hash": ""
   },
   "spec/traceability.json": {
-    "mtime": 1795867295.4993541,
-    "seen": 1795867379.9163132,
-    "ast_hash": "da730c55be4809c896253d940fe3cf31",
+    "mtime": 1796231716.1028943,
+    "seen": 1796231870.774395,
+    "ast_hash": "c4e2a9013b2919cbece1ceba45fe97d5",
     "semantic_hash": ""
   },
   "GAPS.md": {
-    "mtime": 1795867295.3717604,
-    "seen": 1795867379.9192977,
-    "ast_hash": "70ccfb99733396dcb505c8c76a30ba7a",
+    "mtime": 1796232065.075132,
+    "seen": 1796232314.7023244,
+    "ast_hash": "420606dae961eee485b491c99d56ece7",
     "semantic_hash": ""
   },
   "docs/DECISIONS.md": {
-    "mtime": 1795862517.4683993,
-    "seen": 1795867379.9207697,
-    "ast_hash": "691036c14d959a975ecfaf690a1b9fd5",
+    "mtime": 1796232065.0740862,
+    "seen": 1796232314.7033207,
+    "ast_hash": "bf2d37bd4115e0c7359a311cf002f5e6",
     "semantic_hash": ""
   },
   "mockup-clone/CLONE-BRIEF.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "spec/hapiecoin-build-spec.html": {
-    "mtime": 1795867295.5095565,
-    "seen": 1795867379.9381194,
-    "ast_hash": "7a904c93dfe6f2d3753850a3cacfefd2",
+    "mtime": 1796231716.1198697,
+    "seen": 1796231870.8241005,
+    "ast_hash": "3b1c7568ab65d28041c946a6cb0706de",
     "semantic_hash": ""
   },
   ".claude/hooks/_lib.js": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   ".claude/memory/activeContext.md": {
-    "mtime": 1795867295.3836741,
-    "seen": 1795867379.9178667,
-    "ast_hash": "ef431d5d0eb1cf836e7107c5e240e8d7",
+    "mtime": 1796231715.7399926,
+    "seen": 1796231870.7773936,
+    "ast_hash": "55299d1dfbfadfe5ca2861ad963a0851",
     "semantic_hash": ""
   },
   ".claude/memory/productContext.md": {
@@ -5460,9 +5460,9 @@
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
-    "mtime": 1795862517.47499,
-    "seen": 1795867379.9207697,
-    "ast_hash": "362d998f9ad45f873f578d0b8e1a11b4",
+    "mtime": 1796231715.7389922,
+    "seen": 1796231870.786398,
+    "ast_hash": "62c7baa87763f177148f34873bbf4c9c",
     "semantic_hash": ""
   },
   "docs/deploy.md": {
@@ -6576,9 +6576,9 @@
     "semantic_hash": ""
   },
   "docs/BACKLOG.md": {
-    "mtime": 1795867295.732637,
-    "seen": 1795867379.9207697,
-    "ast_hash": "2d06c2a9bf0de85c5bf515447fbb6718",
+    "mtime": 1796232195.5311296,
+    "seen": 1796232314.7033207,
+    "ast_hash": "9ccb46476aca7daeefcb4fe1687586c1",
     "semantic_hash": ""
   },
   "docs/GO-LIVE-READINESS.md": {
@@ -6588,86 +6588,86 @@
     "semantic_hash": ""
   },
   "docs/guide/01-public-site.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.304609,
+    "seen": 1796231870.792554,
     "ast_hash": "1953b5f8cd7b4fb0848193745f8a7bdc",
     "semantic_hash": ""
   },
   "docs/guide/02-workspace-and-settings.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
-    "ast_hash": "cd6c4e8c724d9a46f8537e71f53cfde0",
+    "mtime": 1796231716.306807,
+    "seen": 1796231870.792554,
+    "ast_hash": "0da3eff9fb6d81efeabb81444f806e56",
     "semantic_hash": ""
   },
   "docs/guide/03-chain-and-analysis.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3089113,
+    "seen": 1796231870.792554,
     "ast_hash": "0e1ece556c096f8d2e0c228b1eb8a42f",
     "semantic_hash": ""
   },
   "docs/guide/04-builder-templates-wizard.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3101728,
+    "seen": 1796231870.792554,
     "ast_hash": "a394ba689669f798168cd30629b526de",
     "semantic_hash": ""
   },
   "docs/guide/05-paper-and-live-trading.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3131719,
+    "seen": 1796231870.792554,
     "ast_hash": "6baeb17cf4417b891487dda1121d24dd",
     "semantic_hash": ""
   },
   "docs/guide/06-adjustment-workbench.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3131719,
+    "seen": 1796231870.792554,
     "ast_hash": "4f573e3a4cb13e13a9107ffd84bae776",
     "semantic_hash": ""
   },
   "docs/guide/07-journal-and-verified-pnl.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3131719,
+    "seen": 1796231870.792554,
     "ast_hash": "308c73bbbee411a14a4300a02d2916b0",
     "semantic_hash": ""
   },
   "docs/guide/08-alerts.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3146007,
+    "seen": 1796231870.792554,
     "ast_hash": "359dfe99ac2308ac4e924c4bbabe081b",
     "semantic_hash": ""
   },
   "docs/guide/09-subscription-and-referrals.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.315631,
+    "seen": 1796231870.792554,
     "ast_hash": "9e8c91c0f9a1e1e165d8398780c3c228",
     "semantic_hash": ""
   },
   "docs/guide/10-admin.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3161383,
+    "seen": 1796231870.792554,
     "ast_hash": "993df64151cfd80bbda37cbd89a06b9b",
     "semantic_hash": ""
   },
   "docs/guide/11-market-analytics.md": {
-    "mtime": 1795867295.6009789,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3176246,
+    "seen": 1796231870.792554,
     "ast_hash": "0e4afffab5e2478f597bd225ee23594c",
     "semantic_hash": ""
   },
   "docs/guide/12-terminal.md": {
-    "mtime": 1795867295.6076314,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3186922,
+    "seen": 1796231870.792554,
     "ast_hash": "3f09ddf0dc34a80fdc69d63e0d0959d8",
     "semantic_hash": ""
   },
   "docs/guide/13-phone-and-home-screen.md": {
-    "mtime": 1795867295.6076314,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3197196,
+    "seen": 1796231870.792554,
     "ast_hash": "3261eea97d1effe8705f77870e084565",
     "semantic_hash": ""
   },
   "docs/guide/14-platform-and-operations.md": {
-    "mtime": 1795867295.6081104,
-    "seen": 1795867379.9244983,
+    "mtime": 1796231716.3197196,
+    "seen": 1796231870.792554,
     "ast_hash": "05f820ce3b18e5b51edbe4ccc1109206",
     "semantic_hash": ""
   },
@@ -7092,9 +7092,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/autopilot/layout.tsx": {
-    "mtime": 1795794999.467302,
-    "seen": 1795796862.6596181,
-    "ast_hash": "6209957eb456cb96b1383f6f3d6fdcbd",
+    "mtime": 1796231446.8935053,
+    "seen": 1796231870.5495746,
+    "ast_hash": "3b3dc47333313434b0dab66b59c14a9e",
     "semantic_hash": ""
   },
   "apps/web/src/app/autopilot/page.tsx": {
@@ -7857,6 +7857,18 @@
     "mtime": 1795837522.5319388,
     "seen": 1795857745.43199,
     "ast_hash": "fbbde1374c2af206794446b0936e4d32",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/header/PriceStrip.tsx": {
+    "mtime": 1796232075.2285445,
+    "seen": 1796232314.5463305,
+    "ast_hash": "842d661620a7fa584641b4de87b95bf9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/header/price-strip.test.tsx": {
+    "mtime": 1796232065.0713215,
+    "seen": 1796232314.54756,
+    "ast_hash": "1310fef17c71f8a3f24f9790b816f5ba",
     "semantic_hash": ""
   }
 }

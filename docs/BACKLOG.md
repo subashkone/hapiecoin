@@ -19,7 +19,7 @@ Three sources, kept in sync with their originals: the roadmap items still open (
 | 30 | AI: opportunity radar, language features, journal coach, advisor | Five phases in docs/research/ai-leverage.md: AI-1 radar with backtested setups and expected-value scores on template cards (no language model); AI-2 natural-language alerts and rules plus the assistant on the guide corpus; AI-3 weekly journal coach; AI-4 conversational advisor using the wizard, pricer, backtest and positions as tools; AI-5 volatility regime model and risk guardian. | Feature freeze; the radar needs 30+ recorded days of chains (accumulating), the language features need an API key in the secret store and a legal read of the copy. |
 | 31 | Strategy playbooks | Eight rule-based playbooks on templates already in the catalogue (docs/research/strategy-playbooks.md): expiry-week credit spread, pin butterfly, front-week calendar, trend with defined risk, volatility squeeze breakout, trend financed by skew, premium harvest, covered call. Needs a playbook object, trend and volatility signals from recorded marks, entry conditions in the backtest, a track record per card. First three: premium harvest, expiry-week credit spread, trend with defined risk. | Feature freeze; each playbook ships only with its backtest on our own chains. |
 
-## 2. Open review gaps (124 of 194)
+## 2. Open review gaps (125 of 195)
 
 Every row is copied in full from GAPS.md so this page stands alone. Priority is a recommendation for after launch: **High** touches money, safety or a promise the product makes; **Medium (data)** needs a data feed or a spend decision; **Low (tests)** is test hygiene.
 
@@ -491,6 +491,12 @@ Every row is copied in full from GAPS.md so this page stands alone. Priority is 
 | # | Gap | Source | Status | Priority |
 |---|---|---|---|---|
 | 78 | `apps/web/src/components/analytics/analytics-pages2.test.tsx` line 120 asserts the premium chart's empty note synchronously right after the page state settles; under the full parallel run (88 workers) it failed once on 11 Sep 2026 and passed on every rerun, alone and in the full suite. Fix: wrap that assertion in `waitFor` like the line above it. Second symptom (11 Sep 2026, twice in the stop hook's `pnpm test` while the dev stack was running): a vitest fork running `src/components/header/AppHeader.test.tsx` died with Windows exit code 3221226505 (STATUS_STACK_BUFFER_OVERRUN fast-fail) after every test in it passed; the file passes alone every time and the full suite passed 579/579 in the same hour. Environmental (88 forked jsdom workers plus the dev stack, 16 cores / 16 GB); `apps/web/vitest.config.ts` and `packages/ui/vitest.config.ts` now cap `maxWorkers` at 50 % (the ui Preview file died with "Zone Allocation failed" at one fork per core), after which both suites passed twice in a row with the dev stack running (11 Sep); the root `pnpm test` script now runs one package at a time (`--concurrency=1`): all twelve at once hit "JavaScript heap out of memory" with about 4 GB free, and at three at a time the api's PGlite forks still died beside the web forks; every package passes alone (CI runs `pnpm run ci`, unaffected). The line-120 `waitFor` fix is still to do. | Low | Open | High |
+
+### The Autopilot screen showed no price of the coins it trades
+
+| # | Gap | Source | Status | Priority |
+|---|---|---|---|---|
+| 195 | FIXED on feat/autopilot-price-strip (ADR-159, HC-SH-146): a bar under the navigation with the futures price and 24-hour change of BTC, ETH and XAUT and the feed status. Open: (a) the bar is pinned to the default venue, so a strategy that trades on another venue is not reflected; (b) Plans, Invite, Market Analytics and Admin still show no price; (c) no browser test and no reference picture of the bar, only component tests, and its width at 390 px was computed, not measured; (d) the bar greys on the state of the feed, not on a price's own age: a feed that stays open while its source stalls shows an old price in colour; (e) older fault met here: the paused state of the feed is remembered, but every page load opens the feed again, so the control reads "Feed paused" over a live feed, on the Desk too, and the bar then shows moving prices in grey |  | open | High |
 
 ### The browser-test job red on main
 
