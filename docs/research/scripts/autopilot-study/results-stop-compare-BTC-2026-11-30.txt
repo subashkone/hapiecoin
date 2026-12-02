@@ -1,0 +1,44 @@
+## BTC daily WITH SLIPPAGE: 115 days (2026-08-08 .. 2026-11-30), each side 1 % away, entered 20 h before settlement; mean premium 39.1
+                   mean  win   total   worst  worst 3 worst 7d drawdown        halves   26-08  26-09  26-10  26-11
+   stop 2x        +6.62  47%    +761   -71.3   -151.7    -89.9   -143.8     +301/+460     -69   +377    +46   +407
+   stop 3x       +10.47  64%   +1204  -108.3   -261.6   -167.3   -189.7     +647/+557     -52   +699   +103   +454
+   -- by the stops that fired: days, sum, mean
+   stop 2x   no stop  50 days   +1538 ( +30.8); one stop  58 days    -543 (  -9.4); both stops   7 days    -233 ( -33.3)
+   stop 3x   no stop  75 days   +2490 ( +33.2); one stop  38 days   -1203 ( -31.7); both stops   2 days     -82 ( -41.2)
+   -- head to head: the same result on 54 days; stop 2x ahead on 33 days by +881 in all; stop 3x ahead on 28 days by +1325 in all
+   days on which the 2x stop fired and the 3x never did: 25; on those, stop 2x -315, stop 3x +952
+   days on which the 3x stop fired (so the 2x had fired first): 40; on those, stop 2x -461, stop 3x -1286
+   -- the ten days with the largest gap (2x, 3x, stops fired)
+   2026-11-30    -71.3   +45.5   2 / 0
+   2026-08-25    -29.8   +76.5   1 / 0
+   2026-09-16    -14.5   +75.5   1 / 0
+   2026-08-21    -21.1  -108.3   1 / 1
+   2026-08-22    -18.1   +68.6   1 / 0
+   2026-11-17     -2.2   +76.3   1 / 0
+   2026-11-04    -20.3   +57.5   1 / 0
+   2026-09-22    -17.7   +58.9   1 / 0
+   2026-08-20     -8.5   -81.4   1 / 1
+   2026-11-18     -7.2   +64.3   1 / 0
+
+## BTC daily: 115 days (2026-08-08 .. 2026-11-30), each side 1 % away, entered 20 h before settlement; mean premium 39.1
+                   mean  win   total   worst  worst 3 worst 7d drawdown        halves   26-08  26-09  26-10  26-11
+   stop 2x        +7.70  49%    +885   -69.6   -146.7    -80.8   -126.4     +359/+526     -47   +409    +79   +444
+   stop 3x       +11.47  64%   +1319  -105.8   -254.2   -161.0   -185.0     +699/+620     -30   +726   +132   +491
+   -- by the stops that fired: days, sum, mean
+   stop 2x   no stop  50 days   +1575 ( +31.5); one stop  58 days    -467 (  -8.0); both stops   7 days    -223 ( -31.9)
+   stop 3x   no stop  75 days   +2547 ( +34.0); one stop  38 days   -1149 ( -30.2); both stops   2 days     -80 ( -39.8)
+   -- head to head: the same result on 54 days; stop 2x ahead on 33 days by +875 in all; stop 3x ahead on 28 days by +1309 in all
+   days on which the 2x stop fired and the 3x never did: 25; on those, stop 2x -281, stop 3x +972
+   days on which the 3x stop fired (so the 2x had fired first): 40; on those, stop 2x -409, stop 3x -1229
+   -- the ten days with the largest gap (2x, 3x, stops fired)
+   2026-11-30    -69.6   +46.1   2 / 0
+   2026-08-25    -28.0   +77.3   1 / 0
+   2026-09-16    -12.8   +76.3   1 / 0
+   2026-08-21    -19.5  -105.8   1 / 1
+   2026-08-22    -16.5   +69.3   1 / 0
+   2026-11-17     -0.7   +77.1   1 / 0
+   2026-11-04    -18.5   +58.6   1 / 0
+   2026-09-22    -15.9   +59.9   1 / 0
+   2026-08-20     -7.0   -79.2   1 / 1
+   2026-11-18     -5.8   +64.9   1 / 0
+

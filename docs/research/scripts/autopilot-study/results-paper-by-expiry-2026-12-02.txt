@@ -1,0 +1,59 @@
+exported 2026-12-02T13:53:57Z; closed paper trades, once per trade, before fees; expiries 2026-11-22 .. 2026-12-02
+strategy                                                         11-22 11-23 11-24 11-25 11-26 11-27 11-28 11-29 11-30 12-01 12-02    total   n
+BTC Afternoon strangle, take half                                  +15   +10   -58   -15   -13    +8    -5   -18   -10    -6   +12    -81.6  11
+BTC Evening strangle with wings                                     +3   +53   -54   +18   -46   +18   +27   +22   +34   -51    +7    +30.0  11
+BTC Evening strangle, 100 a side                                     .   +11   +10   +12   -13   +11   +10   +10   -16   +11   +10    +56.4  10
+BTC Evening strangle, buy back at 20 % of the price                  .   +73   -53   +73   -56   +29   +40   +25   +42   -43   +22   +151.2  10
+BTC Evening strangle, buy back at 5 dollars                          .   +89   -47   +49   -46   +33   +44   -24   +50   -37   +28   +140.1  10
+BTC Evening strangle, cautious                                       .     .     .   +28    +4    +7    +5    +4   -38   +17   +13    +41.3   8
+BTC Evening strangle, close at 90 %                                  .     .   -46   +50   -46   +34   +45   +27   +47   -36   +28   +101.9   9
+BTC Evening strangle, half a per cent away                           .   +99   -57   +32   -60   +31   +24   -23   +43   -42   +17    +64.3  10
+BTC Evening strangle, half then trail                                .   +37   -46   +39   -46   +19   +37   +13   +23   -36   +43    +81.5  10
+BTC Evening strangle, one side after a move                          .   +48   -81   +44  -100   +24   +24   -24   +43   -73    -2    -97.7  10
+BTC Evening strangle, out by 1:30 AM                                 .    +7   -52   +28   -54   +20   +28    +5   -10    +0   +17    -10.8  10
+BTC Evening strangle, profit lock and buy back at 5                  .     .   -47   +49   -46   +12   +44    +7   +50   -37   +16    +49.2   9
+BTC Evening strangle, profit lock                                    .   +90   -46   +50   -46   +12   +44    +7   +43   -36   +16   +134.5  10
+BTC Evening strangle, profit steps                                   .   +57   -50   +46   -50   +27   +30    +5   +30   -23   +32   +103.4  10
+BTC Evening strangle, stop at double                               +36   +92    +1   +50    -5    +1   +44    +1   -58    -1    +3   +163.8  11
+BTC Evening strangle, stop at triple                               +36   +92   -39   +50   -52   +41   +44   -16   +53   -36   +35   +207.8  11
+BTC Evening strangle, take half                                    +38   +46    +1   +45    -5   +30   +25   +16   -58    -1    +3   +139.4  11
+BTC Evening strangle, trail from 15 %                                .     .   +12    +9   -46    +9    -0    +5    +6    +9    +8    +13.8   9
+BTC Evening strangle, trail from 90 %                                .     .   -46   +50   -46   +34   +42   +26   +43   -36   +28    +94.7   9
+BTC Evening strangle, trail the rest                               -15   +92    +1   +50    -5    +1   +44    +1   -26    -1    +3   +144.7  11
+BTC Friday weekly strangle, stop at double                           .     .     .     .     .    -9     .     .     .     .     .     -8.7   1
+BTC Friday weekly strangle, stop at triple                           .     .     .     .     .   -94     .     .     .     .     .    -94.2   1
+BTC Friday weekly strangle, take half                                .     .     .     .     .    -9     .     .     .     .     .     -8.7   1
+BTC Friday weekly strangle, trail the rest                           .     .     .     .     .   -72     .     .     .     .     .    -71.7   1
+BTC Friday weekly strangle, with wings                               .     .     .     .     .  +120     .     .     .     .     .   +119.5   1
+BTC Pin butterfly                                                   -0    -1     .     .     .     .     .    +0    +2    -1     .     +0.0  12
+BTC Tuesday weekly strangle, stop at double                          .     .     .     .     .   -29     .     .     .     .     .    -28.9   1
+BTC Tuesday weekly strangle, stop at triple                          .     .     .     .     .  +106     .     .     .     .     .   +105.6   1
+BTC Tuesday weekly strangle, take half                               .     .     .     .     .   -29     .     .     .     .     .    -28.9   1
+BTC Tuesday weekly strangle, trail the rest                          .     .     .     .     .   -49     .     .     .     .     .    -49.2   1
+BTC Tuesday weekly strangle, with wings                              .     .     .     .     .   +68     .     .     .     .     .    +68.2   1
+BTC Wide evening strangle with wings                               +29   +39   -68   +36   -57   +24   +19   +13   +21   -64   +31    +24.2  11
+ETH ETH Tuesday weekly strangle, stop at triple                      .     .     .     .     .   +42     .     .     .     .     .    +42.2   1
+ETH ETH evening strangle, cautious                                   .     .     .   +11    -1    +4   +10    +4    -2    +6    -5    +27.0   8
+ETH ETH evening strangle, close at 90 %                              .     .   -15   +18   -20   -15   +16   +10   +20   -14   -11     -9.6   9
+ETH ETH evening strangle, half a per cent away                       .   +38   -23   +17   -32   -11   +20    -8   +30   -17   +23    +37.0  10
+ETH ETH evening strangle, half then trail                            .   +11   -15   +14   -20    +5   +10    +5    +9   -14   -11     -5.3  10
+ETH ETH evening strangle, one side after a move                      .   +16   -31   +17   -37   +10   +11    +6   +22   -29   -23    -37.6  10
+ETH ETH evening strangle, out by 1:30 AM                             .    +1    -5   +10    -1   +10   +12    +3    +1    +4    +5    +39.6  10
+ETH ETH evening strangle, profit steps                               .   +19   -16   +17   -20    -3   +13    +3   +14    -9    -7    +11.5  10
+ETH ETH evening strangle, stop at double                             .   +30    +1   +18    -2    -6   +16    -5    -1    +1    -3    +50.7  10
+ETH ETH evening strangle, stop at triple                             .   +30   -15   +18   -20   -15   +16    -5   +22   -14   -11     +7.6  10
+ETH ETH evening strangle, take half                                  .   +15   -15   +17   -20   +11   +12    +6   +11   -14   -11    +13.2  10
+ETH ETH evening strangle, trail from 15 %                            .     .    +3   +12    +4    +5    +3    +1    +3    +5    +4    +39.5   9
+ETH ETH evening strangle, trail from 90 %                            .     .   -15   +18   -20   -15   +16   +10   +22   -14   -11     -7.7   9
+ETH ETH evening strangle, trail the rest                             .   +30    +1   +18    -2    -6   +16    -5    -8    +1    -3    +43.8  10
+ETH ETH evening strangle, wide, wings, take half                     .    +7   -14    +7   -18    +5    +6    +2    +7   -15   -14    -26.5  10
+ETH ETH evening strangle, wings and a trail (a saved copy)           .     .     .     .     .     .     .    +3    +4   -19    +4     -7.4   4
+ETH ETH evening strangle, wings and a trail                          .     .     .    +7   -15    +2    +4    +3    +4   -19    +4     -9.7   8
+ETH ETH evening strangle, wings at 3 %                               .   +18   -19    +4   -20    +4    +8    +9   +14   -12   +14    +20.3  10
+ETH ETH evening strangle, with wings                                 .   +16   -21   +10   -14   +10   +13    +7   +13   -26   +14    +22.6  10
+ETH Pin butterfly                                                   -1    +0     .     .     .     .     .    +2    +1    +1    -1     +2.8  15
+XAUT Gold evening strangle, stop at double                           .    -0    -0    -0    -0    +0    -0     .    -2    +2     .     +0.2   8
+XAUT Gold evening strangle, stop at triple                           .    -1    -2    -1    -2    -1    +1     .    +2    +2     .     -1.8   8
+XAUT Gold evening strangle, take half                                .    -0    +2    +2    -0    +1    -0     .    -2    +1    +1     +4.6   9
+XAUT Gold evening strangle, trail from 15 %                          .     .    +0    +1    +0    +1    +0     .    -2    +1    +1     +3.3   8
+XAUT Gold evening strangle, trail the rest                           .    -1    -0    -0    -0    +0    -0     .    -1    +2     .     +0.6   8

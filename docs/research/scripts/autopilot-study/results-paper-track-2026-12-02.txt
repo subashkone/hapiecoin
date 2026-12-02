@@ -1,0 +1,1027 @@
+export of 2026-12-02T13:53:57Z; 1022 paper trades tracked at 1-minute marks; results in USD before fees; times IST
+ # coin strategy                                       state  entered       premium     last     best best at         worst worst at     given back
+ 1 ETH  Pin butterfly                                  closed 21 Nov 15:06    -0.91    -0.91    +0.37 22 Nov 11:13    -0.91 22 Nov 16:21       1.28
+ 2 BTC  Trend with puts                                closed 21 Nov 15:06    -4.17    -2.15    +0.15 21 Nov 16:05    -2.31 23 Nov 19:27       2.29
+ 3 ETH  Trend with puts                                closed 21 Nov 15:06    -3.31    -1.67    +0.06 21 Nov 15:48    -1.67 23 Nov 19:27       1.74
+ 4 BTC  Pin butterfly                                  closed 21 Nov 15:06    -0.39    -0.39    +0.09 21 Nov 15:59    -0.46 21 Nov 19:07       0.48
+ 5 BTC  Premium harvest                                open   21 Nov 15:06   +14.63    +1.58    +1.74 02 Dec 15:30    -1.48 23 Nov 19:59       0.16
+ 6 BTC  Trend with puts                                closed 21 Nov 18:37    -3.99    -2.00    +0.28 22 Nov 11:12    -2.16 23 Nov 19:55       2.28
+ 7 ETH  Pin butterfly                                  closed 21 Nov 18:37    -0.77    -0.77    +0.24 22 Nov 12:51    -0.78 23 Nov 16:47       1.01
+ 8 ETH  Trend with puts                                closed 21 Nov 18:37    -3.48    -1.77    +0.40 22 Nov 11:12    -1.83 23 Nov 19:46       2.17
+ 9 BTC  Pin butterfly                                  closed 21 Nov 18:37    -0.27    -0.27    +0.28 22 Nov 10:34    -0.27 23 Nov 14:53       0.55
+10 BTC  Premium harvest                                closed 21 Nov 18:37   +14.66    +1.83    +2.03 02 Dec 05:15    -1.08 23 Nov 19:56       0.19
+11 BTC  Trend with puts                                closed 21 Nov 18:54    -4.22    -2.14    +0.33 22 Nov 11:12    -2.21 23 Nov 19:55       2.47
+12 ETH  Pin butterfly                                  closed 21 Nov 19:06    -0.79    +0.50    +0.56 23 Nov 08:12    -0.14 21 Nov 19:08       0.06
+13 BTC  Pin butterfly                                  closed 21 Nov 19:06    -0.29    -0.29    +0.14 23 Nov 08:12    -0.30 23 Nov 17:02       0.43
+14 BTC  Trend with puts                                closed 21 Nov 19:11    -3.95    +0.89    +0.89 22 Nov 11:16    -0.22 21 Nov 19:33       0.00
+15 BTC  Premium harvest                                closed 21 Nov 19:11   +14.83    +2.28    +2.54 02 Dec 12:33    -0.50 23 Nov 19:56       0.26
+16 ETH  Trend with puts                                closed 21 Nov 19:16    -3.87    +0.70    +0.71 22 Nov 09:19    -0.14 21 Nov 19:33       0.01
+17 ETH  Premium harvest                                closed 21 Nov 19:16    +7.16    +0.80    +0.90 24 Nov 06:29    -0.70 23 Nov 19:57       0.10
+18 BTC  Pin butterfly                                  closed 21 Nov 19:26    -0.27    -0.27    +0.32 23 Nov 08:19    -0.28 23 Nov 17:15       0.59
+19 ETH  Pin butterfly                                  closed 21 Nov 19:31    -0.81    +0.50    +0.56 23 Nov 06:37    -0.13 22 Nov 11:15       0.06
+20 BTC  Trend with puts                                closed 21 Nov 19:31    -4.08    +0.89    +0.89 22 Nov 10:45    -0.16 21 Nov 19:33       0.00
+21 BTC  Pin butterfly                                  closed 21 Nov 19:41    -0.24    -0.24    +0.33 23 Nov 08:13    -0.24 23 Nov 17:11       0.57
+22 BTC  Wide evening strangle with wings               closed 21 Nov 23:11   +35.39   +33.08   +34.14 22 Nov 15:17    -2.70 22 Nov 15:28       1.05
+23 BTC  Evening strangle, stop at double               closed 21 Nov 23:11   +82.23   +39.90   +74.98 22 Nov 15:17    -0.71 21 Nov 23:13      35.07
+24 BTC  Evening strangle with wings                    closed 21 Nov 23:11   +49.44    +7.14   +42.30 22 Nov 15:17   -15.66 22 Nov 15:28      35.16
+25 BTC  Evening strangle, stop at triple               closed 21 Nov 23:11   +82.23   +39.90   +74.98 22 Nov 15:17    -0.71 21 Nov 23:13      35.07
+26 BTC  Evening strangle, take half                    closed 21 Nov 23:53   +74.89   +37.52   +37.86 22 Nov 07:37    +0.20 21 Nov 23:54       0.34
+27 BTC  Evening strangle, trail the rest               closed 22 Nov 00:27   +71.35   -14.88   +34.35 22 Nov 07:41   -14.88 22 Nov 15:21      49.23
+28 BTC  Friday weekly strangle, take half              closed 22 Nov 01:13  +212.95    -8.66   +66.37 23 Nov 18:17  -185.96 25 Nov 20:14      75.03
+29 BTC  Friday weekly strangle, stop at double         closed 22 Nov 01:13  +212.95    -8.66   +66.37 23 Nov 18:17  -185.96 25 Nov 20:14      75.03
+30 BTC  Friday weekly strangle, stop at triple         closed 22 Nov 01:13  +212.95   -94.21   +66.37 23 Nov 18:17  -271.51 25 Nov 20:14     160.59
+31 BTC  Friday weekly strangle, trail the rest         closed 22 Nov 01:13  +212.95   -71.72   +66.37 23 Nov 18:17   -72.85 24 Nov 08:12     138.09
+32 BTC  Friday weekly strangle, with wings             closed 22 Nov 01:13  +119.54  +119.54  +119.54 27 Nov 17:28   -53.12 23 Nov 19:56       0.00
+33 BTC  Monthly strangle, 8 % away                     open   22 Nov 02:36  +673.36  +194.69  +208.98 02 Dec 12:41   -35.87 23 Nov 19:56      14.28
+34 BTC  Monthly 12 %, 1 month out, stop at triple      open   22 Nov 02:36  +273.69  +155.41  +163.54 02 Dec 13:30   -11.54 23 Nov 19:56       8.12
+35 BTC  Monthly strangle, 12 % away, one month out     closed 22 Nov 02:36  +273.69  +136.91  +136.91 01 Dec 13:10   -11.54 23 Nov 19:56       0.00
+36 BTC  Monthly 12 %, 1 month out, wings, stop at trip open   22 Nov 02:36   +95.88   +44.74   +47.33 02 Dec 13:07   -10.77 23 Nov 19:56       2.59
+37 BTC  Monthly 8 %, 1 month out, wings, stop at tripl open   22 Nov 02:36  +150.90   +49.86   +52.82 02 Dec 12:59   -11.21 23 Nov 19:56       2.96
+38 BTC  Monthly 12 %, 1 month out, trail the rest      open   22 Nov 02:36  +273.69  +155.41  +163.54 02 Dec 13:30   -11.54 23 Nov 19:56       8.12
+39 BTC  Monthly 12 %, 1 month out, wings and a stop at open   22 Nov 02:36   +95.88   +44.74   +47.33 02 Dec 13:07   -10.77 23 Nov 19:56       2.59
+40 BTC  Monthly 12 %, 1 month out, with wings          open   22 Nov 02:36   +95.88   +44.74   +47.33 02 Dec 13:07   -10.77 23 Nov 19:56       2.59
+41 BTC  Monthly strangle, 1,000 a side                 open   22 Nov 02:36  +230.93  +104.28  +108.62 02 Dec 15:13    -7.46 23 Nov 19:56       4.35
+42 BTC  Monthly 12 %, 1 month out, stop at double      open   22 Nov 02:36  +273.69  +155.41  +163.54 02 Dec 13:30   -11.54 23 Nov 19:56       8.12
+43 BTC  Afternoon strangle, take half                  closed 22 Nov 15:33   +29.20   +14.63   +14.63 22 Nov 16:39    -7.63 22 Nov 15:38       0.00
+44 ETH  ETH evening strangle, wide, wings, take half   closed 22 Nov 21:34   +14.74    +7.37    +7.58 23 Nov 08:33    -0.95 22 Nov 22:56       0.21
+45 XAUT Gold evening strangle, take half               closed 22 Nov 21:34    +1.76    -0.22    +0.18 23 Nov 04:30    -0.89 23 Nov 04:58       0.39
+46 ETH  ETH evening strangle, take half                closed 22 Nov 21:34   +30.17   +15.16   +15.35 23 Nov 08:41    -2.88 22 Nov 23:01       0.19
+47 ETH  ETH evening strangle, wings at 3 %             closed 22 Nov 21:34   +17.64   +17.64   +17.64 23 Nov 17:25    -0.66 22 Nov 22:56       0.00
+48 BTC  Evening strangle with wings                    closed 22 Nov 21:34   +52.79   +46.12   +48.31 23 Nov 16:54    -4.60 22 Nov 22:16       2.19
+49 ETH  ETH monthly 12 %, 1 month out, wings, stop at  open   22 Nov 21:34   +42.69   +15.01   +16.60 02 Dec 12:23    -4.29 23 Nov 19:57       1.59
+50 BTC  Evening strangle, 100 a side                   closed 22 Nov 21:34   +21.94   +10.98   +11.10 23 Nov 06:09    -3.42 22 Nov 22:02       0.12
+51 BTC  Evening strangle, profit steps                 closed 22 Nov 21:34   +90.28   +56.49   +56.49 23 Nov 17:29    -7.59 22 Nov 22:46       0.00
+52 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   22 Nov 21:34   +41.27    +7.61    +8.93 02 Dec 11:58    -2.16 23 Nov 19:56       1.32
+53 ETH  ETH evening strangle, trail the rest           closed 22 Nov 21:34   +30.17   +30.15   +30.15 23 Nov 17:25    -2.88 22 Nov 23:01       0.00
+54 BTC  Evening strangle, profit lock                  closed 22 Nov 21:34   +90.28   +90.26   +90.26 23 Nov 17:29    -7.59 22 Nov 22:46       0.00
+55 ETH  ETH monthly 12 %, 1 month out, take half       closed 22 Nov 21:34  +121.48   +60.75   +60.75 02 Dec 07:14   -16.09 23 Nov 19:56       0.00
+56 ETH  ETH evening strangle, half then trail          closed 22 Nov 21:34   +30.17   +11.38   +15.64 23 Nov 08:49    -2.88 22 Nov 23:01       4.26
+57 ETH  ETH evening strangle, half a per cent away     closed 22 Nov 21:34   +38.03   +38.01   +38.01 23 Nov 17:29    -2.97 22 Nov 23:01       0.00
+58 BTC  Evening strangle, half then trail              closed 22 Nov 21:34   +90.28   +36.85   +45.96 23 Nov 08:05    -7.59 22 Nov 22:46       9.11
+59 ETH  ETH evening strangle, stop at triple           closed 22 Nov 21:34   +30.17   +30.15   +30.15 23 Nov 17:25    -2.88 22 Nov 23:01       0.00
+60 BTC  Evening strangle, stop at triple               closed 22 Nov 21:34   +91.96   +85.28   +87.39 23 Nov 16:54    -7.25 22 Nov 22:16       2.11
+61 ETH  ETH evening strangle, one side after a move    closed 22 Nov 21:34   +15.56   +15.55   +15.55 23 Nov 17:22    -3.78 22 Nov 22:50       0.00
+62 ETH  ETH monthly 12 %, 1 month out, stop at double  open   22 Nov 21:34  +121.48   +60.40   +63.59 02 Dec 13:15   -16.09 23 Nov 19:56       3.19
+63 ETH  ETH evening strangle, profit steps             closed 22 Nov 21:34   +30.17   +18.89   +18.89 23 Nov 17:25    -2.88 22 Nov 23:01       0.00
+64 BTC  Evening strangle, stop at double               closed 22 Nov 21:34   +91.96   +85.28   +87.39 23 Nov 16:54    -7.25 22 Nov 22:16       2.11
+65 XAUT Gold evening strangle, stop at double          closed 22 Nov 21:34    +1.76    -0.22    +0.18 23 Nov 04:30    -0.89 23 Nov 04:58       0.39
+66 BTC  Evening strangle, one side after a move        closed 22 Nov 21:34   +47.85   +47.84   +47.84 23 Nov 17:21   -16.41 22 Nov 23:38       0.00
+67 BTC  Evening strangle, out by 1:30 AM               closed 22 Nov 21:34   +90.28    +7.06    +7.09 23 Nov 01:29    -7.59 22 Nov 22:46       0.03
+68 BTC  Evening strangle, buy back at 5 dollars        closed 22 Nov 21:34   +90.28   +89.34   +89.34 23 Nov 17:11    -7.59 22 Nov 22:46       0.00
+69 ETH  ETH evening strangle, with wings               closed 22 Nov 21:34   +16.09   +16.09   +16.09 23 Nov 17:25    -0.63 22 Nov 23:00       0.00
+70 ETH  ETH evening strangle, out by 1:30 AM           closed 22 Nov 21:34   +30.17    +0.61    +0.76 23 Nov 01:21    -2.88 22 Nov 23:01       0.15
+71 XAUT Gold evening strangle, stop at triple          closed 22 Nov 21:34    +1.76    -1.12    +0.18 23 Nov 04:30    -1.83 23 Nov 06:44       1.30
+72 XAUT Gold evening strangle, trail the rest          closed 22 Nov 21:34    +1.76    -0.83    +0.18 23 Nov 04:30    -0.86 23 Nov 04:55       1.01
+73 BTC  Evening strangle, take half                    closed 22 Nov 21:34   +91.96   +45.99   +46.11 23 Nov 07:38    -7.25 22 Nov 22:16       0.12
+74 BTC  Evening strangle, trail the rest               closed 22 Nov 21:34   +91.96   +85.28   +87.39 23 Nov 16:54    -7.25 22 Nov 22:16       2.11
+75 BTC  Wide evening strangle with wings               closed 22 Nov 21:34   +38.99   +38.99   +38.99 23 Nov 17:28    -4.55 22 Nov 22:16       0.00
+76 ETH  ETH evening strangle, stop at double           closed 22 Nov 21:34   +30.17   +30.15   +30.15 23 Nov 17:25    -2.88 22 Nov 23:01       0.00
+77 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   22 Nov 21:34   +41.27    +7.61    +8.93 02 Dec 11:58    -2.16 23 Nov 19:56       1.32
+78 BTC  Evening strangle, half a per cent away         closed 22 Nov 21:34  +114.45   +87.77   +99.34 23 Nov 16:47    -8.24 22 Nov 22:46      11.57
+79 BTC  Evening strangle, buy back at 20 % of the pric closed 22 Nov 21:34   +90.28   +73.30   +73.30 23 Nov 08:51    -7.59 22 Nov 22:46       0.00
+80 BTC  Afternoon strangle, take half                  closed 23 Nov 15:32   +19.44    +9.73    +9.79 23 Nov 16:25    +0.49 23 Nov 15:33       0.06
+81 ETH  Trend with puts                                closed 23 Nov 20:03    -3.55    +0.77    +0.79 23 Nov 20:21    +0.13 23 Nov 20:07       0.02
+82 BTC  Trend with puts                                closed 23 Nov 20:13    -4.21    +0.89    +0.89 23 Nov 23:00    -0.20 23 Nov 20:56       0.00
+83 ETH  Trend with puts                                closed 23 Nov 20:37    -3.38    +0.79    +0.80 23 Nov 23:15    -0.22 23 Nov 20:56       0.02
+84 ETH  ETH evening strangle, trail from 90 %          closed 23 Nov 21:32   +31.68   -15.14    +3.01 24 Nov 00:35   -16.55 24 Nov 04:34      18.15
+85 ETH  ETH evening strangle, stop at triple           closed 23 Nov 21:32   +31.68   -15.14    +3.01 24 Nov 00:35   -16.55 24 Nov 04:34      18.15
+86 ETH  ETH evening strangle, out by 1:30 AM           closed 23 Nov 21:32   +31.68    -4.64    +3.01 24 Nov 00:35   -13.87 24 Nov 01:11       7.65
+87 BTC  Evening strangle, half a per cent away         closed 23 Nov 21:32  +103.23   -56.98    +5.45 23 Nov 22:03   -67.51 24 Nov 01:22      62.42
+88 ETH  ETH evening strangle, wide, wings, take half   closed 23 Nov 21:32   +14.61   -13.83    +6.22 24 Nov 08:39   -13.83 24 Nov 17:27      20.05
+89 XAUT Gold evening strangle, take half               closed 23 Nov 21:32    +3.47    +1.75    +1.76 24 Nov 06:02    +0.02 23 Nov 21:33       0.00
+90 BTC  Evening strangle, trail from 90 %              closed 23 Nov 21:32   +74.99   -46.42    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.50
+91 BTC  Evening strangle, take half                    closed 23 Nov 21:32   +82.26    +0.99    +5.39 23 Nov 22:03   -17.59 23 Nov 23:23       4.40
+92 BTC  Evening strangle, stop at triple               closed 23 Nov 21:32   +82.26   -39.15    +5.39 23 Nov 22:03   -47.75 24 Nov 01:22      44.54
+93 BTC  Evening strangle, stop at double               closed 23 Nov 21:32   +82.26    +0.99    +5.39 23 Nov 22:03   -17.59 23 Nov 23:23       4.40
+94 ETH  ETH evening strangle, stop at double           closed 23 Nov 21:32   +31.68    +0.80    +2.94 23 Nov 22:49    -9.37 23 Nov 23:24       2.14
+95 BTC  Evening strangle, buy back at 20 % of the pric closed 23 Nov 21:32   +74.99   -53.21    +5.08 23 Nov 22:04   -55.64 24 Nov 01:08      58.29
+96 XAUT Gold evening strangle, stop at triple          closed 23 Nov 21:32    +3.47    -1.86    +2.70 24 Nov 18:22    -1.86 24 Nov 20:47       4.56
+97 BTC  Evening strangle, one side after a move        closed 23 Nov 21:32   +40.34   -81.06    +7.61 23 Nov 21:42   -83.50 24 Nov 01:08      88.67
+98 ETH  ETH evening strangle, half a per cent away     closed 23 Nov 21:32   +35.73   -22.75    +2.89 23 Nov 22:46   -23.54 24 Nov 06:40      25.64
+99 BTC  Evening strangle, 100 a side                   closed 23 Nov 21:32   +20.45   +10.32   +10.32 24 Nov 05:55    -7.73 23 Nov 23:15       0.00
+100 BTC  Evening strangle, profit lock                  closed 23 Nov 21:32   +74.99   -46.42    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.50
+101 ETH  ETH evening strangle, take half                closed 23 Nov 21:32   +31.68   -15.14    +3.01 24 Nov 00:35   -16.55 24 Nov 04:34      18.15
+102 ETH  ETH evening strangle, half then trail          closed 23 Nov 21:32   +31.68   -15.14    +3.01 24 Nov 00:35   -16.55 24 Nov 04:34      18.15
+103 BTC  Wide evening strangle with wings               closed 23 Nov 21:32   +31.96   -68.04    +5.75 24 Nov 06:40   -68.05 24 Nov 16:45      73.79
+104 ETH  ETH evening strangle, trail the rest           closed 23 Nov 21:32   +31.68    +0.80    +2.94 23 Nov 22:49    -9.37 23 Nov 23:24       2.14
+105 BTC  Evening strangle, close at 90 %                closed 23 Nov 21:32   +74.99   -46.42    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.50
+106 BTC  Evening strangle, trail the rest               closed 23 Nov 21:32   +82.26    +0.99    +5.39 23 Nov 22:03   -17.59 23 Nov 23:23       4.40
+107 ETH  ETH evening strangle, with wings               closed 23 Nov 21:32   +16.53   -23.47    +1.25 23 Nov 22:56   -23.47 24 Nov 17:29      24.73
+108 BTC  Evening strangle, half then trail              closed 23 Nov 21:32   +74.99   -46.42    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.50
+109 ETH  ETH evening strangle, one side after a move    closed 23 Nov 21:32   +15.38   -31.43    +5.12 23 Nov 22:04   -31.43 24 Nov 04:15      36.55
+110 BTC  Evening strangle, buy back at 5 dollars        closed 23 Nov 21:32   +74.99   -46.90    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.98
+111 BTC  Evening strangle, profit steps                 closed 23 Nov 21:32   +74.99   -49.87    +5.08 23 Nov 22:04   -53.48 24 Nov 01:08      54.95
+112 ETH  ETH evening strangle, profit steps             closed 23 Nov 21:32   +31.68   -15.92    +3.01 24 Nov 00:35   -16.27 24 Nov 04:34      18.93
+113 ETH  ETH evening strangle, close at 90 %            closed 23 Nov 21:32   +31.68   -15.14    +3.01 24 Nov 00:35   -16.55 24 Nov 04:34      18.15
+114 BTC  Evening strangle, out by 1:30 AM               closed 23 Nov 21:32   +74.99   -52.47    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      57.55
+115 ETH  ETH evening strangle, wings at 3 %             closed 23 Nov 21:32   +20.67   -19.33    +1.08 23 Nov 22:47   -19.34 24 Nov 16:20      20.42
+116 XAUT Gold evening strangle, trail the rest          closed 23 Nov 21:32    +3.47    -0.02    +2.70 24 Nov 18:22    -0.18 24 Nov 20:40       2.73
+117 BTC  Evening strangle, profit lock and buy back at  closed 23 Nov 21:32   +74.99   -46.90    +5.08 23 Nov 22:04   -53.55 24 Nov 01:22      51.98
+118 XAUT Gold evening strangle, stop at double          closed 23 Nov 21:32    +3.47    -0.02    +2.70 24 Nov 18:22    -0.18 24 Nov 20:40       2.73
+119 BTC  Evening strangle with wings                    closed 23 Nov 21:32   +45.64   -54.36    +3.28 24 Nov 06:40   -54.38 24 Nov 16:09      57.65
+120 ETH  ETH evening strangle, trail from 15 %          closed 23 Nov 22:17   +28.37    +2.99    +4.27 24 Nov 00:35    -7.61 23 Nov 23:15       1.27
+121 XAUT Gold evening strangle, trail from 15 %         closed 23 Nov 22:17    +2.46    +0.39    +0.58 24 Nov 04:31    -0.04 23 Nov 22:30       0.19
+122 BTC  Evening strangle, trail from 15 %              closed 23 Nov 22:17   +90.88   +12.34   +19.94 24 Nov 00:49    -7.12 23 Nov 23:15       7.60
+123 BTC  Trend with puts                                closed 23 Nov 23:16    -4.02    +0.91    +1.01 24 Nov 08:35    -0.23 23 Nov 23:24       0.11
+124 ETH  Trend with puts                                closed 23 Nov 23:31    -3.19    +0.77    +0.77 24 Nov 07:35    -0.14 24 Nov 00:34       0.00
+125 ETH  Premium harvest                                closed 24 Nov 06:51    +6.33    +0.76    +0.85 28 Nov 06:30    -0.25 25 Nov 20:14       0.09
+126 ETH  Trend with puts                                closed 24 Nov 07:51    -3.83    +0.71    +0.71 25 Nov 07:03    -0.19 24 Nov 11:14       0.00
+127 BTC  Trend with puts                                closed 24 Nov 08:51    -4.00    +0.90    +0.90 25 Nov 17:02    -0.50 24 Nov 11:00       0.00
+128 BTC  Afternoon strangle, take half                  closed 24 Nov 15:32   +27.24   -25.00    +5.52 24 Nov 16:08   -26.87 24 Nov 17:27      30.52
+129 BTC  Evening strangle, half then trail              closed 24 Nov 21:34   +88.61   +38.61   +48.42 25 Nov 06:45    +0.95 24 Nov 21:35       9.81
+130 ETH  ETH evening strangle, close at 90 %            closed 24 Nov 21:34   +34.11   +15.68   +25.63 25 Nov 12:37    -0.06 24 Nov 21:36       9.95
+131 BTC  Evening strangle, trail from 90 %              closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+132 BTC  Evening strangle, buy back at 20 % of the pric closed 24 Nov 21:34   +88.61   +72.68   +72.68 25 Nov 14:02    +0.95 24 Nov 21:35       0.00
+133 BTC  Evening strangle, out by 1:30 AM               closed 24 Nov 21:34   +88.61   +28.20   +28.58 25 Nov 01:25    +0.95 24 Nov 21:35       0.38
+134 ETH  ETH evening strangle, wings at 3 %             closed 24 Nov 21:34   +19.85    +1.44   +12.16 25 Nov 12:37    -1.89 25 Nov 17:01      10.72
+135 BTC  Evening strangle, profit lock and buy back at  closed 24 Nov 21:34   +88.61   +52.31   +81.08 25 Nov 14:28    +0.95 24 Nov 21:35      28.77
+136 ETH  ETH evening strangle, half then trail          closed 24 Nov 21:34   +34.11   +13.68   +17.18 25 Nov 05:37    -0.06 24 Nov 21:36       3.50
+137 XAUT Gold evening strangle, take half               closed 24 Nov 21:34    +3.09    +1.54    +1.56 25 Nov 06:20    -0.11 24 Nov 21:55       0.02
+138 XAUT Gold evening strangle, stop at triple          closed 24 Nov 21:34    +3.09    -1.39    +2.11 25 Nov 15:38    -1.40 25 Nov 19:11       3.50
+139 XAUT Gold evening strangle, trail the rest          closed 24 Nov 21:34    +3.09    -0.03    +2.11 25 Nov 15:38    -0.11 24 Nov 21:55       2.14
+140 ETH  ETH evening strangle, trail the rest           closed 24 Nov 21:34   +34.11   +15.68   +25.63 25 Nov 12:37    -0.06 24 Nov 21:36       9.95
+141 BTC  Evening strangle, half a per cent away         closed 24 Nov 21:34  +111.18   +35.30   +86.81 25 Nov 14:28    +0.56 24 Nov 21:35      51.51
+142 ETH  ETH Tuesday weekly strangle, stop at triple    closed 24 Nov 21:34   +43.53   +37.63   +40.83 27 Nov 05:58    -4.41 25 Nov 20:14       3.20
+143 ETH  ETH evening strangle, trail from 15 %          closed 24 Nov 21:34   +34.11   +11.52   +17.18 25 Nov 05:37    -0.06 24 Nov 21:36       5.66
+144 ETH  ETH evening strangle, stop at triple           closed 24 Nov 21:34   +34.11   +15.68   +25.63 25 Nov 12:37    -0.06 24 Nov 21:36       9.95
+145 BTC  Evening strangle, close at 90 %                closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+146 ETH  ETH evening strangle, take half                closed 24 Nov 21:34   +34.11   +17.07   +17.07 25 Nov 05:34    -0.06 24 Nov 21:36       0.00
+147 ETH  ETH evening strangle, cautious                 closed 24 Nov 21:34   +21.03   +11.07   +13.87 25 Nov 05:37    -0.05 24 Nov 21:36       2.79
+148 ETH  ETH evening strangle, out by 1:30 AM           closed 24 Nov 21:34   +34.11    +9.63    +9.69 25 Nov 01:30    -0.06 24 Nov 21:36       0.07
+149 BTC  Tuesday weekly strangle, with wings            closed 24 Nov 21:34   +77.35   +60.01   +69.86 27 Nov 07:22   -21.54 25 Nov 20:14       9.86
+150 ETH  ETH evening strangle, half a per cent away     closed 24 Nov 21:34   +42.71   +14.29   +27.35 25 Nov 12:37    -0.04 24 Nov 21:36      13.06
+151 BTC  Evening strangle, stop at double               closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+152 ETH  ETH evening strangle, one side after a move    closed 24 Nov 21:34   +17.07   +17.06   +17.06 25 Nov 17:12    -2.21 24 Nov 23:00       0.00
+153 ETH  ETH evening strangle, with wings               closed 24 Nov 21:34   +16.08    +7.67   +12.31 25 Nov 16:47    +0.09 24 Nov 21:40       4.64
+154 ETH  ETH evening strangle, trail from 90 %          closed 24 Nov 21:34   +34.11   +15.68   +25.63 25 Nov 12:37    -0.06 24 Nov 21:36       9.95
+155 BTC  Evening strangle with wings                    closed 24 Nov 21:34   +57.18   +21.33   +48.03 25 Nov 14:28    +0.62 24 Nov 21:39      26.71
+156 BTC  Evening strangle, buy back at 5 dollars        closed 24 Nov 21:34   +88.61   +52.31   +81.08 25 Nov 14:28    +0.95 24 Nov 21:35      28.77
+157 BTC  Evening strangle, cautious                     closed 24 Nov 21:34   +67.85   +28.46   +40.31 25 Nov 06:45    -0.02 24 Nov 21:35      11.85
+158 BTC  Evening strangle, one side after a move        closed 24 Nov 21:34   +43.88   +43.87   +43.87 25 Nov 17:13   -15.18 24 Nov 23:36       0.00
+159 BTC  Evening strangle, stop at triple               closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+160 BTC  Evening strangle, take half                    closed 24 Nov 21:34   +88.61   +44.76   +44.76 25 Nov 05:03    +0.95 24 Nov 21:35       0.00
+161 ETH  ETH evening strangle, wide, wings, take half   closed 24 Nov 21:34   +14.84    +7.45    +7.45 25 Nov 03:07    +0.11 24 Nov 21:36       0.00
+162 BTC  Tuesday weekly strangle, stop at double        closed 24 Nov 21:34  +114.74   -37.17   +35.20 25 Nov 09:07   -97.76 26 Nov 05:46      72.37
+163 BTC  Evening strangle, profit steps                 closed 24 Nov 21:34   +88.61   +46.58   +53.21 25 Nov 14:28    +0.95 24 Nov 21:35       6.63
+164 BTC  Evening strangle, trail the rest               closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+165 BTC  Evening strangle, 100 a side                   closed 24 Nov 21:34   +24.24   +12.20   +12.20 25 Nov 02:30    +0.33 24 Nov 21:35       0.00
+166 BTC  Tuesday weekly strangle, take half             closed 24 Nov 21:34  +114.74   -37.17   +35.20 25 Nov 09:07   -97.76 26 Nov 05:46      72.37
+167 ETH  ETH evening strangle, stop at double           closed 24 Nov 21:34   +34.11   +15.68   +25.63 25 Nov 12:37    -0.06 24 Nov 21:36       9.95
+168 ETH  ETH evening strangle, profit steps             closed 24 Nov 21:34   +34.11   +16.74   +19.22 25 Nov 12:37    -0.06 24 Nov 21:36       2.48
+169 BTC  Tuesday weekly strangle, trail the rest        closed 24 Nov 21:34  +114.74   -49.22   +35.20 25 Nov 09:07   -49.27 25 Nov 22:48      84.42
+170 XAUT Gold evening strangle, stop at double          closed 24 Nov 21:34    +3.09    -0.03    +2.11 25 Nov 15:38    -0.11 24 Nov 21:55       2.14
+171 BTC  Evening strangle, trail from 15 %              closed 24 Nov 21:34   +88.61    +9.43   +13.56 24 Nov 22:38    +0.95 24 Nov 21:35       4.13
+172 BTC  Evening strangle, profit lock                  closed 24 Nov 21:34   +88.61   +52.73   +79.25 25 Nov 14:28    +0.95 24 Nov 21:35      26.52
+173 XAUT Gold evening strangle, trail from 15 %         closed 24 Nov 21:34    +3.09    +1.28    +1.61 25 Nov 06:26    -0.11 24 Nov 21:55       0.32
+174 BTC  Tuesday weekly strangle, stop at triple        closed 24 Nov 21:34  +114.74   +97.37  +107.03 27 Nov 07:22   -43.17 25 Nov 20:14       9.66
+175 ETH  ETH evening strangle, wings and a trail        closed 24 Nov 21:34   +12.80    +6.52    +8.21 25 Nov 05:39    -0.06 24 Nov 21:36       1.69
+176 BTC  Wide evening strangle with wings               closed 24 Nov 22:20   +36.13   +36.13   +36.13 25 Nov 17:29    -1.05 24 Nov 23:33       0.00
+177 ETH  Trend with puts                                closed 25 Nov 07:20    -3.64    +0.72    +0.72 25 Nov 20:07    -0.17 25 Nov 08:50       0.00
+178 BTC  Afternoon strangle, take half                  closed 25 Nov 15:30   +28.41   -15.21    +9.90 25 Nov 16:49   -15.21 25 Nov 16:58      25.11
+179 BTC  Trend with puts                                closed 25 Nov 17:19    -4.09    -2.06    +0.84 25 Nov 20:14    -2.06 01 Dec 16:39       2.90
+180 ETH  Trend with puts                                closed 25 Nov 20:26    -3.29    -1.66    +0.05 25 Nov 20:46    -1.66 27 Nov 10:56       1.72
+181 BTC  Evening strangle, buy back at 20 % of the pric closed 25 Nov 21:34  +103.80   -56.10   +11.56 25 Nov 22:25   -59.72 26 Nov 00:47      67.65
+182 ETH  ETH evening strangle, stop at triple           closed 25 Nov 21:34   +34.25   -20.04    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.37
+183 BTC  Evening strangle, half then trail              closed 25 Nov 21:34  +103.80   -45.78   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.33
+184 ETH  ETH evening strangle, wings and a trail        closed 25 Nov 21:34   +13.00    -7.62    +3.18 26 Nov 11:46   -16.64 26 Nov 05:46      10.80
+185 BTC  Evening strangle with wings                    closed 25 Nov 21:34   +54.26   -45.74    +2.32 25 Nov 22:14   -45.75 26 Nov 16:40      48.06
+186 BTC  Evening strangle, buy back at 5 dollars        closed 25 Nov 21:34  +103.80   -46.20   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.76
+187 BTC  Evening strangle, profit steps                 closed 25 Nov 21:34  +103.80   -50.18   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      61.73
+188 ETH  ETH evening strangle, take half                closed 25 Nov 21:34   +34.25   -20.04    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.37
+189 BTC  Evening strangle, 100 a side                   closed 25 Nov 21:34   +18.44   -12.68    +5.52 25 Nov 22:25   -16.44 25 Nov 22:52      18.20
+190 BTC  Evening strangle, profit lock                  closed 25 Nov 21:34  +103.80   -45.78   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.33
+191 BTC  Evening strangle, out by 1:30 AM               closed 25 Nov 21:34  +103.80   -53.73   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      65.28
+192 BTC  Evening strangle, stop at triple               closed 25 Nov 21:34   +97.38   -52.19   +10.94 25 Nov 22:25   -61.04 26 Nov 00:47      63.13
+193 BTC  Evening strangle, take half                    closed 25 Nov 21:34   +97.38    -4.80   +10.94 25 Nov 22:25   -26.00 25 Nov 22:41      15.74
+194 BTC  Evening strangle, cautious                     closed 25 Nov 21:34   +76.03    +4.22   +11.35 25 Nov 22:25   -13.46 25 Nov 22:41       7.13
+195 XAUT Gold evening strangle, stop at triple          closed 25 Nov 21:34    +3.17    -1.79    +0.56 25 Nov 22:23    -2.15 25 Nov 23:28       2.35
+196 ETH  ETH evening strangle, half then trail          closed 25 Nov 21:34   +34.25   -20.08    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.41
+197 ETH  ETH evening strangle, profit steps             closed 25 Nov 21:34   +34.25   -20.22    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.54
+198 BTC  Evening strangle, half a per cent away         closed 25 Nov 21:34  +120.54   -60.15   +12.14 25 Nov 22:25   -69.40 26 Nov 01:18      72.29
+199 ETH  ETH evening strangle, half a per cent away     closed 25 Nov 21:34   +42.89   -31.92    +5.28 26 Nov 04:30   -33.30 26 Nov 06:23      37.20
+200 BTC  Evening strangle, one side after a move        closed 25 Nov 21:34   +49.63   -99.93    +9.91 25 Nov 22:14  -103.55 26 Nov 00:47     109.84
+201 ETH  ETH evening strangle, with wings               closed 25 Nov 21:34   +16.21   -13.79    +2.19 26 Nov 11:46   -13.79 26 Nov 17:30      15.97
+202 XAUT Gold evening strangle, trail the rest          closed 25 Nov 21:34    +3.17    -0.18    +0.56 25 Nov 22:23    -0.71 25 Nov 22:54       0.74
+203 XAUT Gold evening strangle, take half               closed 25 Nov 21:34    +3.17    -0.18    +0.56 25 Nov 22:23    -0.71 25 Nov 22:54       0.74
+204 XAUT Gold evening strangle, trail from 15 %         closed 25 Nov 21:34    +3.17    +0.41    +0.53 25 Nov 21:42    -0.00 25 Nov 21:36       0.12
+205 BTC  Evening strangle, trail from 15 %              closed 25 Nov 21:34  +103.80   -45.78   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.33
+206 ETH  ETH evening strangle, one side after a move    closed 25 Nov 21:34   +17.62   -36.66    +6.09 25 Nov 22:14   -48.65 26 Nov 05:46      42.75
+207 BTC  Evening strangle, trail from 90 %              closed 25 Nov 21:34  +103.80   -45.78   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.33
+208 BTC  Evening strangle, stop at double               closed 25 Nov 21:34   +97.38    -4.80   +10.94 25 Nov 22:25   -26.00 25 Nov 22:41      15.74
+209 BTC  Evening strangle, trail the rest               closed 25 Nov 21:34   +97.38    -4.80   +10.94 25 Nov 22:25   -26.00 25 Nov 22:41      15.74
+210 ETH  ETH evening strangle, cautious                 closed 25 Nov 21:34   +20.99    -0.76    +3.97 25 Nov 22:57    -3.86 25 Nov 23:21       4.73
+211 BTC  Evening strangle, close at 90 %                closed 25 Nov 21:34  +103.80   -45.78   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.33
+212 ETH  ETH evening strangle, trail from 15 %          closed 25 Nov 21:34   +34.25    +3.51    +5.32 26 Nov 04:30    -9.78 25 Nov 23:48       1.82
+213 ETH  ETH evening strangle, wide, wings, take half   closed 25 Nov 21:34   +15.07   -18.02    +2.99 26 Nov 04:30   -18.02 26 Nov 17:23      21.01
+214 ETH  ETH evening strangle, stop at double           closed 25 Nov 21:34   +34.25    -1.52    +4.42 25 Nov 22:57    -6.09 26 Nov 00:02       5.94
+215 ETH  ETH evening strangle, wings at 3 %             closed 25 Nov 21:34   +20.12   -19.88    +1.26 25 Nov 22:26   -19.88 26 Nov 17:30      21.14
+216 ETH  ETH evening strangle, out by 1:30 AM           closed 25 Nov 21:34   +34.25    -0.88    +4.42 25 Nov 22:57    -9.78 25 Nov 23:48       5.30
+217 BTC  Wide evening strangle with wings               closed 25 Nov 21:34   +42.98   -57.02    +3.43 25 Nov 22:24   -57.02 26 Nov 16:53      60.45
+218 ETH  ETH evening strangle, close at 90 %            closed 25 Nov 21:34   +34.25   -20.08    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.41
+219 XAUT Gold evening strangle, stop at double          closed 25 Nov 21:34    +3.17    -0.18    +0.56 25 Nov 22:23    -0.71 25 Nov 22:54       0.74
+220 BTC  Evening strangle, profit lock and buy back at  closed 25 Nov 21:34  +103.80   -46.20   +11.56 25 Nov 22:25   -55.25 26 Nov 00:47      57.76
+221 ETH  ETH evening strangle, trail the rest           closed 25 Nov 21:34   +34.25    -1.52    +4.42 25 Nov 22:57    -6.09 26 Nov 00:02       5.94
+222 ETH  ETH evening strangle, trail from 90 %          closed 25 Nov 21:34   +34.25   -20.04    +5.32 26 Nov 04:30   -32.16 26 Nov 05:46      25.37
+223 BTC  Afternoon strangle, take half                  closed 26 Nov 15:34   +21.79   -13.20    +3.98 26 Nov 16:00   -14.13 26 Nov 17:08      17.18
+224 ETH  ETH evening strangle, trail from 90 %          closed 26 Nov 21:31   +22.59   -14.95   +11.55 27 Nov 07:02   -15.33 27 Nov 10:53      26.50
+225 ETH  ETH evening strangle, out by 1:30 AM           closed 26 Nov 21:31   +22.59   +10.24   +10.66 27 Nov 05:55    +0.07 26 Nov 21:32       0.42
+226 ETH  ETH evening strangle, wings and a trail        closed 26 Nov 21:31    +8.12    +2.30    +5.14 27 Nov 07:02    -0.03 26 Nov 21:34       2.84
+227 ETH  ETH evening strangle, half then trail          closed 26 Nov 21:31   +22.59    +4.98   +11.55 27 Nov 07:02    +0.07 26 Nov 21:32       6.57
+228 ETH  ETH evening strangle, stop at double           closed 26 Nov 21:31   +22.59    -6.27   +11.55 27 Nov 07:02    -7.72 27 Nov 08:15      17.82
+229 BTC  Evening strangle, stop at triple               closed 26 Nov 21:31   +60.19   +32.82   +42.93 27 Nov 16:34   -19.47 27 Nov 13:48      10.10
+230 ETH  ETH evening strangle, stop at triple           closed 26 Nov 21:31   +22.59   -14.95   +11.55 27 Nov 07:02   -15.33 27 Nov 10:53      26.50
+231 BTC  Evening strangle, trail the rest               closed 26 Nov 21:31   +60.19    +0.96   +33.36 27 Nov 07:36    -7.26 27 Nov 08:23      32.40
+232 ETH  ETH evening strangle, trail the rest           closed 26 Nov 21:31   +22.59    -6.27   +11.55 27 Nov 07:02    -7.72 27 Nov 08:15      17.82
+233 BTC  Evening strangle, buy back at 20 % of the pric closed 26 Nov 21:31   +52.99   +20.98   +31.13 27 Nov 16:34   -31.14 27 Nov 13:48      10.15
+234 BTC  Evening strangle, close at 90 %                closed 26 Nov 21:31   +52.99   +25.62   +35.73 27 Nov 16:34   -26.66 27 Nov 13:48      10.10
+235 BTC  Evening strangle, out by 1:30 AM               closed 26 Nov 21:31   +52.99   +20.30   +21.77 27 Nov 05:55    +0.20 26 Nov 21:35       1.47
+236 BTC  Evening strangle, stop at double               closed 26 Nov 21:31   +60.19    +0.96   +33.36 27 Nov 07:36    -7.26 27 Nov 08:23      32.40
+237 ETH  ETH evening strangle, profit steps             closed 26 Nov 21:31   +22.59    -3.25   +10.02 27 Nov 07:02    -3.42 27 Nov 10:53      13.27
+238 ETH  ETH evening strangle, cautious                 closed 26 Nov 21:31   +11.58    +4.36    +8.19 27 Nov 07:02    +0.06 26 Nov 21:32       3.82
+239 BTC  Evening strangle, half a per cent away         closed 26 Nov 21:31   +70.32   +22.95   +36.71 27 Nov 16:34   -28.20 27 Nov 13:48      13.76
+240 ETH  ETH evening strangle, wings at 3 %             closed 26 Nov 21:31   +15.84    -0.04    +5.99 27 Nov 07:02   -15.00 27 Nov 11:00       6.03
+241 BTC  Evening strangle, profit lock                  closed 26 Nov 21:31   +52.99   +12.46   +30.42 27 Nov 07:36    +0.20 26 Nov 21:35      17.96
+242 BTC  Evening strangle, trail from 90 %              closed 26 Nov 21:31   +52.99   +25.62   +35.73 27 Nov 16:34   -26.66 27 Nov 13:48      10.10
+243 ETH  ETH evening strangle, trail from 15 %          closed 26 Nov 21:31   +22.59    +4.98   +11.55 27 Nov 07:02    +0.07 26 Nov 21:32       6.57
+244 BTC  Evening strangle, trail from 15 %              closed 26 Nov 21:31   +52.99    +9.16   +12.88 26 Nov 22:55    +0.20 26 Nov 21:35       3.71
+245 ETH  ETH evening strangle, half a per cent away     closed 26 Nov 21:31   +26.50   -11.04   +12.44 27 Nov 07:01   -11.51 27 Nov 10:53      23.49
+246 BTC  Evening strangle, profit steps                 closed 26 Nov 21:31   +52.99   +22.76   +27.82 27 Nov 16:34    -3.38 27 Nov 13:48       5.05
+247 ETH  ETH evening strangle, with wings               closed 26 Nov 21:31   +11.64    +5.76    +5.94 27 Nov 07:02   -14.12 27 Nov 11:00       0.18
+248 BTC  Evening strangle, 100 a side                   closed 26 Nov 21:31   +21.89   +11.04   +11.27 27 Nov 06:03    -0.49 26 Nov 21:35       0.23
+249 BTC  Evening strangle, profit lock and buy back at  closed 26 Nov 21:31   +52.99   +12.46   +30.42 27 Nov 07:36    +0.20 26 Nov 21:35      17.96
+250 BTC  Evening strangle with wings                    closed 26 Nov 21:31   +36.70    +9.35   +19.55 27 Nov 16:34   -22.35 27 Nov 13:48      10.20
+251 BTC  Evening strangle, one side after a move        closed 26 Nov 21:31   +23.92   +23.91   +23.91 27 Nov 17:06   -12.95 26 Nov 22:06       0.00
+252 BTC  Evening strangle, buy back at 5 dollars        closed 26 Nov 21:31   +52.99   +25.14   +35.29 27 Nov 16:34   -26.99 27 Nov 13:48      10.15
+253 BTC  Evening strangle, half then trail              closed 26 Nov 21:31   +52.99   +19.15   +30.42 27 Nov 07:36    +0.20 26 Nov 21:35      11.27
+254 BTC  Evening strangle, cautious                     closed 26 Nov 21:31   +38.31    +7.35   +10.46 26 Nov 22:55    -0.23 26 Nov 21:35       3.11
+255 XAUT Gold evening strangle, trail from 15 %         closed 26 Nov 21:31    +2.55    +1.06    +1.36 27 Nov 07:15    +0.00 26 Nov 21:32       0.30
+256 ETH  ETH evening strangle, one side after a move    closed 26 Nov 21:31   +10.12   +10.11   +10.11 27 Nov 17:09    -4.32 26 Nov 22:06       0.00
+257 ETH  ETH evening strangle, wide, wings, take half   closed 26 Nov 21:31    +9.36    +5.48    +5.71 27 Nov 05:55    +0.03 26 Nov 21:32       0.23
+258 ETH  ETH evening strangle, close at 90 %            closed 26 Nov 21:31   +22.59   -14.95   +11.55 27 Nov 07:02   -15.33 27 Nov 10:53      26.50
+259 BTC  Wide evening strangle with wings               closed 26 Nov 21:31   +24.41   +17.07   +18.09 27 Nov 16:34   -27.64 27 Nov 13:48       1.02
+260 BTC  Evening strangle, take half                    closed 26 Nov 21:31   +60.19   +30.10   +30.34 27 Nov 06:57    -0.55 26 Nov 21:35       0.24
+261 ETH  ETH evening strangle, take half                closed 26 Nov 21:31   +22.59   +11.33   +11.38 27 Nov 06:54    +0.07 26 Nov 21:32       0.06
+262 XAUT Gold evening strangle, stop at triple          closed 26 Nov 21:36    +2.52    -1.05    +1.33 27 Nov 07:16    -1.08 27 Nov 11:21       2.37
+263 XAUT Gold evening strangle, take half               closed 26 Nov 21:36    +2.52    +1.26    +1.26 27 Nov 06:51    +0.01 26 Nov 21:37       0.00
+264 XAUT Gold evening strangle, stop at double          closed 26 Nov 21:36    +2.52    +0.13    +1.33 27 Nov 07:16    -0.04 27 Nov 07:54       1.19
+265 XAUT Gold evening strangle, trail the rest          closed 26 Nov 21:36    +2.52    +0.13    +1.33 27 Nov 07:16    -0.04 27 Nov 07:54       1.19
+266 ETH  Trend with puts                                closed 27 Nov 11:13    -3.03    +0.81    +0.81 27 Nov 20:06    -0.02 27 Nov 11:23       0.00
+267 BTC  Afternoon strangle, take half                  closed 27 Nov 15:31   +16.14    +8.22    +8.49 27 Nov 16:24    -0.33 27 Nov 15:32       0.27
+268 ETH  Pin butterfly                                  closed 27 Nov 20:11    -1.06    +0.44    +0.49 28 Nov 01:10    -0.22 27 Nov 20:35       0.05
+269 ETH  Premium harvest                                closed 27 Nov 20:11    +9.08    +0.97    +1.07 02 Dec 04:10    -0.01 28 Nov 00:47       0.10
+270 BTC  Trend with puts                                closed 27 Nov 20:11    -7.84    +1.36    +1.47 27 Nov 20:30    +0.04 27 Nov 20:14       0.12
+271 BTC  Premium harvest                                open   27 Nov 20:11   +15.33    +0.37    +0.52 02 Dec 12:54    -0.19 28 Nov 09:41       0.15
+272 BTC  Pin butterfly                                  closed 27 Nov 20:11    -0.44    -0.44    +0.45 28 Nov 06:44    -0.44 29 Nov 16:51       0.89
+273 ETH  Trend with puts                                closed 27 Nov 20:11    -6.16    +1.93    +1.97 29 Nov 13:52    -0.02 27 Nov 20:14       0.03
+274 BTC  Premium harvest                                open   27 Nov 20:21   +15.42    +0.27    +0.62 02 Dec 14:28    -0.15 28 Nov 18:06       0.35
+275 ETH  Trend with puts                                closed 27 Nov 20:21    -6.79    +1.79    +1.97 29 Nov 15:49    -0.55 27 Nov 22:03       0.18
+276 BTC  Trend with puts                                closed 27 Nov 20:21    -7.73    +1.38    +1.53 01 Dec 01:41    -1.76 29 Nov 23:58       0.15
+277 ETH  Pin butterfly                                  closed 27 Nov 20:21    -1.10    +0.69    +0.77 28 Nov 06:30    -0.07 27 Nov 20:35       0.08
+278 ETH  Premium harvest                                closed 27 Nov 20:21    +8.96    +0.95    +1.04 02 Dec 15:38    -0.13 28 Nov 00:47       0.10
+279 BTC  Pin butterfly                                  closed 27 Nov 20:21    -3.26    +0.88    +0.98 28 Nov 06:32    -0.39 27 Nov 20:35       0.11
+280 ETH  Trend with puts                                closed 27 Nov 20:21    -6.79    +1.95    +1.95 29 Nov 15:48    -0.55 27 Nov 22:03       0.00
+281 BTC  Trend with puts                                closed 27 Nov 20:51    -4.12    +0.83    +0.90 01 Dec 01:59    -0.83 30 Nov 00:09       0.07
+282 BTC  Evening strangle, profit lock and buy back at  closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+283 ETH  ETH Friday weekly strangle, one day            closed 27 Nov 21:31   +59.86    +6.05    +8.41 28 Nov 07:47    -0.19 27 Nov 21:35       2.36
+284 ETH  ETH evening strangle, close at 90 %            closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+285 ETH  ETH evening strangle, cautious                 closed 27 Nov 21:31   +13.15    +9.67   +12.21 28 Nov 07:46    -0.01 27 Nov 21:35       2.53
+286 BTC  Evening strangle, one side after a move        closed 27 Nov 21:31   +24.14   +24.13   +24.13 28 Nov 16:50   -16.17 27 Nov 22:05       0.00
+287 BTC  Evening strangle, stop at triple               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+288 BTC  Evening strangle, half a per cent away         closed 27 Nov 21:31   +69.34    +9.54   +56.70 28 Nov 13:30    +0.23 27 Nov 21:32      47.17
+289 XAUT Gold evening strangle, trail the rest          closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+290 XAUT Gold evening strangle, take half               closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+291 BTC  Friday weekly strangle, stop at triple         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+292 ETH  ETH evening strangle, stop at triple           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+293 BTC  Evening strangle, half then trail              closed 27 Nov 21:31   +49.89   +36.75   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       9.18
+294 BTC  Friday weekly strangle, 200 a side             closed 27 Nov 21:31   +38.86   +19.44   +19.53 30 Nov 15:57    -1.44 27 Nov 22:05       0.09
+295 BTC  Evening strangle with wings                    closed 27 Nov 21:31   +32.24   +12.45   +29.51 28 Nov 15:00    -1.30 27 Nov 22:05      17.06
+296 BTC  Evening strangle, half a per cent away         closed 27 Nov 21:31   +69.34    +9.54   +56.70 28 Nov 13:30    +0.23 27 Nov 21:32      47.17
+297 ETH  ETH Friday weekly strangle, with wings         open   27 Nov 21:31   +36.19   +25.25   +26.13 02 Dec 13:26    -0.77 29 Nov 15:49       0.88
+298 ETH  ETH evening strangle, out by 1:30 AM           closed 27 Nov 21:31   +24.63   +11.55   +11.55 28 Nov 01:31    +0.03 27 Nov 21:35       0.00
+299 ETH  ETH evening strangle, take half                closed 27 Nov 21:31   +24.63   +12.34   +12.35 28 Nov 02:31    +0.03 27 Nov 21:35       0.01
+300 BTC  Monthly strangle, 1,000 a side                 open   27 Nov 21:31  +202.39   +48.88   +55.11 02 Dec 15:09    -6.51 30 Nov 09:38       6.23
+301 ETH  ETH Friday weekly strangle, stop at triple     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+302 BTC  Evening strangle, cautious                     closed 27 Nov 21:31   +35.62    +5.23    +9.62 27 Nov 22:50    +0.23 27 Nov 21:32       4.39
+303 BTC  Evening strangle, take half                    closed 27 Nov 21:31   +49.89   +24.95   +24.95 28 Nov 00:38    -1.76 27 Nov 22:05       0.00
+304 BTC  Evening strangle, buy back at 20 % of the pric closed 27 Nov 21:31   +49.89   +40.24   +40.24 28 Nov 06:48    -1.76 27 Nov 22:05       0.00
+305 XAUT Gold evening strangle, trail the rest          closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+306 BTC  Evening strangle, take half                    closed 27 Nov 21:31   +49.89   +24.95   +24.95 28 Nov 00:38    -1.76 27 Nov 22:05       0.00
+307 ETH  ETH Friday weekly strangle, take half          closed 27 Nov 21:31   +59.86   +29.97   +29.97 01 Dec 03:48    -0.19 27 Nov 21:35       0.00
+308 BTC  Evening strangle, out by 1:30 AM               closed 27 Nov 21:31   +49.89   +27.56   +28.29 28 Nov 01:07    -1.76 27 Nov 22:05       0.73
+309 BTC  Evening strangle with wings                    closed 27 Nov 21:31   +32.24   +12.45   +29.51 28 Nov 15:00    -1.30 27 Nov 22:05      17.06
+310 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   27 Nov 21:31   +61.93    +6.21    +8.28 02 Dec 09:05    -0.96 28 Nov 00:33       2.08
+311 ETH  ETH Friday weekly strangle, take half          closed 27 Nov 21:31   +59.86   +29.97   +29.97 01 Dec 03:48    -0.19 27 Nov 21:35       0.00
+312 BTC  Evening strangle, profit lock                  closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+313 BTC  Evening strangle, half then trail              closed 27 Nov 21:31   +49.89   +36.75   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       9.18
+314 BTC  Monthly strangle, 8 % away                     open   27 Nov 21:31  +534.51   +84.84   +99.38 02 Dec 12:40    -3.85 30 Nov 09:17      14.53
+315 BTC  Evening strangle, profit lock and buy back at  closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+316 ETH  ETH Friday weekly strangle, stop at triple     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+317 ETH  ETH evening strangle, close at 90 %            closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+318 BTC  Evening strangle, profit steps                 closed 27 Nov 21:31   +49.89   +26.25   +30.49 28 Nov 15:00    -1.76 27 Nov 22:05       4.24
+319 ETH  ETH evening strangle, one side after a move    closed 27 Nov 21:31   +11.15   +11.14   +11.14 28 Nov 16:50    -3.75 27 Nov 22:03       0.00
+320 ETH  ETH evening strangle, trail from 90 %          closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+321 BTC  Evening strangle, out by 1:30 AM               closed 27 Nov 21:31   +49.89   +27.56   +28.29 28 Nov 01:07    -1.76 27 Nov 22:05       0.73
+322 ETH  ETH evening strangle, wings at 3 %             closed 27 Nov 21:31   +16.73    +3.30   +10.99 28 Nov 07:47    -0.11 28 Nov 17:02       7.69
+323 BTC  Friday weekly strangle, 200 a side             closed 27 Nov 21:31   +38.86   +19.44   +19.53 30 Nov 15:57    -1.44 27 Nov 22:05       0.09
+324 BTC  Evening strangle with wings                    closed 27 Nov 21:31   +32.24   +12.45   +29.51 28 Nov 15:00    -1.30 27 Nov 22:05      17.06
+325 BTC  Friday weekly strangle, stop at triple         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+326 BTC  Friday weekly strangle, profit steps           open   27 Nov 21:31  +172.77   +96.22   +96.26 02 Dec 19:26    -0.44 28 Nov 19:19       0.04
+327 BTC  Friday weekly strangle, take half              closed 27 Nov 21:31  +172.77   +86.42   +86.90 01 Dec 12:50    -0.44 28 Nov 19:19       0.48
+328 ETH  ETH evening strangle, wings at 3 %             closed 27 Nov 21:31   +16.73    +3.30   +10.99 28 Nov 07:47    -0.11 28 Nov 17:02       7.69
+329 ETH  ETH evening strangle, wide, wings, take half   closed 27 Nov 21:31   +11.26    +5.64    +5.64 28 Nov 00:33    -0.03 27 Nov 21:35       0.00
+330 ETH  ETH evening strangle, close at 90 %            closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+331 ETH  ETH evening strangle, take half                closed 27 Nov 21:31   +24.63   +12.34   +12.35 28 Nov 02:31    +0.03 27 Nov 21:35       0.01
+332 BTC  Friday weekly strangle, close at 90 %          open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+333 BTC  Friday weekly strangle, stop at double         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+334 BTC  Wide evening strangle with wings               closed 27 Nov 21:31   +19.40   +19.40   +19.40 28 Nov 17:09    -1.06 27 Nov 22:05       0.00
+335 XAUT Gold evening strangle, stop at triple          closed 27 Nov 21:31    +1.42    +1.41    +1.41 28 Nov 21:29    -0.08 28 Nov 08:09       0.00
+336 BTC  Friday weekly strangle, trail the rest         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+337 BTC  Friday weekly strangle, with wings             open   27 Nov 21:31   +85.90   +55.63   +56.04 02 Dec 19:05    -0.11 27 Nov 22:05       0.41
+338 XAUT Gold evening strangle, trail from 15 %         closed 27 Nov 21:31    +1.42    +0.48    +0.60 27 Nov 23:16    +0.02 27 Nov 21:32       0.12
+339 BTC  Friday weekly strangle, with wings             open   27 Nov 21:31   +85.90   +55.63   +56.04 02 Dec 19:05    -0.11 27 Nov 22:05       0.41
+340 BTC  Evening strangle, trail the rest               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+341 BTC  Evening strangle, profit lock                  closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+342 BTC  Evening strangle, close at 90 %                closed 27 Nov 21:31   +49.89   +45.01   +45.08 28 Nov 11:58    -1.76 27 Nov 22:05       0.07
+343 BTC  Evening strangle, trail from 90 %              closed 27 Nov 21:31   +49.89   +42.43   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       3.50
+344 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   27 Nov 21:31   +61.93    +6.21    +8.28 02 Dec 09:05    -0.96 28 Nov 00:33       2.08
+345 BTC  Friday weekly strangle, one day                closed 27 Nov 21:31  +172.77    +7.75   +17.79 28 Nov 05:32    +0.22 27 Nov 21:32      10.04
+346 ETH  ETH evening strangle, stop at double           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+347 ETH  ETH Friday weekly strangle, stop at double     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+348 BTC  Evening strangle, half a per cent away         closed 27 Nov 21:31   +69.34    +9.54   +56.70 28 Nov 13:30    +0.23 27 Nov 21:32      47.17
+349 ETH  ETH Friday weekly strangle, one day            closed 27 Nov 21:31   +59.86    +6.05    +8.41 28 Nov 07:47    -0.19 27 Nov 21:35       2.36
+350 ETH  ETH evening strangle, stop at triple           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+351 BTC  Friday weekly strangle, stop at double         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+352 ETH  ETH evening strangle, cautious                 closed 27 Nov 21:31   +13.15    +9.67   +12.21 28 Nov 07:46    -0.01 27 Nov 21:35       2.53
+353 ETH  ETH evening strangle, with wings               closed 27 Nov 21:31   +12.54    +9.11   +10.78 28 Nov 16:00    -0.08 27 Nov 21:35       1.67
+354 ETH  ETH evening strangle, stop at double           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+355 ETH  ETH Friday weekly strangle, stop at double     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+356 XAUT Gold evening strangle, stop at double          closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+357 ETH  ETH Friday weekly strangle, with wings         open   27 Nov 21:31   +36.19   +25.25   +26.13 02 Dec 13:26    -0.77 29 Nov 15:49       0.88
+358 ETH  ETH evening strangle, trail the rest           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+359 BTC  Evening strangle, trail the rest               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+360 BTC  Friday weekly strangle, profit lock            open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+361 BTC  Friday weekly strangle, profit lock            open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+362 ETH  ETH evening strangle, half then trail          closed 27 Nov 21:31   +24.63   +10.43   +13.50 28 Nov 03:26    +0.03 27 Nov 21:35       3.07
+363 BTC  Evening strangle, stop at triple               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+364 XAUT Gold evening strangle, stop at double          closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+365 XAUT Gold evening strangle, trail from 15 %         closed 27 Nov 21:31    +1.42    +0.48    +0.60 27 Nov 23:16    +0.02 27 Nov 21:32       0.12
+366 XAUT Gold evening strangle, take half               closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+367 ETH  ETH evening strangle, profit steps             closed 27 Nov 21:31   +24.63   +12.08   +13.95 28 Nov 13:28    +0.03 27 Nov 21:35       1.87
+368 BTC  Evening strangle, stop at double               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+369 BTC  Wide evening strangle with wings               closed 27 Nov 21:31   +19.40   +19.40   +19.40 28 Nov 17:09    -1.06 27 Nov 22:05       0.00
+370 BTC  Evening strangle, trail from 90 %              closed 27 Nov 21:31   +49.89   +42.43   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       3.50
+371 ETH  ETH evening strangle, trail from 90 %          closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+372 BTC  Evening strangle, buy back at 5 dollars        closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+373 ETH  ETH evening strangle, out by 1:30 AM           closed 27 Nov 21:31   +24.63   +11.55   +11.55 28 Nov 01:31    +0.03 27 Nov 21:35       0.00
+374 BTC  Evening strangle, stop at double               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+375 BTC  Friday weekly strangle, take half              closed 27 Nov 21:31  +172.77   +86.42   +86.90 01 Dec 12:50    -0.44 28 Nov 19:19       0.48
+376 ETH  ETH evening strangle, wide, wings, take half   closed 27 Nov 21:31   +11.26    +5.64    +5.64 28 Nov 00:33    -0.03 27 Nov 21:35       0.00
+377 BTC  Evening strangle, buy back at 5 dollars        closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+378 BTC  Evening strangle, stop at double               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+379 BTC  Friday weekly strangle, stop at triple         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+380 BTC  Evening strangle, profit steps                 closed 27 Nov 21:31   +49.89   +26.25   +30.49 28 Nov 15:00    -1.76 27 Nov 22:05       4.24
+381 BTC  Evening strangle, trail from 15 %              closed 27 Nov 21:31   +49.89    -0.13    +7.94 27 Nov 21:58    -0.13 27 Nov 22:04       8.07
+382 BTC  Evening strangle, 100 a side                   closed 27 Nov 21:31   +20.44   +10.22   +10.24 27 Nov 23:53    -4.36 27 Nov 22:05       0.02
+383 BTC  Evening strangle, buy back at 20 % of the pric closed 27 Nov 21:31   +49.89   +40.24   +40.24 28 Nov 06:48    -1.76 27 Nov 22:05       0.00
+384 BTC  Evening strangle, close at 90 %                closed 27 Nov 21:31   +49.89   +45.01   +45.08 28 Nov 11:58    -1.76 27 Nov 22:05       0.07
+385 XAUT Gold evening strangle, trail from 15 %         closed 27 Nov 21:31    +1.42    +0.48    +0.60 27 Nov 23:16    +0.02 27 Nov 21:32       0.12
+386 ETH  ETH evening strangle, half then trail          closed 27 Nov 21:31   +24.63   +10.43   +13.50 28 Nov 03:26    +0.03 27 Nov 21:35       3.07
+387 BTC  Friday weekly strangle, with wings             open   27 Nov 21:31   +85.90   +55.63   +56.04 02 Dec 19:05    -0.11 27 Nov 22:05       0.41
+388 BTC  Evening strangle, profit lock                  closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+389 ETH  ETH evening strangle, trail from 15 %          closed 27 Nov 21:31   +24.63    +3.47    +5.00 27 Nov 22:58    +0.03 27 Nov 21:35       1.53
+390 BTC  Friday weekly strangle, profit lock            open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+391 ETH  ETH evening strangle, trail the rest           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+392 ETH  ETH evening strangle, trail from 90 %          closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+393 ETH  ETH evening strangle, take half                closed 27 Nov 21:31   +24.63   +12.34   +12.35 28 Nov 02:31    +0.03 27 Nov 21:35       0.01
+394 BTC  Monthly strangle, 1,000 a side                 open   27 Nov 21:31  +202.39   +48.88   +55.11 02 Dec 15:09    -6.51 30 Nov 09:38       6.23
+395 ETH  ETH evening strangle, with wings               closed 27 Nov 21:31   +12.54    +9.11   +10.78 28 Nov 16:00    -0.08 27 Nov 21:35       1.67
+396 ETH  ETH evening strangle, wings and a trail        closed 27 Nov 21:31    +8.43    +4.17    +5.44 28 Nov 03:26    +0.00 27 Nov 21:32       1.27
+397 ETH  ETH evening strangle, with wings               closed 27 Nov 21:31   +12.54    +9.11   +10.78 28 Nov 16:00    -0.08 27 Nov 21:35       1.67
+398 BTC  Evening strangle, cautious                     closed 27 Nov 21:31   +35.62    +5.23    +9.62 27 Nov 22:50    +0.23 27 Nov 21:32       4.39
+399 ETH  ETH evening strangle, cautious                 closed 27 Nov 21:31   +13.15    +9.67   +12.21 28 Nov 07:46    -0.01 27 Nov 21:35       2.53
+400 BTC  Evening strangle, cautious                     closed 27 Nov 21:31   +35.62    +5.23    +9.62 27 Nov 22:50    +0.23 27 Nov 21:32       4.39
+401 BTC  Monthly strangle, 8 % away                     open   27 Nov 21:31  +534.51   +84.84   +99.38 02 Dec 12:40    -3.85 30 Nov 09:17      14.53
+402 BTC  Evening strangle, buy back at 20 % of the pric closed 27 Nov 21:31   +49.89   +40.24   +40.24 28 Nov 06:48    -1.76 27 Nov 22:05       0.00
+403 ETH  ETH Friday weekly strangle, take half          closed 27 Nov 21:31   +59.86   +29.97   +29.97 01 Dec 03:48    -0.19 27 Nov 21:35       0.00
+404 BTC  Friday weekly strangle, trail the rest         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+405 BTC  Friday weekly strangle, take half              closed 27 Nov 21:31  +172.77   +86.42   +86.90 01 Dec 12:50    -0.44 28 Nov 19:19       0.48
+406 ETH  ETH evening strangle, half a per cent away     closed 27 Nov 21:31   +28.52   +15.06   +22.15 28 Nov 13:28    +0.10 27 Nov 21:32       7.09
+407 XAUT Gold evening strangle, stop at triple          closed 27 Nov 21:31    +1.42    +1.41    +1.41 28 Nov 21:29    -0.08 28 Nov 08:09       0.00
+408 BTC  Evening strangle, profit lock and buy back at  closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+409 ETH  ETH evening strangle, profit steps             closed 27 Nov 21:31   +24.63   +12.08   +13.95 28 Nov 13:28    +0.03 27 Nov 21:35       1.87
+410 BTC  Evening strangle, trail from 15 %              closed 27 Nov 21:31   +49.89    -0.13    +7.94 27 Nov 21:58    -0.13 27 Nov 22:04       8.07
+411 BTC  Evening strangle, half then trail              closed 27 Nov 21:31   +49.89   +36.75   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       9.18
+412 BTC  Evening strangle, 100 a side                   closed 27 Nov 21:31   +20.44   +10.22   +10.24 27 Nov 23:53    -4.36 27 Nov 22:05       0.02
+413 ETH  ETH evening strangle, wide, wings, take half   closed 27 Nov 21:31   +11.26    +5.64    +5.64 28 Nov 00:33    -0.03 27 Nov 21:35       0.00
+414 BTC  Evening strangle, trail from 15 %              closed 27 Nov 21:31   +49.89    -0.13    +7.94 27 Nov 21:58    -0.13 27 Nov 22:04       8.07
+415 ETH  ETH evening strangle, trail from 15 %          closed 27 Nov 21:31   +24.63    +3.47    +5.00 27 Nov 22:58    +0.03 27 Nov 21:35       1.53
+416 BTC  Evening strangle, one side after a move        closed 27 Nov 21:31   +24.14   +24.13   +24.13 28 Nov 16:50   -16.17 27 Nov 22:05       0.00
+417 BTC  Friday weekly strangle, stop at double         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+418 ETH  ETH Friday weekly strangle, with wings         open   27 Nov 21:31   +36.19   +25.25   +26.13 02 Dec 13:26    -0.77 29 Nov 15:49       0.88
+419 ETH  ETH evening strangle, profit steps             closed 27 Nov 21:31   +24.63   +12.08   +13.95 28 Nov 13:28    +0.03 27 Nov 21:35       1.87
+420 ETH  ETH Friday weekly strangle, stop at double     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+421 ETH  ETH evening strangle, out by 1:30 AM           closed 27 Nov 21:31   +24.63   +11.55   +11.55 28 Nov 01:31    +0.03 27 Nov 21:35       0.00
+422 BTC  Friday weekly strangle, one day                closed 27 Nov 21:31  +172.77    +7.75   +17.79 28 Nov 05:32    +0.22 27 Nov 21:32      10.04
+423 ETH  ETH evening strangle, trail the rest           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+424 BTC  Evening strangle, buy back at 5 dollars        closed 27 Nov 21:31   +49.89   +29.72   +47.12 28 Nov 13:30    -1.76 27 Nov 22:05      17.41
+425 ETH  ETH evening strangle, half a per cent away     closed 27 Nov 21:31   +28.52   +15.06   +22.15 28 Nov 13:28    +0.10 27 Nov 21:32       7.09
+426 ETH  ETH evening strangle, trail from 15 %          closed 27 Nov 21:31   +24.63    +3.47    +5.00 27 Nov 22:58    +0.03 27 Nov 21:35       1.53
+427 BTC  Evening strangle, trail the rest               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+428 ETH  ETH evening strangle, half then trail          closed 27 Nov 21:31   +24.63   +10.43   +13.50 28 Nov 03:26    +0.03 27 Nov 21:35       3.07
+429 BTC  Evening strangle, 100 a side                   closed 27 Nov 21:31   +20.44   +10.22   +10.24 27 Nov 23:53    -4.36 27 Nov 22:05       0.02
+430 BTC  Evening strangle, out by 1:30 AM               closed 27 Nov 21:31   +49.89   +27.56   +28.29 28 Nov 01:07    -1.76 27 Nov 22:05       0.73
+431 BTC  Friday weekly strangle, profit steps           open   27 Nov 21:31  +172.77   +96.22   +96.26 02 Dec 19:26    -0.44 28 Nov 19:19       0.04
+432 BTC  Friday weekly strangle, trail the rest         open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+433 BTC  Friday weekly strangle, 200 a side             closed 27 Nov 21:31   +38.86   +19.44   +19.53 30 Nov 15:57    -1.44 27 Nov 22:05       0.09
+434 ETH  ETH Friday weekly strangle, stop at triple     open   27 Nov 21:31   +59.86   +45.63   +46.85 02 Dec 13:28    -0.19 27 Nov 21:35       1.22
+435 ETH  ETH evening strangle, wings and a trail        closed 27 Nov 21:31    +8.43    +4.17    +5.44 28 Nov 03:26    +0.00 27 Nov 21:32       1.27
+436 BTC  Evening strangle, one side after a move        closed 27 Nov 21:31   +24.14   +24.13   +24.13 28 Nov 16:50   -16.17 27 Nov 22:05       0.00
+437 BTC  Evening strangle, close at 90 %                closed 27 Nov 21:31   +49.89   +45.01   +45.08 28 Nov 11:58    -1.76 27 Nov 22:05       0.07
+438 BTC  Wide evening strangle with wings               closed 27 Nov 21:31   +19.40   +19.40   +19.40 28 Nov 17:09    -1.06 27 Nov 22:05       0.00
+439 BTC  Friday weekly strangle, close at 90 %          open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+440 BTC  Friday weekly strangle, one day                closed 27 Nov 21:31  +172.77    +7.75   +17.79 28 Nov 05:32    +0.22 27 Nov 21:32      10.04
+441 BTC  Evening strangle, stop at triple               closed 27 Nov 21:31   +49.89   +30.08   +47.05 28 Nov 15:00    -1.76 27 Nov 22:05      16.97
+442 ETH  ETH evening strangle, stop at double           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+443 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   27 Nov 21:31   +61.93    +6.21    +8.28 02 Dec 09:05    -0.96 28 Nov 00:33       2.08
+444 BTC  Friday weekly strangle, close at 90 %          open   27 Nov 21:31  +172.77  +127.62  +127.70 02 Dec 19:26    -0.44 28 Nov 19:19       0.08
+445 BTC  Evening strangle, take half                    closed 27 Nov 21:31   +49.89   +24.95   +24.95 28 Nov 00:38    -1.76 27 Nov 22:05       0.00
+446 ETH  ETH Friday weekly strangle, one day            closed 27 Nov 21:31   +59.86    +6.05    +8.41 28 Nov 07:47    -0.19 27 Nov 21:35       2.36
+447 XAUT Gold evening strangle, take half               closed 27 Nov 21:31    +1.42    -0.04    +0.60 28 Nov 01:05    -0.08 28 Nov 08:09       0.64
+448 BTC  Evening strangle, profit steps                 closed 27 Nov 21:31   +49.89   +26.25   +30.49 28 Nov 15:00    -1.76 27 Nov 22:05       4.24
+449 BTC  Friday weekly strangle, profit steps           open   27 Nov 21:31  +172.77   +96.22   +96.26 02 Dec 19:26    -0.44 28 Nov 19:19       0.04
+450 ETH  ETH monthly 16 %, 2 months out, wings, stop at open   27 Nov 21:31   +61.93    +6.21    +8.28 02 Dec 09:05    -0.96 28 Nov 00:33       2.08
+451 ETH  ETH evening strangle, wings and a trail        closed 27 Nov 21:31    +8.43    +4.17    +5.44 28 Nov 03:26    +0.00 27 Nov 21:32       1.27
+452 ETH  ETH evening strangle, one side after a move    closed 27 Nov 21:31   +11.15   +11.14   +11.14 28 Nov 16:50    -3.75 27 Nov 22:03       0.00
+453 ETH  ETH evening strangle, wings at 3 %             closed 27 Nov 21:31   +16.73    +3.30   +10.99 28 Nov 07:47    -0.11 28 Nov 17:02       7.69
+454 ETH  ETH evening strangle, stop at triple           closed 27 Nov 21:31   +24.63   +11.18   +18.67 28 Nov 13:28    +0.03 27 Nov 21:35       7.49
+455 BTC  Evening strangle, trail from 90 %              closed 27 Nov 21:31   +49.89   +42.43   +45.93 28 Nov 12:08    -1.76 27 Nov 22:05       3.50
+456 ETH  ETH evening strangle, one side after a move    closed 27 Nov 21:31   +11.15   +11.14   +11.14 28 Nov 16:50    -3.75 27 Nov 22:03       0.00
+457 ETH  ETH evening strangle, half a per cent away     closed 27 Nov 21:31   +28.52   +15.06   +22.15 28 Nov 13:28    +0.10 27 Nov 21:32       7.09
+458 XAUT Gold evening strangle, trail the rest          closed 27 Nov 21:36    +1.38    +0.03    +0.57 27 Nov 23:16    -0.12 28 Nov 00:05       0.54
+459 XAUT Gold evening strangle, stop at double          closed 27 Nov 21:36    +1.38    +0.03    +0.57 27 Nov 23:16    -0.12 28 Nov 00:05       0.54
+460 XAUT Gold evening strangle, stop at triple          closed 27 Nov 21:36    +1.38    +1.38    +1.38 28 Nov 21:29    -0.11 28 Nov 08:09       0.00
+461 ETH  Pin butterfly                                  closed 28 Nov 02:01    -1.51    +0.41    +0.46 29 Nov 04:02    -0.09 28 Nov 19:19       0.05
+462 ETH  Pin butterfly                                  closed 28 Nov 06:51    -1.73    +0.35    +0.39 29 Nov 07:36    -0.31 28 Nov 19:19       0.04
+463 BTC  Afternoon strangle, take half                  closed 28 Nov 15:31   +11.13    -4.52    +0.59 28 Nov 15:46    -6.22 28 Nov 16:00       5.11
+464 BTC  Afternoon strangle, take half                  closed 28 Nov 15:31   +11.13    -4.52    +0.59 28 Nov 15:46    -6.22 28 Nov 16:00       5.11
+465 BTC  Afternoon strangle, take half                  closed 28 Nov 15:31   +11.13    -4.52    +0.59 28 Nov 15:46    -6.22 28 Nov 16:00       5.11
+466 ETH  Pin butterfly                                  closed 28 Nov 18:11    -1.05    +0.36    +0.45 30 Nov 05:55    -0.15 29 Nov 15:53       0.09
+467 BTC  Pin butterfly                                  closed 28 Nov 18:11    -0.39    +0.87    +0.95 30 Nov 14:44    -0.33 30 Nov 10:35       0.08
+468 BTC  Evening strangle, half then trail              closed 28 Nov 21:31   +30.16   +13.00   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       3.32
+469 ETH  ETH evening strangle, one side after a move    closed 28 Nov 21:31    +6.22    +6.21    +6.21 29 Nov 17:15    -0.63 28 Nov 22:18       0.00
+470 BTC  Evening strangle, stop at double               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+471 ETH  ETH evening strangle, trail from 90 %          closed 28 Nov 21:31   +11.63   +10.13   +10.93 29 Nov 13:45    +0.05 28 Nov 21:32       0.80
+472 ETH  ETH evening strangle, stop at double           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+473 ETH  ETH evening strangle, trail the rest           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+474 ETH  ETH evening strangle, wide, wings, take half   closed 28 Nov 21:31    +4.48    +2.24    +2.26 28 Nov 22:56    -0.04 28 Nov 21:35       0.02
+475 BTC  Evening strangle, trail the rest               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+476 BTC  Wide evening strangle with wings               closed 28 Nov 21:31   +12.92   +12.92   +12.92 29 Nov 16:56    -0.57 29 Nov 15:49       0.00
+477 BTC  Evening strangle, take half                    closed 28 Nov 21:31   +30.92   +15.49   +15.49 29 Nov 03:56    +0.55 28 Nov 21:32       0.00
+478 BTC  Evening strangle, stop at triple               closed 28 Nov 21:31   +30.92   -16.07   +29.26 29 Nov 13:48   -16.15 29 Nov 16:30      45.33
+479 BTC  Evening strangle, half then trail              closed 28 Nov 21:31   +30.16   +13.00   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       3.32
+480 ETH  ETH evening strangle, wide, wings, take half   closed 28 Nov 21:31    +4.48    +2.24    +2.26 28 Nov 22:56    -0.04 28 Nov 21:35       0.02
+481 BTC  Evening strangle, profit steps                 closed 28 Nov 21:31   +30.16    +5.44   +18.31 29 Nov 13:13    +0.23 28 Nov 21:32      12.87
+482 ETH  ETH evening strangle, one side after a move    closed 28 Nov 21:31    +6.22    +6.21    +6.21 29 Nov 17:15    -0.63 28 Nov 22:18       0.00
+483 BTC  Evening strangle, trail from 15 %              closed 28 Nov 21:31   +30.16    +5.18    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.82
+484 BTC  Evening strangle, close at 90 %                closed 28 Nov 21:31   +30.16   +27.15   +27.18 29 Nov 12:51    +0.23 28 Nov 21:32       0.03
+485 ETH  ETH evening strangle, cautious                 closed 28 Nov 21:31    +7.36    +3.69    +4.68 29 Nov 05:28    +0.06 28 Nov 21:32       0.99
+486 BTC  Evening strangle, stop at double               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+487 ETH  ETH evening strangle, stop at double           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+488 ETH  ETH evening strangle, wings and a trail        closed 28 Nov 21:31    +5.32    +3.09    +3.85 29 Nov 05:33    +0.05 28 Nov 21:35       0.76
+489 BTC  Evening strangle, 100 a side                   closed 28 Nov 21:31   +19.85    +9.95   +10.03 29 Nov 03:57    +0.27 28 Nov 21:33       0.08
+490 ETH  ETH evening strangle, profit steps             closed 28 Nov 21:31   +11.63    +3.17    +7.10 29 Nov 13:45    +0.05 28 Nov 21:32       3.93
+491 BTC  Evening strangle, trail from 90 %              closed 28 Nov 21:31   +30.16   +26.39   +27.88 29 Nov 13:13    +0.23 28 Nov 21:32       1.49
+492 BTC  Evening strangle, buy back at 20 % of the pric closed 28 Nov 21:31   +30.16   +24.68   +24.68 29 Nov 11:15    +0.23 28 Nov 21:32       0.00
+493 BTC  Evening strangle, profit lock                  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+494 ETH  ETH evening strangle, trail from 90 %          closed 28 Nov 21:31   +11.63   +10.13   +10.93 29 Nov 13:45    +0.05 28 Nov 21:32       0.80
+495 ETH  ETH evening strangle, trail the rest           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+496 ETH  ETH evening strangle, wings at 3 %             closed 28 Nov 21:31    +8.80    +8.80    +9.22 29 Nov 14:29   -13.26 29 Nov 15:49       0.42
+497 BTC  Evening strangle, profit steps                 closed 28 Nov 21:31   +30.16    +5.44   +18.31 29 Nov 13:13    +0.23 28 Nov 21:32      12.87
+498 BTC  Evening strangle, 100 a side                   closed 28 Nov 21:31   +19.85    +9.95   +10.03 29 Nov 03:57    +0.27 28 Nov 21:33       0.08
+499 BTC  Evening strangle with wings                    closed 28 Nov 21:31   +21.95   +21.95   +21.95 29 Nov 17:29   -25.10 29 Nov 15:49       0.00
+500 ETH  ETH evening strangle, trail from 15 %          closed 28 Nov 21:31   +11.63    +1.34    +1.93 28 Nov 23:14    +0.05 28 Nov 21:32       0.59
+501 BTC  Evening strangle, half a per cent away         closed 28 Nov 21:31   +47.22   -22.58   +39.18 29 Nov 13:15   -24.05 29 Nov 15:15      61.75
+502 BTC  Evening strangle, trail from 90 %              closed 28 Nov 21:31   +30.16   +26.39   +27.88 29 Nov 13:13    +0.23 28 Nov 21:32       1.49
+503 ETH  ETH evening strangle, trail the rest           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+504 BTC  Wide evening strangle with wings               closed 28 Nov 21:31   +12.92   +12.92   +12.92 29 Nov 16:56    -0.57 29 Nov 15:49       0.00
+505 BTC  Evening strangle, trail from 15 %              closed 28 Nov 21:31   +30.16    +5.18    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.82
+506 BTC  Evening strangle, buy back at 5 dollars        closed 28 Nov 21:31   +30.16   -24.08   +27.88 29 Nov 13:13   -24.08 29 Nov 15:16      51.96
+507 BTC  Evening strangle, one side after a move        closed 28 Nov 21:31   +30.16   -23.60   +27.88 29 Nov 13:13   -23.68 29 Nov 16:30      51.48
+508 BTC  Evening strangle, buy back at 5 dollars        closed 28 Nov 21:31   +30.16   -24.08   +27.88 29 Nov 13:13   -24.08 29 Nov 15:16      51.96
+509 BTC  Evening strangle, 100 a side                   closed 28 Nov 21:31   +19.85    +9.95   +10.03 29 Nov 03:57    +0.27 28 Nov 21:33       0.08
+510 BTC  Evening strangle, profit lock                  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+511 ETH  ETH evening strangle, out by 1:30 AM           closed 28 Nov 21:31   +11.63    +2.57    +2.57 29 Nov 01:30    +0.05 28 Nov 21:32       0.01
+512 BTC  Evening strangle, trail from 15 %              closed 28 Nov 21:31   +30.16    +5.18    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.82
+513 BTC  Evening strangle, cautious                     closed 28 Nov 21:31   +19.85    +4.31    +6.19 28 Nov 23:08    +0.27 28 Nov 21:33       1.88
+514 ETH  ETH evening strangle, profit steps             closed 28 Nov 21:31   +11.63    +3.17    +7.10 29 Nov 13:45    +0.05 28 Nov 21:32       3.93
+515 BTC  Evening strangle, profit lock                  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+516 BTC  Evening strangle, out by 1:30 AM               closed 28 Nov 21:31   +30.16    +5.28    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.71
+517 ETH  ETH evening strangle, with wings               closed 28 Nov 21:31    +7.28    +7.28    +7.28 29 Nov 17:29   -17.16 29 Nov 15:49       0.00
+518 BTC  Evening strangle, cautious                     closed 28 Nov 21:31   +19.85    +4.31    +6.19 28 Nov 23:08    +0.27 28 Nov 21:33       1.88
+519 BTC  Evening strangle, buy back at 20 % of the pric closed 28 Nov 21:31   +30.16   +24.68   +24.68 29 Nov 11:15    +0.23 28 Nov 21:32       0.00
+520 ETH  ETH evening strangle, wings at 3 %             closed 28 Nov 21:31    +8.80    +8.80    +9.22 29 Nov 14:29   -13.26 29 Nov 15:49       0.42
+521 ETH  ETH evening strangle, stop at triple           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+522 BTC  Evening strangle, trail the rest               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+523 ETH  ETH evening strangle, with wings               closed 28 Nov 21:31    +7.28    +7.28    +7.28 29 Nov 17:29   -17.16 29 Nov 15:49       0.00
+524 BTC  Evening strangle, buy back at 20 % of the pric closed 28 Nov 21:31   +30.16   +24.68   +24.68 29 Nov 11:15    +0.23 28 Nov 21:32       0.00
+525 ETH  ETH evening strangle, cautious                 closed 28 Nov 21:31    +7.36    +3.69    +4.68 29 Nov 05:28    +0.06 28 Nov 21:32       0.99
+526 BTC  Evening strangle with wings                    closed 28 Nov 21:31   +21.95   +21.95   +21.95 29 Nov 17:29   -25.10 29 Nov 15:49       0.00
+527 BTC  Evening strangle, take half                    closed 28 Nov 21:31   +30.92   +15.49   +15.49 29 Nov 03:56    +0.55 28 Nov 21:32       0.00
+528 BTC  Evening strangle, profit lock and buy back at  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+529 BTC  Evening strangle, profit steps                 closed 28 Nov 21:31   +30.16    +5.44   +18.31 29 Nov 13:13    +0.23 28 Nov 21:32      12.87
+530 BTC  Evening strangle, trail from 90 %              closed 28 Nov 21:31   +30.16   +26.39   +27.88 29 Nov 13:13    +0.23 28 Nov 21:32       1.49
+531 ETH  ETH evening strangle, wings and a trail  - Sub closed 28 Nov 21:31    +5.32    +3.09    +3.85 29 Nov 05:33    +0.05 28 Nov 21:35       0.76
+532 ETH  ETH evening strangle, cautious                 closed 28 Nov 21:31    +7.36    +3.69    +4.68 29 Nov 05:28    +0.06 28 Nov 21:32       0.99
+533 ETH  ETH evening strangle, half then trail          closed 28 Nov 21:31   +11.63    +4.87    +6.16 29 Nov 05:28    +0.05 28 Nov 21:32       1.29
+534 BTC  Evening strangle with wings                    closed 28 Nov 21:31   +21.95   +21.95   +21.95 29 Nov 17:29   -25.10 29 Nov 15:49       0.00
+535 BTC  Evening strangle, one side after a move        closed 28 Nov 21:31   +30.16   -23.60   +27.88 29 Nov 13:13   -23.68 29 Nov 16:30      51.48
+536 BTC  Evening strangle, close at 90 %                closed 28 Nov 21:31   +30.16   +27.15   +27.18 29 Nov 12:51    +0.23 28 Nov 21:32       0.03
+537 ETH  ETH evening strangle, wings and a trail        closed 28 Nov 21:31    +5.32    +3.09    +3.85 29 Nov 05:33    +0.05 28 Nov 21:35       0.76
+538 ETH  ETH evening strangle, take half                closed 28 Nov 21:31   +11.63    +5.83    +5.83 29 Nov 05:02    +0.05 28 Nov 21:32       0.00
+539 BTC  Evening strangle, half a per cent away         closed 28 Nov 21:31   +47.22   -22.58   +39.18 29 Nov 13:15   -24.05 29 Nov 15:15      61.75
+540 BTC  Wide evening strangle with wings               closed 28 Nov 21:31   +12.92   +12.92   +12.92 29 Nov 16:56    -0.57 29 Nov 15:49       0.00
+541 ETH  ETH evening strangle, with wings               closed 28 Nov 21:31    +7.28    +7.28    +7.28 29 Nov 17:29   -17.16 29 Nov 15:49       0.00
+542 BTC  Evening strangle, close at 90 %                closed 28 Nov 21:31   +30.16   +27.15   +27.18 29 Nov 12:51    +0.23 28 Nov 21:32       0.03
+543 BTC  Evening strangle, buy back at 5 dollars        closed 28 Nov 21:31   +30.16   -24.08   +27.88 29 Nov 13:13   -24.08 29 Nov 15:16      51.96
+544 BTC  Evening strangle, profit lock and buy back at  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+545 BTC  Evening strangle, half a per cent away         closed 28 Nov 21:31   +47.22   -22.58   +39.18 29 Nov 13:15   -24.05 29 Nov 15:15      61.75
+546 ETH  ETH evening strangle, half then trail          closed 28 Nov 21:31   +11.63    +4.87    +6.16 29 Nov 05:28    +0.05 28 Nov 21:32       1.29
+547 BTC  Evening strangle, take half                    closed 28 Nov 21:31   +30.92   +15.49   +15.49 29 Nov 03:56    +0.55 28 Nov 21:32       0.00
+548 BTC  Evening strangle, stop at triple               closed 28 Nov 21:31   +30.92   -16.07   +29.26 29 Nov 13:48   -16.15 29 Nov 16:30      45.33
+549 ETH  ETH evening strangle, out by 1:30 AM           closed 28 Nov 21:31   +11.63    +2.57    +2.57 29 Nov 01:30    +0.05 28 Nov 21:32       0.01
+550 ETH  ETH evening strangle, close at 90 %            closed 28 Nov 21:31   +11.63   +10.48   +10.49 29 Nov 12:42    +0.05 28 Nov 21:32       0.02
+551 ETH  ETH evening strangle, stop at triple           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+552 ETH  ETH evening strangle, half a per cent away     closed 28 Nov 21:31   +17.93    -8.09   +14.73 29 Nov 13:48   -10.06 29 Nov 15:15      22.83
+553 ETH  ETH evening strangle, wings at 3 %             closed 28 Nov 21:31    +8.80    +8.80    +9.22 29 Nov 14:29   -13.26 29 Nov 15:49       0.42
+554 ETH  ETH evening strangle, wings and a trail        closed 28 Nov 21:31    +5.32    +3.09    +3.85 29 Nov 05:33    +0.05 28 Nov 21:35       0.76
+555 ETH  ETH evening strangle, take half                closed 28 Nov 21:31   +11.63    +5.83    +5.83 29 Nov 05:02    +0.05 28 Nov 21:32       0.00
+556 ETH  ETH evening strangle, one side after a move    closed 28 Nov 21:31    +6.22    +6.21    +6.21 29 Nov 17:15    -0.63 28 Nov 22:18       0.00
+557 ETH  ETH evening strangle, close at 90 %            closed 28 Nov 21:31   +11.63   +10.48   +10.49 29 Nov 12:42    +0.05 28 Nov 21:32       0.02
+558 BTC  Evening strangle, out by 1:30 AM               closed 28 Nov 21:31   +30.16    +5.28    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.71
+559 ETH  ETH evening strangle, half a per cent away     closed 28 Nov 21:31   +17.93    -8.09   +14.73 29 Nov 13:48   -10.06 29 Nov 15:15      22.83
+560 ETH  ETH evening strangle, stop at triple           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+561 ETH  ETH evening strangle, close at 90 %            closed 28 Nov 21:31   +11.63   +10.48   +10.49 29 Nov 12:42    +0.05 28 Nov 21:32       0.02
+562 BTC  Evening strangle, cautious                     closed 28 Nov 21:31   +19.85    +4.31    +6.19 28 Nov 23:08    +0.27 28 Nov 21:33       1.88
+563 ETH  ETH evening strangle, half then trail          closed 28 Nov 21:31   +11.63    +4.87    +6.16 29 Nov 05:28    +0.05 28 Nov 21:32       1.29
+564 ETH  ETH evening strangle, wide, wings, take half   closed 28 Nov 21:31    +4.48    +2.24    +2.26 28 Nov 22:56    -0.04 28 Nov 21:35       0.02
+565 BTC  Evening strangle, one side after a move        closed 28 Nov 21:31   +30.16   -23.60   +27.88 29 Nov 13:13   -23.68 29 Nov 16:30      51.48
+566 ETH  ETH evening strangle, half a per cent away     closed 28 Nov 21:31   +17.93    -8.09   +14.73 29 Nov 13:48   -10.06 29 Nov 15:15      22.83
+567 BTC  Evening strangle, stop at triple               closed 28 Nov 21:31   +30.92   -16.07   +29.26 29 Nov 13:48   -16.15 29 Nov 16:30      45.33
+568 ETH  ETH evening strangle, trail from 90 %          closed 28 Nov 21:31   +11.63   +10.13   +10.93 29 Nov 13:45    +0.05 28 Nov 21:32       0.80
+569 ETH  ETH evening strangle, out by 1:30 AM           closed 28 Nov 21:31   +11.63    +2.57    +2.57 29 Nov 01:30    +0.05 28 Nov 21:32       0.00
+570 BTC  Evening strangle, out by 1:30 AM               closed 28 Nov 21:31   +30.16    +5.28    +8.00 28 Nov 22:53    +0.23 28 Nov 21:32       2.71
+571 ETH  ETH evening strangle, trail from 15 %          closed 28 Nov 21:31   +11.63    +1.34    +1.93 28 Nov 23:14    +0.05 28 Nov 21:32       0.59
+572 ETH  ETH evening strangle, trail from 15 %          closed 28 Nov 21:31   +11.63    +1.34    +1.93 28 Nov 23:14    +0.05 28 Nov 21:32       0.59
+573 BTC  Evening strangle, trail the rest               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+574 ETH  ETH evening strangle, profit steps             closed 28 Nov 21:31   +11.63    +3.17    +7.10 29 Nov 13:45    +0.05 28 Nov 21:32       3.93
+575 BTC  Evening strangle, half then trail              closed 28 Nov 21:31   +30.16   +13.00   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       3.32
+576 ETH  ETH evening strangle, take half                closed 28 Nov 21:31   +11.63    +5.83    +5.83 29 Nov 05:02    +0.05 28 Nov 21:32       0.00
+577 ETH  ETH evening strangle, stop at double           closed 28 Nov 21:31   +11.63    -4.79   +10.93 29 Nov 13:45    -5.87 29 Nov 15:15      15.72
+578 BTC  Evening strangle, stop at double               closed 28 Nov 21:31   +30.92    +0.50   +29.26 29 Nov 13:48    +0.37 29 Nov 13:58      28.76
+579 BTC  Evening strangle, profit lock and buy back at  closed 28 Nov 21:31   +30.16    +7.40   +16.32 29 Nov 04:45    +0.23 28 Nov 21:32       8.92
+580 BTC  Pin butterfly                                  closed 28 Nov 21:36    -0.33    +1.18    +1.37 30 Nov 15:37    -0.21 30 Nov 10:37       0.18
+581 ETH  Pin butterfly                                  closed 29 Nov 04:26    -1.08    +0.41    +0.44 30 Nov 06:35    -0.18 29 Nov 15:53       0.04
+582 ETH  Premium harvest                                open   29 Nov 05:31    +8.75    +0.60    +0.83 02 Dec 15:38    -0.17 29 Nov 18:57       0.23
+583 ETH  Pin butterfly                                  closed 29 Nov 07:56    -1.12    +0.45    +0.48 30 Nov 07:00    -0.21 29 Nov 15:53       0.03
+584 ETH  Trend with puts                                open   29 Nov 14:11    -3.46    -1.16    +0.38 29 Nov 15:49    -1.59 01 Dec 18:22       1.54
+585 BTC  Afternoon strangle, take half                  closed 29 Nov 15:31    +7.70   -18.12    +1.91 29 Nov 15:46   -18.12 29 Nov 17:01      20.03
+586 BTC  Afternoon strangle, take half                  closed 29 Nov 15:31    +7.70   -18.12    +1.91 29 Nov 15:46   -18.12 29 Nov 17:01      20.03
+587 BTC  Afternoon strangle, take half                  closed 29 Nov 15:31    +7.70   -18.12    +1.91 29 Nov 15:46   -18.12 29 Nov 17:01      20.03
+588 ETH  Trend with puts                                closed 29 Nov 16:06    -3.73    -1.91    +0.03 29 Nov 16:13    -1.91 01 Dec 18:23       1.94
+589 ETH  Trend with puts                                closed 29 Nov 16:11    -3.73    -1.91    +0.03 29 Nov 16:13    -1.91 01 Dec 18:23       1.94
+590 BTC  Pin butterfly                                  closed 29 Nov 17:51    -0.27    -0.27    +0.37 01 Dec 04:16    -0.28 01 Dec 16:35       0.64
+591 BTC  Evening strangle, profit lock                  closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+592 XAUT Gold evening strangle, stop at triple          closed 29 Nov 21:31    +1.68    +1.68    +1.68 30 Nov 21:25    -0.98 30 Nov 04:57       0.00
+593 ETH  ETH evening strangle, trail from 90 %          closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+594 BTC  Evening strangle, profit lock and buy back at  closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+595 ETH  ETH evening strangle, half then trail          closed 29 Nov 21:31   +22.45    +9.21   +11.58 30 Nov 06:56    -7.27 30 Nov 04:43       2.36
+596 ETH  ETH evening strangle, one side after a move    closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+597 BTC  Evening strangle, buy back at 5 dollars        closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+598 XAUT Gold evening strangle, take half               closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+599 BTC  Evening strangle, profit steps                 closed 29 Nov 21:31   +51.32   +32.19   +32.19 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+600 XAUT Gold evening strangle, take half               closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+601 BTC  Evening strangle, trail from 15 %              closed 29 Nov 21:31   +51.32    +6.40   +12.67 30 Nov 05:01   -27.30 30 Nov 04:43       6.28
+602 ETH  ETH evening strangle, trail from 15 %          closed 29 Nov 21:31   +22.45    +3.01    +4.26 30 Nov 05:01    -7.27 30 Nov 04:43       1.24
+603 BTC  Evening strangle, half a per cent away         closed 29 Nov 21:31   +71.88   +71.86   +71.86 30 Nov 17:30   -32.49 29 Nov 23:59       0.00
+604 BTC  Evening strangle, trail from 15 %              closed 29 Nov 21:31   +51.32    +6.40   +12.67 30 Nov 05:01   -27.30 30 Nov 04:43       6.28
+605 XAUT Gold evening strangle, stop at triple          closed 29 Nov 21:31    +1.68    +1.68    +1.68 30 Nov 21:25    -0.98 30 Nov 04:57       0.00
+606 ETH  ETH evening strangle, trail the rest           closed 29 Nov 21:31   +22.45    -7.59    +2.86 30 Nov 02:22    -7.66 30 Nov 05:21      10.45
+607 ETH  ETH evening strangle, wings and a trail        closed 29 Nov 21:31   +11.42    +4.42    +5.73 30 Nov 06:56    -4.24 30 Nov 04:44       1.31
+608 BTC  Evening strangle, trail from 90 %              closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+609 BTC  Evening strangle, out by 1:30 AM               closed 29 Nov 21:31   +51.32   -10.20    +4.55 29 Nov 23:20   -24.58 29 Nov 23:59      14.75
+610 BTC  Evening strangle with wings                    closed 29 Nov 21:31   +33.62   +33.62   +33.62 30 Nov 17:24   -19.37 29 Nov 23:58       0.00
+611 ETH  ETH evening strangle, half a per cent away     closed 29 Nov 21:31   +29.85   +29.83   +29.83 30 Nov 17:29    -7.78 30 Nov 04:44       0.00
+612 BTC  Evening strangle, profit lock and buy back at  closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+613 BTC  Evening strangle, trail from 15 %              closed 29 Nov 21:31   +51.32    +6.40   +12.67 30 Nov 05:01   -27.30 30 Nov 04:43       6.28
+614 ETH  ETH evening strangle, close at 90 %            closed 29 Nov 21:31   +22.45   +20.21   +20.21 30 Nov 13:51    -7.27 30 Nov 04:43       0.00
+615 ETH  ETH evening strangle, cautious                 closed 29 Nov 21:31   +16.58    -1.68    +2.54 30 Nov 02:22   -10.54 30 Nov 10:37       4.23
+616 BTC  Evening strangle, 100 a side                   closed 29 Nov 21:31   +20.85   -16.40    +3.04 29 Nov 23:13   -40.36 30 Nov 04:37      19.44
+617 ETH  ETH evening strangle, one side after a move    closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+618 BTC  Evening strangle, one side after a move        closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+619 BTC  Evening strangle, half then trail              closed 29 Nov 21:31   +51.32   +22.67   +29.02 30 Nov 07:58   -27.30 30 Nov 04:43       6.35
+620 ETH  ETH evening strangle, cautious                 closed 29 Nov 21:31   +16.58    -1.68    +2.54 30 Nov 02:22   -10.54 30 Nov 10:37       4.23
+621 XAUT Gold evening strangle, stop at double          closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+622 ETH  ETH evening strangle, wings at 3 %             closed 29 Nov 21:31   +13.82   +13.82   +13.82 30 Nov 16:52    -2.61 30 Nov 04:44       0.00
+623 XAUT Gold evening strangle, trail the rest          closed 29 Nov 21:31    +1.68    -0.83    +0.06 29 Nov 22:12    -0.89 30 Nov 04:55       0.89
+624 BTC  Evening strangle, close at 90 %                closed 29 Nov 21:31   +51.32   +46.58   +47.19 30 Nov 15:48   -27.30 30 Nov 04:43       0.61
+625 XAUT Gold evening strangle, trail from 15 %         closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+626 ETH  ETH evening strangle, profit steps             closed 29 Nov 21:31   +22.45   +14.06   +14.06 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+627 BTC  Evening strangle, stop at triple               closed 29 Nov 21:31   +53.34   +53.32   +53.32 30 Nov 17:24   -32.83 29 Nov 23:58       0.00
+628 BTC  Evening strangle, stop at double               closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+629 ETH  ETH evening strangle, trail from 90 %          closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+630 BTC  Evening strangle, trail the rest               closed 29 Nov 21:31   +53.34   -25.94    +5.28 29 Nov 23:13   -32.83 29 Nov 23:58      31.22
+631 ETH  ETH evening strangle, out by 1:30 AM           closed 29 Nov 21:31   +22.45    +1.28    +1.28 30 Nov 01:31    -2.07 29 Nov 23:59       0.00
+632 BTC  Evening strangle, trail from 90 %              closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+633 XAUT Gold evening strangle, trail from 15 %         closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+634 BTC  Wide evening strangle with wings               closed 29 Nov 21:31   +20.58   +20.58   +20.58 30 Nov 16:15   -18.01 30 Nov 00:00       0.00
+635 BTC  Evening strangle, buy back at 5 dollars        closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+636 BTC  Evening strangle, out by 1:30 AM               closed 29 Nov 21:31   +51.32   -10.20    +4.55 29 Nov 23:20   -24.58 29 Nov 23:59      14.75
+637 BTC  Wide evening strangle with wings               closed 29 Nov 21:31   +20.58   +20.58   +20.58 30 Nov 16:15   -18.01 30 Nov 00:00       0.00
+638 BTC  Evening strangle, cautious                     closed 29 Nov 21:31   +37.82   -38.23    +4.06 29 Nov 23:13   -38.23 30 Nov 03:04      42.29
+639 ETH  ETH evening strangle, wings at 3 %             closed 29 Nov 21:31   +13.82   +13.82   +13.82 30 Nov 16:52    -2.61 30 Nov 04:44       0.00
+640 ETH  ETH evening strangle, take half                closed 29 Nov 21:31   +22.45   +11.24   +11.33 30 Nov 06:38    -7.27 30 Nov 04:43       0.08
+641 BTC  Evening strangle, trail from 90 %              closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+642 ETH  ETH evening strangle, take half                closed 29 Nov 21:31   +22.45   +11.24   +11.33 30 Nov 06:38    -7.27 30 Nov 04:43       0.08
+643 BTC  Evening strangle, close at 90 %                closed 29 Nov 21:31   +51.32   +46.58   +47.19 30 Nov 15:48   -27.30 30 Nov 04:43       0.61
+644 ETH  ETH evening strangle, with wings               closed 29 Nov 21:31   +13.40   +13.40   +13.40 30 Nov 17:24    -1.92 29 Nov 23:59       0.00
+645 BTC  Evening strangle, one side after a move        closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+646 ETH  ETH evening strangle, with wings               closed 29 Nov 21:31   +13.40   +13.40   +13.40 30 Nov 17:24    -1.92 29 Nov 23:59       0.00
+647 BTC  Wide evening strangle with wings               closed 29 Nov 21:31   +20.58   +20.58   +20.58 30 Nov 16:15   -18.01 30 Nov 00:00       0.00
+648 BTC  Evening strangle, buy back at 5 dollars        closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+649 BTC  Evening strangle, 100 a side                   closed 29 Nov 21:31   +20.85   -16.40    +3.04 29 Nov 23:13   -40.36 30 Nov 04:37      19.44
+650 BTC  Evening strangle, stop at double               closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+651 BTC  Evening strangle, profit steps                 closed 29 Nov 21:31   +51.32   +32.19   +32.19 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+652 BTC  Evening strangle, take half                    closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+653 BTC  Evening strangle, close at 90 %                closed 29 Nov 21:31   +51.32   +46.58   +47.19 30 Nov 15:48   -27.30 30 Nov 04:43       0.61
+654 ETH  ETH evening strangle, wings and a trail  - Sub closed 29 Nov 21:31   +11.42    +4.42    +5.73 30 Nov 06:56    -4.24 30 Nov 04:44       1.31
+655 ETH  ETH evening strangle, wings at 3 %             closed 29 Nov 21:31   +13.82   +13.82   +13.82 30 Nov 16:52    -2.61 30 Nov 04:44       0.00
+656 ETH  ETH evening strangle, out by 1:30 AM           closed 29 Nov 21:31   +22.45    +1.28    +1.28 30 Nov 01:31    -2.07 29 Nov 23:59       0.00
+657 BTC  Evening strangle, half a per cent away         closed 29 Nov 21:31   +71.88   +71.86   +71.86 30 Nov 17:30   -32.49 29 Nov 23:59       0.00
+658 ETH  ETH evening strangle, wings and a trail        closed 29 Nov 21:31   +11.42    +4.42    +5.73 30 Nov 06:56    -4.24 30 Nov 04:44       1.31
+659 ETH  ETH evening strangle, half a per cent away     closed 29 Nov 21:31   +29.85   +29.83   +29.83 30 Nov 17:29    -7.78 30 Nov 04:44       0.00
+660 BTC  Evening strangle, stop at double               closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+661 ETH  ETH evening strangle, out by 1:30 AM           closed 29 Nov 21:31   +22.45    +1.28    +1.28 30 Nov 01:31    -2.07 29 Nov 23:59       0.00
+662 BTC  Evening strangle, profit lock and buy back at  closed 29 Nov 21:31   +51.32   +50.38   +50.38 30 Nov 16:39   -27.30 30 Nov 04:43       0.00
+663 ETH  ETH evening strangle, wings and a trail        closed 29 Nov 21:31   +11.42    +4.42    +5.73 30 Nov 06:56    -4.24 30 Nov 04:44       1.31
+664 ETH  ETH evening strangle, wide, wings, take half   closed 29 Nov 21:31   +13.50    +6.76    +6.88 30 Nov 06:27    -4.37 30 Nov 04:44       0.12
+665 BTC  Evening strangle, buy back at 20 % of the pric closed 29 Nov 21:31   +51.32   +41.60   +41.60 30 Nov 08:11   -27.26 30 Nov 04:43       0.00
+666 ETH  ETH evening strangle, close at 90 %            closed 29 Nov 21:31   +22.45   +20.21   +20.21 30 Nov 13:51    -7.27 30 Nov 04:43       0.00
+667 BTC  Evening strangle, stop at triple               closed 29 Nov 21:31   +53.34   +53.32   +53.32 30 Nov 17:24   -32.83 29 Nov 23:58       0.00
+668 XAUT Gold evening strangle, stop at double          closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+669 ETH  ETH evening strangle, profit steps             closed 29 Nov 21:31   +22.45   +14.06   +14.06 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+670 XAUT Gold evening strangle, stop at double          closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+671 BTC  Evening strangle, half then trail              closed 29 Nov 21:31   +51.32   +22.67   +29.02 30 Nov 07:58   -27.30 30 Nov 04:43       6.35
+672 ETH  ETH evening strangle, trail from 15 %          closed 29 Nov 21:31   +22.45    +3.01    +4.26 30 Nov 05:01    -7.27 30 Nov 04:43       1.24
+673 BTC  Evening strangle, take half                    closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+674 BTC  Evening strangle, half then trail              closed 29 Nov 21:31   +51.32   +22.67   +29.02 30 Nov 07:58   -27.30 30 Nov 04:43       6.35
+675 ETH  ETH evening strangle, with wings               closed 29 Nov 21:31   +13.40   +13.40   +13.40 30 Nov 17:24    -1.92 29 Nov 23:59       0.00
+676 ETH  ETH evening strangle, trail the rest           closed 29 Nov 21:31   +22.45    -7.59    +2.86 30 Nov 02:22    -7.66 30 Nov 05:21      10.45
+677 BTC  Evening strangle, profit lock                  closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+678 BTC  Evening strangle, cautious                     closed 29 Nov 21:31   +37.82   -38.23    +4.06 29 Nov 23:13   -38.23 30 Nov 03:04      42.29
+679 BTC  Evening strangle, cautious                     closed 29 Nov 21:31   +37.82   -38.23    +4.06 29 Nov 23:13   -38.23 30 Nov 03:04      42.29
+680 ETH  ETH evening strangle, half then trail          closed 29 Nov 21:31   +22.45    +9.21   +11.58 30 Nov 06:56    -7.27 30 Nov 04:43       2.36
+681 ETH  ETH evening strangle, profit steps             closed 29 Nov 21:31   +22.45   +14.06   +14.06 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+682 XAUT Gold evening strangle, take half               closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+683 XAUT Gold evening strangle, trail the rest          closed 29 Nov 21:31    +1.68    -0.83    +0.06 29 Nov 22:12    -0.89 30 Nov 04:55       0.89
+684 BTC  Evening strangle, trail the rest               closed 29 Nov 21:31   +53.34   -25.94    +5.28 29 Nov 23:13   -32.83 29 Nov 23:58      31.22
+685 BTC  Evening strangle, buy back at 20 % of the pric closed 29 Nov 21:31   +51.32   +41.60   +41.60 30 Nov 08:11   -27.26 30 Nov 04:43       0.00
+686 BTC  Evening strangle with wings                    closed 29 Nov 21:31   +33.62   +33.62   +33.62 30 Nov 17:24   -19.37 29 Nov 23:58       0.00
+687 XAUT Gold evening strangle, stop at triple          closed 29 Nov 21:31    +1.68    +1.68    +1.68 30 Nov 21:25    -0.98 30 Nov 04:57       0.00
+688 BTC  Evening strangle, trail the rest               closed 29 Nov 21:31   +53.34   -25.94    +5.28 29 Nov 23:13   -32.83 29 Nov 23:58      31.22
+689 ETH  ETH evening strangle, trail from 90 %          closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+690 BTC  Evening strangle with wings                    closed 29 Nov 21:31   +33.62   +33.62   +33.62 30 Nov 17:24   -19.37 29 Nov 23:58       0.00
+691 ETH  ETH evening strangle, stop at double           closed 29 Nov 21:31   +22.45    -0.69    +2.86 30 Nov 02:22   -15.55 30 Nov 10:37       3.55
+692 ETH  ETH evening strangle, stop at triple           closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+693 ETH  ETH evening strangle, take half                closed 29 Nov 21:31   +22.45   +11.24   +11.33 30 Nov 06:38    -7.27 30 Nov 04:43       0.08
+694 BTC  Evening strangle, profit steps                 closed 29 Nov 21:31   +51.32   +32.19   +32.19 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+695 ETH  ETH evening strangle, half then trail          closed 29 Nov 21:31   +22.45    +9.21   +11.58 30 Nov 06:56    -7.27 30 Nov 04:43       2.36
+696 ETH  ETH evening strangle, stop at triple           closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+697 ETH  ETH evening strangle, stop at double           closed 29 Nov 21:31   +22.45    -0.69    +2.86 30 Nov 02:22   -15.55 30 Nov 10:37       3.55
+698 ETH  ETH evening strangle, trail the rest           closed 29 Nov 21:31   +22.45    -7.59    +2.86 30 Nov 02:22    -7.66 30 Nov 05:21      10.45
+699 ETH  ETH evening strangle, wide, wings, take half   closed 29 Nov 21:31   +13.50    +6.76    +6.88 30 Nov 06:27    -4.37 30 Nov 04:44       0.12
+700 BTC  Evening strangle, profit lock                  closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+701 ETH  ETH evening strangle, stop at double           closed 29 Nov 21:31   +22.45    -0.69    +2.86 30 Nov 02:22   -15.55 30 Nov 10:37       3.55
+702 BTC  Evening strangle, one side after a move        closed 29 Nov 21:31   +51.32   +51.30   +51.30 30 Nov 17:22   -27.30 30 Nov 04:43       0.00
+703 ETH  ETH evening strangle, stop at triple           closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+704 XAUT Gold evening strangle, trail from 15 %         closed 29 Nov 21:31    +1.68    -1.81    +0.06 29 Nov 22:12    -1.81 30 Nov 19:39       1.87
+705 ETH  ETH evening strangle, wide, wings, take half   closed 29 Nov 21:31   +13.50    +6.76    +6.88 30 Nov 06:27    -4.37 30 Nov 04:44       0.12
+706 BTC  Evening strangle, half a per cent away         closed 29 Nov 21:31   +71.88   +71.86   +71.86 30 Nov 17:30   -32.49 29 Nov 23:59       0.00
+707 ETH  ETH evening strangle, half a per cent away     closed 29 Nov 21:31   +29.85   +29.83   +29.83 30 Nov 17:29    -7.78 30 Nov 04:44       0.00
+708 ETH  ETH evening strangle, trail from 15 %          closed 29 Nov 21:31   +22.45    +3.01    +4.26 30 Nov 05:01    -7.27 30 Nov 04:43       1.24
+709 XAUT Gold evening strangle, trail the rest          closed 29 Nov 21:31    +1.68    -0.83    +0.06 29 Nov 22:12    -0.89 30 Nov 04:55       0.89
+710 BTC  Evening strangle, take half                    closed 29 Nov 21:31   +53.34   -57.57    +5.28 29 Nov 23:13   -57.57 30 Nov 03:08      62.85
+711 BTC  Evening strangle, out by 1:30 AM               closed 29 Nov 21:31   +51.32   -10.20    +4.55 29 Nov 23:20   -24.58 29 Nov 23:59      14.75
+712 BTC  Evening strangle, stop at triple               closed 29 Nov 21:31   +53.34   +53.32   +53.32 30 Nov 17:24   -32.83 29 Nov 23:58       0.00
+713 ETH  ETH evening strangle, one side after a move    closed 29 Nov 21:31   +22.45   +22.43   +22.43 30 Nov 17:24    -7.27 30 Nov 04:43       0.00
+714 ETH  ETH evening strangle, close at 90 %            closed 29 Nov 21:31   +22.45   +20.21   +20.21 30 Nov 13:51    -7.27 30 Nov 04:43       0.00
+715 BTC  Evening strangle, 100 a side                   closed 29 Nov 21:31   +20.85   -16.40    +3.04 29 Nov 23:13   -40.36 30 Nov 04:37      19.44
+716 ETH  ETH evening strangle, cautious                 closed 29 Nov 21:31   +16.58    -1.68    +2.54 30 Nov 02:22   -10.54 30 Nov 10:37       4.23
+717 BTC  Evening strangle, buy back at 20 % of the pric closed 29 Nov 21:31   +51.32   +41.60   +41.60 30 Nov 08:11   -27.26 30 Nov 04:43       0.00
+718 ETH  Pin butterfly                                  closed 30 Nov 06:16    -0.92    +0.45    +0.51 01 Dec 00:21    -0.22 30 Nov 10:37       0.06
+719 ETH  Pin butterfly                                  closed 30 Nov 06:56    -0.94    +0.42    +0.48 01 Dec 00:21    -0.25 30 Nov 10:37       0.06
+720 ETH  Pin butterfly                                  closed 30 Nov 07:16    -0.97    +0.55    +0.62 01 Dec 03:28    -0.27 30 Nov 10:37       0.07
+721 BTC  Pin butterfly                                  closed 30 Nov 15:06    -0.39    -0.39    +0.43 01 Dec 07:31    -0.39 01 Dec 16:52       0.81
+722 BTC  Afternoon strangle, take half                  closed 30 Nov 15:31   +19.99   -10.46    +0.61 30 Nov 15:34   -12.14 30 Nov 15:53      11.07
+723 BTC  Afternoon strangle, take half                  closed 30 Nov 15:31   +19.99   -10.46    +0.61 30 Nov 15:34   -12.14 30 Nov 15:53      11.07
+724 BTC  Afternoon strangle, take half                  closed 30 Nov 15:31   +19.99   -10.46    +0.61 30 Nov 15:34   -12.14 30 Nov 15:53      11.07
+725 BTC  Pin butterfly                                  closed 30 Nov 16:01    -0.36    -0.36    +0.50 01 Dec 07:42    -0.36 01 Dec 17:04       0.86
+726 BTC  Evening strangle, stop at triple               closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+727 XAUT Gold evening strangle, trail the rest          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+728 BTC  Wide evening strangle with wings               closed 30 Nov 21:31   +36.44   -63.56   +19.44 01 Dec 07:31   -63.58 01 Dec 17:03      83.01
+729 XAUT Gold evening strangle, trail from 15 %         closed 30 Nov 21:31    +2.37    +0.73    +0.96 01 Dec 05:18    -0.00 30 Nov 21:32       0.23
+730 ETH  ETH evening strangle, stop at triple           closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+731 ETH  ETH evening strangle, half a per cent away     closed 30 Nov 21:31   +37.47   -17.10   +12.06 01 Dec 07:20   -17.78 01 Dec 07:53      29.16
+732 BTC  Evening strangle, profit steps                 closed 30 Nov 21:31   +73.29   -23.35   +31.11 01 Dec 07:31   -23.83 01 Dec 08:04      54.46
+733 ETH  ETH evening strangle, take half                closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+734 ETH  ETH evening strangle, out by 1:30 AM           closed 30 Nov 21:31   +29.03    +4.10    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.65
+735 BTC  Evening strangle, out by 1:30 AM               closed 30 Nov 21:31   +73.29    +0.09   +14.77 30 Nov 23:31    -1.46 01 Dec 01:10      14.68
+736 BTC  Evening strangle with wings                    closed 30 Nov 21:31   +49.02   -50.98   +18.73 01 Dec 07:20   -51.03 01 Dec 16:27      69.71
+737 XAUT Gold evening strangle, trail the rest          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+738 ETH  ETH evening strangle, cautious                 closed 30 Nov 21:31   +16.68    +5.63    +8.49 01 Dec 03:24    +0.36 30 Nov 21:36       2.86
+739 ETH  ETH evening strangle, wings at 3 %             closed 30 Nov 21:31   +18.40   -11.60    +5.08 01 Dec 07:20   -11.62 01 Dec 16:19      16.68
+740 BTC  Evening strangle, 100 a side                   closed 30 Nov 21:31   +21.08   +10.56   +10.60 01 Dec 02:49    -0.38 30 Nov 21:32       0.04
+741 BTC  Evening strangle, stop at double               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+742 ETH  ETH evening strangle, trail from 15 %          closed 30 Nov 21:31   +29.03    +4.73    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.02
+743 ETH  ETH evening strangle, one side after a move    closed 30 Nov 21:31   +13.86   -29.22    +7.04 01 Dec 01:40   -29.22 01 Dec 07:51      36.25
+744 BTC  Evening strangle, trail the rest               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+745 ETH  ETH evening strangle, take half                closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+746 BTC  Evening strangle, take half                    closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+747 ETH  ETH evening strangle, trail the rest           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+748 BTC  Evening strangle, trail from 90 %              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+749 XAUT Gold evening strangle, take half               closed 30 Nov 21:31    +2.37    +1.19    +1.19 01 Dec 09:44    -0.00 30 Nov 21:32       0.00
+750 ETH  ETH evening strangle, with wings               closed 30 Nov 21:31   +14.27   -25.73    +4.23 01 Dec 03:00   -25.73 01 Dec 17:29      29.96
+751 BTC  Evening strangle, close at 90 %                closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+752 BTC  Evening strangle, profit lock and buy back at  closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+753 ETH  ETH evening strangle, close at 90 %            closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+754 ETH  ETH evening strangle, wings and a trail  - Sub closed 30 Nov 21:31   +11.17   -18.83    +5.41 01 Dec 07:31   -18.83 01 Dec 17:29      24.24
+755 BTC  Evening strangle, profit steps                 closed 30 Nov 21:31   +73.29   -23.35   +31.11 01 Dec 07:31   -23.83 01 Dec 08:04      54.46
+756 ETH  ETH evening strangle, profit steps             closed 30 Nov 21:31   +29.03    -8.77   +10.51 01 Dec 07:20    -8.86 01 Dec 07:54      19.28
+757 BTC  Evening strangle with wings                    closed 30 Nov 21:31   +49.02   -50.98   +18.73 01 Dec 07:20   -51.03 01 Dec 16:27      69.71
+758 BTC  Evening strangle, buy back at 5 dollars        closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+759 BTC  Evening strangle, stop at triple               closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+760 ETH  ETH evening strangle, trail from 15 %          closed 30 Nov 21:31   +29.03    +4.73    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.02
+761 BTC  Evening strangle, profit lock and buy back at  closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+762 XAUT Gold evening strangle, trail from 15 %         closed 30 Nov 21:31    +2.37    +0.73    +0.96 01 Dec 05:18    -0.00 30 Nov 21:32       0.23
+763 ETH  ETH evening strangle, half then trail          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+764 ETH  ETH evening strangle, half then trail          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+765 BTC  Evening strangle, out by 1:30 AM               closed 30 Nov 21:31   +73.29    +0.09   +14.77 30 Nov 23:31    -1.46 01 Dec 01:10      14.68
+766 BTC  Evening strangle, stop at double               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+767 ETH  ETH evening strangle, cautious                 closed 30 Nov 21:31   +16.68    +5.63    +8.49 01 Dec 03:24    +0.36 30 Nov 21:36       2.86
+768 BTC  Evening strangle, half then trail              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+769 BTC  Evening strangle, half then trail              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+770 ETH  ETH evening strangle, stop at double           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+771 ETH  ETH evening strangle, cautious                 closed 30 Nov 21:31   +16.68    +5.63    +8.49 01 Dec 03:24    +0.36 30 Nov 21:36       2.86
+772 ETH  ETH evening strangle, trail from 90 %          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+773 BTC  Evening strangle, profit lock                  closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+774 BTC  Evening strangle, one side after a move        closed 30 Nov 21:31   +36.40   -73.32   +26.98 01 Dec 01:59   -73.32 01 Dec 07:53     100.30
+775 XAUT Gold evening strangle, stop at double          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+776 BTC  Evening strangle, 100 a side                   closed 30 Nov 21:31   +21.08   +10.56   +10.60 01 Dec 02:49    -0.38 30 Nov 21:32       0.04
+777 ETH  ETH evening strangle, with wings               closed 30 Nov 21:31   +14.27   -25.73    +4.23 01 Dec 03:00   -25.73 01 Dec 17:29      29.96
+778 ETH  ETH evening strangle, stop at double           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+779 ETH  ETH evening strangle, with wings               closed 30 Nov 21:31   +14.27   -25.73    +4.23 01 Dec 03:00   -25.73 01 Dec 17:29      29.96
+780 ETH  ETH evening strangle, stop at triple           closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+781 ETH  ETH evening strangle, stop at triple           closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+782 ETH  ETH evening strangle, close at 90 %            closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+783 BTC  Evening strangle, buy back at 20 % of the pric closed 30 Nov 21:31   +73.29   -43.46   +34.13 01 Dec 07:20   -43.46 01 Dec 07:53      77.59
+784 XAUT Gold evening strangle, stop at double          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+785 ETH  ETH evening strangle, trail from 90 %          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+786 ETH  ETH evening strangle, trail from 90 %          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+787 BTC  Evening strangle, trail the rest               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+788 BTC  Evening strangle, profit lock                  closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+789 BTC  Evening strangle, take half                    closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+790 ETH  ETH evening strangle, wings and a trail        closed 30 Nov 21:31   +11.17   -18.83    +5.41 01 Dec 07:31   -18.83 01 Dec 17:29      24.24
+791 ETH  ETH evening strangle, wings at 3 %             closed 30 Nov 21:31   +18.40   -11.60    +5.08 01 Dec 07:20   -11.62 01 Dec 16:19      16.68
+792 ETH  ETH evening strangle, stop at double           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+793 ETH  ETH evening strangle, profit steps             closed 30 Nov 21:31   +29.03    -8.77   +10.51 01 Dec 07:20    -8.86 01 Dec 07:54      19.28
+794 BTC  Evening strangle, close at 90 %                closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+795 ETH  ETH evening strangle, trail from 15 %          closed 30 Nov 21:31   +29.03    +4.73    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.02
+796 ETH  ETH evening strangle, wide, wings, take half   closed 30 Nov 21:31   +12.59   -15.13    +5.97 01 Dec 07:31   -15.13 01 Dec 17:23      21.10
+797 BTC  Evening strangle, buy back at 20 % of the pric closed 30 Nov 21:31   +73.29   -43.46   +34.13 01 Dec 07:20   -43.46 01 Dec 07:53      77.59
+798 ETH  ETH evening strangle, wings at 3 %             closed 30 Nov 21:31   +18.40   -11.60    +5.08 01 Dec 07:20   -11.62 01 Dec 16:19      16.68
+799 ETH  ETH evening strangle, close at 90 %            closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+800 ETH  ETH evening strangle, one side after a move    closed 30 Nov 21:31   +13.86   -29.22    +7.04 01 Dec 01:40   -29.22 01 Dec 07:51      36.25
+801 BTC  Evening strangle, take half                    closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+802 BTC  Evening strangle, half a per cent away         closed 30 Nov 21:31   +94.18   -41.86   +40.68 01 Dec 07:31   -43.46 01 Dec 09:20      82.54
+803 BTC  Evening strangle, stop at triple               closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+804 ETH  ETH evening strangle, out by 1:30 AM           closed 30 Nov 21:31   +29.03    +4.10    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.65
+805 BTC  Evening strangle, profit lock                  closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+806 BTC  Evening strangle, buy back at 20 % of the pric closed 30 Nov 21:31   +73.29   -43.46   +34.13 01 Dec 07:20   -43.46 01 Dec 07:53      77.59
+807 BTC  Evening strangle, cautious                     closed 30 Nov 21:31   +54.86   +17.23   +25.03 01 Dec 03:28   -11.00 01 Dec 01:59       7.80
+808 BTC  Evening strangle, profit steps                 closed 30 Nov 21:31   +73.29   -23.35   +31.11 01 Dec 07:31   -23.83 01 Dec 08:04      54.46
+809 ETH  ETH evening strangle, wings and a trail        closed 30 Nov 21:31   +11.17   -18.83    +5.41 01 Dec 07:31   -18.83 01 Dec 17:29      24.24
+810 BTC  Evening strangle, stop at double               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+811 BTC  Evening strangle with wings                    closed 30 Nov 21:31   +49.02   -50.98   +18.73 01 Dec 07:20   -51.03 01 Dec 16:27      69.71
+812 BTC  Evening strangle, trail from 15 %              closed 30 Nov 21:31   +73.29    +9.09   +12.88 30 Nov 22:41    -0.37 30 Nov 21:33       3.79
+813 BTC  Evening strangle, one side after a move        closed 30 Nov 21:31   +36.40   -73.32   +26.98 01 Dec 01:59   -73.32 01 Dec 07:53     100.30
+814 XAUT Gold evening strangle, stop at double          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+815 BTC  Evening strangle, profit lock and buy back at  closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+816 BTC  Evening strangle, close at 90 %                closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+817 BTC  Evening strangle, buy back at 5 dollars        closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+818 ETH  ETH evening strangle, one side after a move    closed 30 Nov 21:31   +13.86   -29.22    +7.04 01 Dec 01:40   -29.22 01 Dec 07:51      36.25
+819 ETH  ETH evening strangle, wings and a trail        closed 30 Nov 21:31   +11.17   -18.83    +5.41 01 Dec 07:31   -18.83 01 Dec 17:29      24.24
+820 ETH  ETH evening strangle, half then trail          closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+821 BTC  Evening strangle, cautious                     closed 30 Nov 21:31   +54.86   +17.23   +25.03 01 Dec 03:28   -11.00 01 Dec 01:59       7.80
+822 ETH  ETH evening strangle, trail the rest           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+823 ETH  ETH evening strangle, out by 1:30 AM           closed 30 Nov 21:31   +29.03    +4.10    +6.75 01 Dec 00:00    +0.38 30 Nov 21:36       2.65
+824 ETH  ETH evening strangle, half a per cent away     closed 30 Nov 21:31   +37.47   -17.10   +12.06 01 Dec 07:20   -17.78 01 Dec 07:53      29.16
+825 ETH  ETH evening strangle, wide, wings, take half   closed 30 Nov 21:31   +12.59   -15.13    +5.97 01 Dec 07:31   -15.13 01 Dec 17:23      21.10
+826 BTC  Evening strangle, trail from 15 %              closed 30 Nov 21:31   +73.29    +9.09   +12.88 30 Nov 22:41    -0.37 30 Nov 21:33       3.79
+827 BTC  Evening strangle, 100 a side                   closed 30 Nov 21:31   +21.08   +10.56   +10.60 01 Dec 02:49    -0.38 30 Nov 21:32       0.04
+828 ETH  ETH evening strangle, profit steps             closed 30 Nov 21:31   +29.03    -8.77   +10.51 01 Dec 07:20    -8.86 01 Dec 07:54      19.28
+829 BTC  Evening strangle, cautious                     closed 30 Nov 21:31   +54.86   +17.23   +25.03 01 Dec 03:28   -11.00 01 Dec 01:59       7.80
+830 XAUT Gold evening strangle, take half               closed 30 Nov 21:31    +2.37    +1.19    +1.19 01 Dec 09:44    -0.00 30 Nov 21:32       0.00
+831 BTC  Evening strangle, trail from 90 %              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+832 BTC  Evening strangle, one side after a move        closed 30 Nov 21:31   +36.40   -73.32   +26.98 01 Dec 01:59   -73.32 01 Dec 07:53     100.30
+833 ETH  ETH evening strangle, take half                closed 30 Nov 21:31   +29.03   -14.06   +11.58 01 Dec 07:20   -14.41 01 Dec 07:54      25.63
+834 BTC  Evening strangle, trail from 90 %              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+835 BTC  Evening strangle, trail the rest               closed 30 Nov 21:31   +73.29    -0.92   +35.24 01 Dec 07:31    -6.84 01 Dec 01:59      36.16
+836 BTC  Evening strangle, half a per cent away         closed 30 Nov 21:31   +94.18   -41.86   +40.68 01 Dec 07:31   -43.46 01 Dec 09:20      82.54
+837 ETH  ETH evening strangle, half a per cent away     closed 30 Nov 21:31   +37.47   -17.10   +12.06 01 Dec 07:20   -17.78 01 Dec 07:53      29.16
+838 BTC  Evening strangle, out by 1:30 AM               closed 30 Nov 21:31   +73.29    +0.09   +14.77 30 Nov 23:31    -1.46 01 Dec 01:10      14.68
+839 XAUT Gold evening strangle, take half               closed 30 Nov 21:31    +2.37    +1.19    +1.19 01 Dec 09:44    -0.00 30 Nov 21:32       0.00
+840 BTC  Evening strangle, half a per cent away         closed 30 Nov 21:31   +94.18   -41.86   +40.68 01 Dec 07:31   -43.46 01 Dec 09:20      82.54
+841 BTC  Wide evening strangle with wings               closed 30 Nov 21:31   +36.44   -63.56   +19.44 01 Dec 07:31   -63.58 01 Dec 17:03      83.01
+842 ETH  ETH evening strangle, trail the rest           closed 30 Nov 21:31   +29.03    +1.25   +10.58 01 Dec 03:24    -1.70 01 Dec 05:59       9.32
+843 BTC  Evening strangle, half then trail              closed 30 Nov 21:31   +73.29   -36.44   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      71.69
+844 BTC  Evening strangle, buy back at 5 dollars        closed 30 Nov 21:31   +73.29   -36.92   +35.24 01 Dec 07:31   -38.34 01 Dec 08:04      72.16
+845 BTC  Evening strangle, trail from 15 %              closed 30 Nov 21:31   +73.29    +9.09   +12.88 30 Nov 22:41    -0.37 30 Nov 21:33       3.79
+846 XAUT Gold evening strangle, trail the rest          closed 30 Nov 21:31    +2.37    +2.37    +2.37 01 Dec 21:23    -0.00 30 Nov 21:32       0.00
+847 XAUT Gold evening strangle, trail from 15 %         closed 30 Nov 21:31    +2.37    +0.73    +0.96 01 Dec 05:18    -0.00 30 Nov 21:32       0.23
+848 ETH  ETH evening strangle, wide, wings, take half   closed 30 Nov 21:31   +12.59   -15.13    +5.97 01 Dec 07:31   -15.13 01 Dec 17:23      21.10
+849 BTC  Wide evening strangle with wings               closed 30 Nov 21:31   +36.44   -63.56   +19.44 01 Dec 07:31   -63.58 01 Dec 17:03      83.01
+850 XAUT Gold evening strangle, stop at triple          closed 30 Nov 21:36    +2.33    +2.33    +2.33 01 Dec 21:23    -0.00 30 Nov 21:38       0.00
+851 XAUT Gold evening strangle, stop at triple          closed 30 Nov 21:36    +2.33    +2.33    +2.33 01 Dec 21:23    -0.00 30 Nov 21:38       0.00
+852 XAUT Gold evening strangle, stop at triple          closed 30 Nov 21:36    +2.33    +2.33    +2.33 01 Dec 21:23    -0.00 30 Nov 21:38       0.00
+853 ETH  Pin butterfly                                  closed 01 Dec 00:51    -0.94    -0.94    +0.20 02 Dec 09:05    -0.94 02 Dec 17:28       1.15
+854 ETH  Pin butterfly                                  closed 01 Dec 00:51    -0.94    -0.94    +0.20 02 Dec 09:05    -0.94 02 Dec 17:28       1.15
+855 BTC  Trend with puts                                open   01 Dec 02:06    -4.14    -1.10    -0.06 01 Dec 02:07    -1.94 01 Dec 16:39       1.05
+856 BTC  Trend with puts                                open   01 Dec 02:21    -4.00    -0.96    +0.05 01 Dec 02:30    -1.79 01 Dec 16:39       1.01
+857 ETH  Pin butterfly                                  closed 01 Dec 04:01    -0.97    +0.41    +0.45 02 Dec 06:11    -0.63 01 Dec 18:22       0.04
+858 BTC  Afternoon strangle, take half                  closed 01 Dec 15:31   +19.18    -6.46    +4.18 01 Dec 16:03    -6.67 01 Dec 16:44      10.64
+859 BTC  Afternoon strangle, take half                  closed 01 Dec 15:31   +19.18    -6.46    +4.18 01 Dec 16:03    -6.67 01 Dec 16:44      10.64
+860 BTC  Afternoon strangle, take half                  closed 01 Dec 15:31   +19.18    -6.46    +4.18 01 Dec 16:03    -6.67 01 Dec 16:44      10.64
+861 BTC  Trend with puts                                closed 01 Dec 16:56    -4.06    +0.97    +1.08 02 Dec 04:07    -0.04 01 Dec 17:50       0.11
+862 BTC  Pin butterfly                                  open   01 Dec 17:51    -0.67    -0.04    +0.39 02 Dec 13:48    -0.12 02 Dec 04:54       0.43
+863 BTC  Pin butterfly                                  open   01 Dec 17:51    -0.67    -0.04    +0.39 02 Dec 13:48    -0.12 02 Dec 04:54       0.43
+864 BTC  Pin butterfly                                  open   01 Dec 17:51    -0.67    -0.04    +0.39 02 Dec 13:48    -0.12 02 Dec 04:54       0.43
+865 ETH  Trend with puts                                closed 01 Dec 18:41    -3.56    +0.73    +0.73 02 Dec 02:40    -0.03 01 Dec 20:19       0.00
+866 ETH  Trend with puts                                closed 01 Dec 18:41    -3.56    +0.66    +0.73 02 Dec 02:40    -0.03 01 Dec 20:19       0.07
+867 ETH  ETH evening strangle, profit steps             closed 01 Dec 21:31   +23.38    -7.13    +5.83 02 Dec 02:19    -7.67 02 Dec 04:31      12.96
+868 BTC  Evening strangle, profit lock and buy back at  closed 01 Dec 21:31   +65.08   +15.83   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      39.06
+869 BTC  Tuesday weekly strangle, stop at triple        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+870 BTC  Evening strangle, 100 a side                   closed 01 Dec 21:31   +20.21   +10.15   +10.18 02 Dec 00:22    +0.16 01 Dec 21:33       0.03
+871 ETH  ETH evening strangle, take half                closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+872 BTC  Wide evening strangle with wings               closed 01 Dec 21:31   +31.33   +24.75   +28.45 02 Dec 13:32   -16.78 02 Dec 05:13       3.71
+873 BTC  Evening strangle, trail from 15 %              closed 01 Dec 21:31   +65.08    +8.13   +11.98 01 Dec 22:48    +0.48 01 Dec 21:32       3.85
+874 BTC  Tuesday weekly strangle, stop at triple        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+875 ETH  ETH evening strangle, wings and a trail        closed 01 Dec 21:31    +8.26    +3.93    +4.27 02 Dec 13:26    -7.40 02 Dec 04:13       0.35
+876 BTC  Tuesday weekly strangle, trail the rest        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+877 BTC  Evening strangle, profit lock                  closed 01 Dec 21:31   +65.08   +16.23   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      38.57
+878 ETH  ETH evening strangle, wide, wings, take half   closed 01 Dec 21:31   +11.49   -14.46    +2.17 02 Dec 02:19   -14.58 02 Dec 13:33      16.62
+879 BTC  Evening strangle, stop at double               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+880 BTC  Evening strangle, out by 1:30 AM               closed 01 Dec 21:31   +65.08   +17.14   +20.26 02 Dec 00:20    +0.48 01 Dec 21:32       3.11
+881 BTC  Evening strangle, out by 1:30 AM               closed 01 Dec 21:31   +65.08   +17.14   +20.26 02 Dec 00:20    +0.48 01 Dec 21:32       3.11
+882 ETH  ETH evening strangle, out by 1:30 AM           closed 01 Dec 21:31   +23.38    +5.13    +5.19 02 Dec 01:24    -2.60 01 Dec 22:14       0.06
+883 BTC  Evening strangle with wings                    closed 01 Dec 21:31   +43.85    -2.73   +33.34 02 Dec 13:32   -32.31 02 Dec 16:22      36.07
+884 BTC  Evening strangle, buy back at 5 dollars        closed 01 Dec 21:31   +65.08   +18.04   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      36.84
+885 XAUT Gold evening strangle, take half               closed 01 Dec 21:31    +2.19    +1.10    +1.12 02 Dec 09:32    -0.02 01 Dec 21:34       0.02
+886 BTC  Evening strangle, 100 a side                   closed 01 Dec 21:31   +20.21   +10.15   +10.18 02 Dec 00:22    +0.16 01 Dec 21:33       0.03
+887 BTC  Tuesday weekly strangle, take half             open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+888 ETH  ETH evening strangle, cautious                 closed 01 Dec 21:31   +15.05    -4.95    +4.12 02 Dec 02:19    -6.68 02 Dec 04:07       9.07
+889 BTC  Evening strangle, one side after a move        closed 01 Dec 21:31   +34.36   -12.23   +24.62 02 Dec 13:32   -65.34 02 Dec 05:13      36.84
+890 BTC  Evening strangle, buy back at 5 dollars        closed 01 Dec 21:31   +65.08   +18.04   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      36.84
+891 ETH  ETH evening strangle, out by 1:30 AM           closed 01 Dec 21:31   +23.38    +5.13    +5.19 02 Dec 01:24    -2.60 01 Dec 22:14       0.06
+892 BTC  Evening strangle, half a per cent away         closed 01 Dec 21:31   +93.48    +6.88   +65.06 02 Dec 13:32   -42.72 02 Dec 05:13      58.18
+893 BTC  Tuesday weekly strangle, take half             open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+894 ETH  ETH evening strangle, wide, wings, take half   closed 01 Dec 21:31   +11.49   -14.46    +2.17 02 Dec 02:19   -14.58 02 Dec 13:33      16.62
+895 BTC  Evening strangle, stop at double               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+896 BTC  Evening strangle, half a per cent away         closed 01 Dec 21:31   +93.48    +6.88   +65.06 02 Dec 13:32   -42.72 02 Dec 05:13      58.18
+897 ETH  ETH evening strangle, trail from 90 %          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+898 ETH  ETH evening strangle, stop at triple           closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+899 BTC  Tuesday weekly strangle, stop at double        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+900 BTC  Evening strangle, stop at double               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+901 ETH  ETH evening strangle, wings at 3 %             closed 01 Dec 21:31   +14.05   +12.37   +12.38 02 Dec 17:29    -5.06 02 Dec 04:13       0.00
+902 ETH  ETH evening strangle, trail from 15 %          closed 01 Dec 21:31   +23.38    +3.95    +5.83 02 Dec 02:19    -2.60 01 Dec 22:14       1.88
+903 ETH  ETH evening strangle, wings at 3 %             closed 01 Dec 21:31   +14.05   +12.37   +12.38 02 Dec 17:29    -5.06 02 Dec 04:13       0.00
+904 ETH  ETH evening strangle, trail from 90 %          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+905 ETH  ETH evening strangle, half then trail          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+906 BTC  Evening strangle, trail the rest               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+907 ETH  ETH evening strangle, one side after a move    closed 01 Dec 21:31   +11.16   -22.82    +0.52 01 Dec 21:33   -22.82 02 Dec 04:14      23.34
+908 BTC  Evening strangle, buy back at 20 % of the pric closed 01 Dec 21:31   +65.08   +12.37   +49.22 02 Dec 13:32   -40.74 02 Dec 05:13      36.84
+909 BTC  Evening strangle, trail the rest               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+910 BTC  Evening strangle, trail from 90 %              closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+911 ETH  ETH evening strangle, trail the rest           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+912 BTC  Tuesday weekly strangle, stop at double        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+913 ETH  ETH evening strangle, cautious                 closed 01 Dec 21:31   +15.05    -4.95    +4.12 02 Dec 02:19    -6.68 02 Dec 04:07       9.07
+914 XAUT Gold evening strangle, take half               closed 01 Dec 21:31    +2.19    +1.10    +1.12 02 Dec 09:32    -0.02 01 Dec 21:34       0.02
+915 ETH  ETH evening strangle, trail from 90 %          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+916 BTC  Evening strangle, close at 90 %                closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+917 BTC  Evening strangle, profit lock                  closed 01 Dec 21:31   +65.08   +16.23   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      38.57
+918 ETH  ETH evening strangle, out by 1:30 AM           closed 01 Dec 21:31   +23.38    +5.13    +5.19 02 Dec 01:24    -2.60 01 Dec 22:14       0.06
+919 BTC  Evening strangle, half then trail              closed 01 Dec 21:31   +65.08   +43.07   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      11.73
+920 BTC  Evening strangle, stop at triple               closed 01 Dec 21:31   +72.12   +25.52   +61.10 02 Dec 13:32   -30.58 02 Dec 05:13      35.58
+921 BTC  Evening strangle, trail from 90 %              closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+922 BTC  Evening strangle, buy back at 20 % of the pric closed 01 Dec 21:31   +65.08   +12.37   +49.22 02 Dec 13:32   -40.74 02 Dec 05:13      36.84
+923 ETH  ETH evening strangle, trail from 15 %          closed 01 Dec 21:31   +23.38    +3.95    +5.83 02 Dec 02:19    -2.60 01 Dec 22:14       1.88
+924 BTC  Evening strangle, profit steps                 closed 01 Dec 21:31   +65.08   +29.80   +38.97 02 Dec 13:31   -23.72 02 Dec 05:13       9.17
+925 XAUT Gold evening strangle, trail from 15 %         closed 01 Dec 21:31    +2.19    +0.75    +0.98 02 Dec 05:56    -0.02 01 Dec 21:34       0.23
+926 ETH  ETH Tuesday weekly strangle, stop at triple    open   01 Dec 21:31   +33.54    +9.69   +11.85 02 Dec 13:30    -3.10 02 Dec 04:13       2.17
+927 BTC  Evening strangle, half then trail              closed 01 Dec 21:31   +65.08   +43.07   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      11.73
+928 BTC  Evening strangle, stop at triple               closed 01 Dec 21:31   +72.12   +25.52   +61.10 02 Dec 13:32   -30.58 02 Dec 05:13      35.58
+929 BTC  Evening strangle, close at 90 %                closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+930 ETH  ETH evening strangle, stop at double           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+931 BTC  Evening strangle, buy back at 20 % of the pric closed 01 Dec 21:31   +65.08   +12.37   +49.22 02 Dec 13:32   -40.74 02 Dec 05:13      36.84
+932 BTC  Evening strangle with wings                    closed 01 Dec 21:31   +43.85    -2.73   +33.34 02 Dec 13:32   -32.31 02 Dec 16:22      36.07
+933 BTC  Tuesday weekly strangle, with wings            open   01 Dec 21:31   +63.73    +5.63   +19.52 02 Dec 13:32   -10.46 02 Dec 05:13      13.89
+934 ETH  ETH evening strangle, trail the rest           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+935 ETH  ETH evening strangle, with wings               closed 01 Dec 21:31   +13.53   +11.86   +11.86 02 Dec 17:29    -9.32 02 Dec 04:13       0.00
+936 BTC  Wide evening strangle with wings               closed 01 Dec 21:31   +31.33   +24.75   +28.45 02 Dec 13:32   -16.78 02 Dec 05:13       3.71
+937 ETH  ETH evening strangle, half a per cent away     closed 01 Dec 21:31   +30.84   +19.15   +23.41 02 Dec 13:32   -12.59 02 Dec 04:13       4.26
+938 BTC  Evening strangle, one side after a move        closed 01 Dec 21:31   +34.36   -12.23   +24.62 02 Dec 13:32   -65.34 02 Dec 05:13      36.84
+939 BTC  Tuesday weekly strangle, take half             open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+940 BTC  Evening strangle, profit steps                 closed 01 Dec 21:31   +65.08   +29.80   +38.97 02 Dec 13:31   -23.72 02 Dec 05:13       9.17
+941 BTC  Evening strangle, cautious                     closed 01 Dec 21:31   +53.89   +12.74   +18.33 02 Dec 00:20    +0.30 01 Dec 21:32       5.59
+942 ETH  ETH evening strangle, stop at triple           closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+943 ETH  ETH evening strangle, profit steps             closed 01 Dec 21:31   +23.38    -7.13    +5.83 02 Dec 02:19    -7.67 02 Dec 04:31      12.96
+944 BTC  Evening strangle, profit lock and buy back at  closed 01 Dec 21:31   +65.08   +15.83   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      39.06
+945 BTC  Evening strangle, trail the rest               closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+946 BTC  Wide evening strangle with wings               closed 01 Dec 21:31   +31.33   +24.75   +28.45 02 Dec 13:32   -16.78 02 Dec 05:13       3.71
+947 BTC  Evening strangle, profit lock                  closed 01 Dec 21:31   +65.08   +16.23   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      38.57
+948 ETH  ETH evening strangle, stop at double           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+949 ETH  ETH evening strangle, wings and a trail        closed 01 Dec 21:31    +8.26    +3.93    +4.27 02 Dec 13:26    -7.40 02 Dec 04:13       0.35
+950 ETH  ETH evening strangle, close at 90 %            closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+951 ETH  ETH evening strangle, stop at double           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+952 ETH  ETH evening strangle, with wings               closed 01 Dec 21:31   +13.53   +11.86   +11.86 02 Dec 17:29    -9.32 02 Dec 04:13       0.00
+953 BTC  Evening strangle, profit lock and buy back at  closed 01 Dec 21:31   +65.08   +15.83   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      39.06
+954 BTC  Evening strangle, take half                    closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+955 ETH  ETH evening strangle, wings at 3 %             closed 01 Dec 21:31   +14.05   +12.37   +12.38 02 Dec 17:29    -5.06 02 Dec 04:13       0.00
+956 BTC  Evening strangle, out by 1:30 AM               closed 01 Dec 21:31   +65.08   +17.14   +20.26 02 Dec 00:20    +0.48 01 Dec 21:32       3.11
+957 BTC  Evening strangle, half then trail              closed 01 Dec 21:31   +65.08   +43.07   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      11.73
+958 ETH  ETH evening strangle, one side after a move    closed 01 Dec 21:31   +11.16   -22.82    +0.52 01 Dec 21:33   -22.82 02 Dec 04:14      23.34
+959 BTC  Evening strangle, profit steps                 closed 01 Dec 21:31   +65.08   +29.80   +38.97 02 Dec 13:31   -23.72 02 Dec 05:13       9.17
+960 BTC  Evening strangle, buy back at 5 dollars        closed 01 Dec 21:31   +65.08   +18.04   +54.89 02 Dec 13:32   -37.06 02 Dec 05:13      36.84
+961 ETH  ETH evening strangle, one side after a move    closed 01 Dec 21:31   +11.16   -22.82    +0.52 01 Dec 21:33   -22.82 02 Dec 04:14      23.34
+962 BTC  Evening strangle, 100 a side                   closed 01 Dec 21:31   +20.21   +10.15   +10.18 02 Dec 00:22    +0.16 01 Dec 21:33       0.03
+963 XAUT Gold evening strangle, take half               closed 01 Dec 21:31    +2.19    +1.10    +1.12 02 Dec 09:32    -0.02 01 Dec 21:34       0.02
+964 ETH  ETH evening strangle, half a per cent away     closed 01 Dec 21:31   +30.84   +19.15   +23.41 02 Dec 13:32   -12.59 02 Dec 04:13       4.26
+965 ETH  ETH evening strangle, cautious                 closed 01 Dec 21:31   +15.05    -4.95    +4.12 02 Dec 02:19    -6.68 02 Dec 04:07       9.07
+966 ETH  ETH evening strangle, half then trail          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+967 ETH  ETH evening strangle, trail from 15 %          closed 01 Dec 21:31   +23.38    +3.95    +5.83 02 Dec 02:19    -2.60 01 Dec 22:14       1.88
+968 BTC  Evening strangle, stop at triple               closed 01 Dec 21:31   +72.12   +25.52   +61.10 02 Dec 13:32   -30.58 02 Dec 05:13      35.58
+969 BTC  Tuesday weekly strangle, stop at double        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+970 BTC  Tuesday weekly strangle, with wings            open   01 Dec 21:31   +63.73    +5.63   +19.52 02 Dec 13:32   -10.46 02 Dec 05:13      13.89
+971 ETH  ETH evening strangle, profit steps             closed 01 Dec 21:31   +23.38    -7.13    +5.83 02 Dec 02:19    -7.67 02 Dec 04:31      12.96
+972 ETH  ETH evening strangle, wide, wings, take half   closed 01 Dec 21:31   +11.49   -14.46    +2.17 02 Dec 02:19   -14.58 02 Dec 13:33      16.62
+973 ETH  ETH Tuesday weekly strangle, stop at triple    open   01 Dec 21:31   +33.54    +9.69   +11.85 02 Dec 13:30    -3.10 02 Dec 04:13       2.17
+974 ETH  ETH evening strangle, take half                closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+975 ETH  ETH evening strangle, half a per cent away     closed 01 Dec 21:31   +30.84   +19.15   +23.41 02 Dec 13:32   -12.59 02 Dec 04:13       4.26
+976 BTC  Tuesday weekly strangle, stop at triple        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+977 ETH  ETH evening strangle, close at 90 %            closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+978 XAUT Gold evening strangle, trail from 15 %         closed 01 Dec 21:31    +2.19    +0.75    +0.98 02 Dec 05:56    -0.02 01 Dec 21:34       0.23
+979 BTC  Evening strangle, trail from 15 %              closed 01 Dec 21:31   +65.08    +8.13   +11.98 01 Dec 22:48    +0.48 01 Dec 21:32       3.85
+980 BTC  Evening strangle, take half                    closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+981 BTC  Tuesday weekly strangle, trail the rest        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+982 BTC  Evening strangle, half a per cent away         closed 01 Dec 21:31   +93.48    +6.88   +65.06 02 Dec 13:32   -42.72 02 Dec 05:13      58.18
+983 ETH  ETH evening strangle, half then trail          closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+984 ETH  ETH evening strangle, wings and a trail  - Sub closed 01 Dec 21:31    +8.26    +3.93    +4.27 02 Dec 13:26    -7.40 02 Dec 04:13       0.35
+985 ETH  ETH evening strangle, take half                closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+986 BTC  Evening strangle, cautious                     closed 01 Dec 21:31   +53.89   +12.74   +18.33 02 Dec 00:20    +0.30 01 Dec 21:32       5.59
+987 BTC  Evening strangle, one side after a move        closed 01 Dec 21:31   +34.36   -12.23   +24.62 02 Dec 13:32   -65.34 02 Dec 05:13      36.84
+988 ETH  ETH evening strangle, with wings               closed 01 Dec 21:31   +13.53   +11.86   +11.86 02 Dec 17:29    -9.32 02 Dec 04:13       0.00
+989 ETH  ETH evening strangle, close at 90 %            closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+990 BTC  Tuesday weekly strangle, with wings            open   01 Dec 21:31   +63.73    +5.63   +19.52 02 Dec 13:32   -10.46 02 Dec 05:13      13.89
+991 XAUT Gold evening strangle, trail from 15 %         closed 01 Dec 21:31    +2.19    +0.75    +0.98 02 Dec 05:56    -0.02 01 Dec 21:34       0.23
+992 BTC  Evening strangle, take half                    closed 01 Dec 21:31   +72.12    +2.82   +22.16 02 Dec 00:20    -6.20 02 Dec 04:07      19.33
+993 BTC  Evening strangle with wings                    closed 01 Dec 21:31   +43.85    -2.73   +33.34 02 Dec 13:32   -32.31 02 Dec 16:22      36.07
+994 ETH  ETH Tuesday weekly strangle, stop at triple    open   01 Dec 21:31   +33.54    +9.69   +11.85 02 Dec 13:30    -3.10 02 Dec 04:13       2.17
+995 BTC  Evening strangle, cautious                     closed 01 Dec 21:31   +53.89   +12.74   +18.33 02 Dec 00:20    +0.30 01 Dec 21:32       5.59
+996 BTC  Evening strangle, close at 90 %                closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+997 ETH  ETH evening strangle, wings and a trail        closed 01 Dec 21:31    +8.26    +3.93    +4.27 02 Dec 13:26    -7.40 02 Dec 04:13       0.35
+998 BTC  Evening strangle, trail from 90 %              closed 01 Dec 21:31   +65.08   +18.48   +54.80 02 Dec 13:32   -37.06 02 Dec 05:13      36.32
+999 BTC  Tuesday weekly strangle, trail the rest        open   01 Dec 21:31   +91.06   +14.84   +30.83 02 Dec 13:31   -13.33 02 Dec 04:52      15.99
+1000 BTC  Evening strangle, trail from 15 %              closed 01 Dec 21:31   +65.08    +8.13   +11.98 01 Dec 22:48    +0.48 01 Dec 21:32       3.85
+1001 ETH  ETH evening strangle, trail the rest           closed 01 Dec 21:31   +23.38    -2.82    +5.83 02 Dec 02:19    -5.68 02 Dec 04:07       8.65
+1002 ETH  ETH evening strangle, stop at triple           closed 01 Dec 21:31   +23.38   -10.61    +5.83 02 Dec 02:19   -12.77 02 Dec 04:31      16.44
+1003 XAUT Gold evening strangle, stop at triple          open   01 Dec 21:36    +2.16    -1.41    +1.43 02 Dec 13:01    -1.45 02 Dec 19:13       2.84
+1004 XAUT Gold evening strangle, stop at double          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1005 XAUT Gold evening strangle, stop at double          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1006 XAUT Gold evening strangle, stop at double          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1007 XAUT Gold evening strangle, trail the rest          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1008 XAUT Gold evening strangle, stop at triple          open   01 Dec 21:36    +2.16    -1.41    +1.43 02 Dec 13:01    -1.45 02 Dec 19:13       2.84
+1009 XAUT Gold evening strangle, stop at triple          open   01 Dec 21:36    +2.16    -1.41    +1.43 02 Dec 13:01    -1.45 02 Dec 19:13       2.84
+1010 XAUT Gold evening strangle, trail the rest          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1011 XAUT Gold evening strangle, trail the rest          open   01 Dec 21:36    +2.16    -0.23    +1.43 02 Dec 13:01    -0.26 02 Dec 19:05       1.66
+1012 ETH  Trend with puts                                open   02 Dec 02:56    -3.21    -0.03    +0.49 02 Dec 04:14    -0.35 02 Dec 13:32       0.53
+1013 ETH  Trend with puts                                open   02 Dec 03:06    -3.24    -0.06    +0.46 02 Dec 04:14    -0.38 02 Dec 13:32       0.53
+1014 BTC  Trend with puts                                open   02 Dec 04:26    -4.14    -0.08    +0.16 02 Dec 05:13    -0.66 02 Dec 13:32       0.24
+1015 ETH  Premium harvest                                open   02 Dec 04:41    +8.08    -0.06    +0.16 02 Dec 15:38    -0.17 02 Dec 17:44       0.23
+1016 ETH  Pin butterfly                                  open   02 Dec 06:31    -1.15    -0.02    +0.11 02 Dec 12:18    -0.23 02 Dec 13:32       0.13
+1017 BTC  Afternoon strangle, take half                  closed 02 Dec 15:31   +24.37   +12.23   +12.23 02 Dec 16:36    +0.34 02 Dec 15:32       0.00
+1018 BTC  Afternoon strangle, take half                  closed 02 Dec 15:31   +24.37   +12.23   +12.23 02 Dec 16:36    +0.34 02 Dec 15:32       0.00
+1019 BTC  Afternoon strangle, take half                  closed 02 Dec 15:31   +24.37   +12.23   +12.23 02 Dec 16:36    +0.34 02 Dec 15:32       0.00
+1020 ETH  Premium harvest                                open   02 Dec 16:06    +8.02    -0.13    +0.08 02 Dec 16:15    -0.24 02 Dec 17:44       0.21
+1021 ETH  Pin butterfly                                  open   02 Dec 17:51    -0.28    +0.04    +0.07 02 Dec 19:10    -0.01 02 Dec 18:21       0.04
+1022 ETH  Pin butterfly                                  open   02 Dec 17:51    -0.28    +0.04    +0.07 02 Dec 19:10    -0.01 02 Dec 18:21       0.04
+
+all 1022 trades: last +8218.82; sum of each trade's own best moment +22132.29; sum of each trade's worst moment -12105.24
+(premium: + is collected, - is paid. 'last' is the last tracked minute, or the close for a closed trade. The bests are at different times, so their sum is a ceiling no rule could reach.)
