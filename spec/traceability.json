@@ -2154,6 +2154,21 @@
   "evidence": "GAPS #190 d (28 Nov 2026): apps/web/src/app/globals.css (--banner-h), apps/web/src/components/workspace/Workspace.tsx, WorkspaceLoader.tsx; test: apps/web/e2e/desk.spec.ts HC-SH-145"
  },
  {
+  "id": "HC-SH-146",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "route": "/autopilot",
+  "screen": "Shared chrome · routes",
+  "feature": "The Autopilot screen shows the futures price of every coin it trades",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Under the navigation of the Autopilot screen a slim bar shows the futures price and the 24-hour change of BTC, ETH and XAUT side by side, with the feed status. It reads the exchange Autopilot's strategies trade on, not the Desk's venue switch. A coin without a price yet shows a dash; when the feed is paused, connecting or offline the figures turn grey and the coin's title says the price may be old",
+  "evidence": "ADR-159 (2 Dec 2026): apps/web/src/components/header/PriceStrip.tsx, apps/web/src/app/autopilot/layout.tsx; test: apps/web/src/components/header/price-strip.test.tsx HC-SH-146"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",
