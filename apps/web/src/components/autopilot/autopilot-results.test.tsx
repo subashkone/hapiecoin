@@ -71,7 +71,7 @@ describe("HC-TR-224 Autopilot results", () => {
     expect(screen.queryByTestId("results-trades")).toBeNull();
   });
 
-  it("HC-TR-224 shows the totals, trail against target, each strategy with its coin and exit style, the days-to-expiry bands and the closed trades", async () => {
+  it("HC-TR-224 shows the totals, trail against target, each strategy with its coin and exit style, the days-to-expiry bands and the closed trades; HC-TR-324 a closed trade's detail sits on a second line and its name is never cut", async () => {
     acc().autopilotResults = RESULTS;
     renderWithProviders(<AutopilotResultsPanel money={USD} />);
     await waitFor(() => expect(screen.getByTestId("results-closed").textContent).toBe("4"));
@@ -107,6 +107,16 @@ describe("HC-TR-224 Autopilot results", () => {
     expect(cells(trades[0]!)).toEqual([fmtDateTime(RESULTS.trades[0]!.closedAt).split(", ")[1], "Trend with puts · ETH", "1,600 / 1,500 · 11 Dec · 20d out", fmtDateTime(RESULTS.trades[0]!.openedAt), "Target", "closed", "—", "+$0.30", "$0.50", "−$0.20"]);
     expect(cells(trades[1]!).slice(1)).toEqual(["Pin butterfly · BTC", "57,600 / 58,000 / 58,400 · 22 Nov · 1d out", fmtDateTime(RESULTS.trades[1]!.openedAt), "Trail", "target hit", "—", "+$5.00", "$0.40", "+$4.60"]);
     expect(cells(trades[2]!).slice(1)).toEqual(["gone-playbook · BTC", "—", fmtDateTime(RESULTS.trades[2]!.openedAt), "Trail", "squared off", "—", "+$1.00", "$0.00", "+$1.00"]);
+    // HC-TR-324: no sideways scroll on a desk window. The name may wrap onto as many lines as it needs (never cut), and the expiry,
+    // the time opened and the capital basis sit on a second line; the text of every cell reads as before
+    const name = within(trades[0]!).getByTestId("results-trade-name");
+    expect(name.className).not.toMatch(/whitespace-nowrap|line-clamp|truncate/);
+    expect(within(trades[0]!).getByTestId("results-trade-expiry").className).toContain("block");
+    expect(within(trades[0]!).getByTestId("results-trade-expiry").textContent).toBe("11 Dec · 20d out");
+    expect(within(trades[2]!).queryByTestId("results-trade-expiry")).toBeNull();
+    expect(within(trades[0]!).getByTestId("results-trade-opened-time").className).toContain("block");
+    expect(within(trades[0]!).getByTestId("results-trade-opened-time").textContent).toBe(fmtDateTime(RESULTS.trades[0]!.openedAt).split(", ")[1]);
+    expect(screen.getByTestId("results-trades").className).toContain("min-w-[900px]");
     expect(screen.getByTestId("results-since").textContent).toContain("Counted since");
   });
 
@@ -231,6 +241,8 @@ describe("HC-TR-314 the capital of a closed Autopilot trade", () => {
     const caps = screen.getAllByTestId("results-trade-capital");
     expect(caps.map((x) => x.textContent)).toEqual(["$114.35 max loss", "$108.50 est. margin", "—"]);
     expect(caps.map((x) => x.dataset["basis"])).toEqual(["max loss", "est. margin", undefined]);
+    // HC-TR-324: the basis sits on its own line under the amount
+    expect(caps.slice(0, 2).map((x) => x.querySelector("span")!.className.includes("block"))).toEqual([true, true]);
     const note = screen.getByTestId("results-capital-note").textContent;
     expect(note).toContain("has not been checked against what the exchange blocks");
     expect(note).toContain("can lose more than that");

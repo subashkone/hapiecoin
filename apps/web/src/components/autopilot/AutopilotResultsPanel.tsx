@@ -24,6 +24,10 @@ const th = "micro whitespace-nowrap px-2.5 py-2 text-left font-normal";
 const thNum = "micro whitespace-nowrap px-2.5 py-2 text-right font-normal";
 const td = "whitespace-nowrap px-2.5 py-2";
 const tdNum = "num whitespace-nowrap px-2.5 py-2 text-right";
+// HC-TR-324: the closed trades fit a desk window without scrolling sideways. The detail of a cell sits on a second, smaller line;
+// the mark between the two lines stays in the text (read aloud, copied) and is only hidden from the eye.
+const under = "block text-xs text-muted-foreground";
+const Join = ({ children }: { children: string }) => <span className="sr-only">{children}</span>;
 const chip = (on: boolean) => cn("h-7 rounded border border-border px-2.5 text-xs", on ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground");
 const NUMERIC = new Set(["Open", "Closed", "Won", "Net after fees", "Per trade", "Best", "Worst", "Held on average", "Fees", "Before fees", "Net", "Strikes", "Capital"]);
 const head = (h: string) => <th key={h} scope="col" className={NUMERIC.has(h) ? thNum : th}>{h}</th>;
@@ -125,7 +129,7 @@ export function AutopilotResultsPanel({ money, show, nameOf = BUILT_IN_CATALOGUE
                 </div>
               </div>
               <div className="overflow-x-auto rounded border border-border">
-                <table className="w-full min-w-[1100px] border-collapse text-sm" data-testid="results-trades">
+                <table className="w-full min-w-[900px] border-collapse text-sm" data-testid="results-trades">
                   <caption className="micro px-2.5 pb-1 pt-2 text-left">Closed trades by the day they closed, newest first{cut > 0 ? ` (the newest ${q.data.trades.length} of ${q.data.total.closed})` : ""}</caption>
                   <thead><tr className="border-b border-border">{["Closed at", "Strategy", "Strikes", "Opened", "Exit", "Ended", "Capital", "Before fees", "Fees", "Net"].map(head)}</tr></thead>
                   <tbody>
@@ -136,14 +140,14 @@ export function AutopilotResultsPanel({ money, show, nameOf = BUILT_IN_CATALOGUE
                           <td className={cn(tdNum, "py-1.5 text-xs font-medium", tone(d.netUsd))} data-testid="results-day-net">{signed(d.netUsd)}</td>
                         </tr>,
                         ...d.list.map((x) => ({ x, cap: tradeCapital(x.maxLossUsd, x.marginUsd) })).map(({ x, cap }) => (
-                          <tr key={x.strategyId} className="border-b border-border last:border-b-0" data-testid="results-trade" data-id={x.strategyId} data-won={won(x)}>
+                          <tr key={x.strategyId} className="border-b border-border align-top last:border-b-0" data-testid="results-trade" data-id={x.strategyId} data-won={won(x)}>
                             <td className={cn(td, "num text-muted-foreground")}>{timeOf(x.closedAt)}</td>
-                            <th scope="row" className={cn(td, "text-left font-medium")}>{nameOf(x.playbookId)} · {x.asset}</th>
-                            <td className={tdNum}>{[...new Set(x.strikes.map(fmtStrike))].join(" / ") || "—"}{x.expiry ? ` · ${fmtExpiry(x.expiry)}` : ""}{x.dte === null ? "" : ` · ${x.dte}d out`}</td>
-                            <td className={cn(td, "num text-muted-foreground")}>{fmtDateTime(x.openedAt)}</td>
+                            <th scope="row" className="min-w-[150px] px-2.5 py-2 text-left font-medium" data-testid="results-trade-name">{nameOf(x.playbookId)} · {x.asset}</th>
+                            <td className={tdNum}>{[...new Set(x.strikes.map(fmtStrike))].join(" / ") || "—"}{x.expiry || x.dte !== null ? <><Join>{" · "}</Join><span className={under} data-testid="results-trade-expiry">{[x.expiry ? fmtExpiry(x.expiry) : null, x.dte === null ? null : `${x.dte}d out`].filter(Boolean).join(" · ")}</span></> : null}</td>
+                            <td className={cn(td, "num text-muted-foreground")}>{dayOf(x.openedAt)}{timeOf(x.openedAt) ? <><Join>{", "}</Join><span className={under} data-testid="results-trade-opened-time">{timeOf(x.openedAt)}</span></> : null}</td>
                             <td className={td}>{EXIT_SHORT[x.exit]}</td>
                             <td className={td}>{reasonOf(x.closeReason)}</td>
-                            <td className={cn(tdNum, !cap && "text-muted-foreground")} data-testid="results-trade-capital" data-basis={cap?.basis}>{cap ? <>{fmtMoney(cap.usd, money)} <span className="text-xs text-muted-foreground">{cap.basis}</span></> : "—"}</td>
+                            <td className={cn(tdNum, !cap && "text-muted-foreground")} data-testid="results-trade-capital" data-basis={cap?.basis}>{cap ? <>{fmtMoney(cap.usd, money)} <span className={under}>{cap.basis}</span></> : "—"}</td>
                             <td className={tdNum}>{signed(x.grossUsd)}</td>
                             <td className={tdNum}>{fmtMoney(x.feesUsd, money)}</td>
                             <td className={cn(tdNum, tone(x.netUsd))}>{signed(x.netUsd)}</td>

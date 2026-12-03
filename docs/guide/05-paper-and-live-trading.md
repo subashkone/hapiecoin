@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 211 traced features on 35 screens; 211 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 212 traced features on 35 screens; 212 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -133,6 +133,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-321 | The admin's list says when an approval for live no longer stands, and why | A saved strategy on paper whose row still carries an approval, but which can no longer trade live (for instance a stop on one sold option alone, added to the rules after the approval), reads "Does not stand" under "Approved for live", with the reason in the words a signing is refused with, and says that nothing is entered live and no mandate can be signed. The approval is not withdrawn by the system: that stays the approver's action under Approval | built | integration (API) + component (web) |
 | HC-TR-322 | A mandate that does not stand gives the reason | A mandate that has not ended and under which no new live entry would be taken says why, in the server's own words: the strategy is not approved for live, its stop closes one sold option alone, its loss is not limited, an exit of it runs on paper only, its settings cannot be read, or it is no longer the trader's to use. A paused mandate shows it beside its pause reason. A mandate that stands or has ended carries no such reason | built | integration (API) + component (web) |
 | HC-TR-323 | The strategy editor says a stop on each sold option keeps the strategy on paper | While a positive stop on each sold option is typed in the editor, a line under "When to exit" says the strategy then trades on paper only and can never be approved for live, because the stop closes one sold option alone and keeps the rest open. The line goes when the field is cleared | built | component (web) |
+| HC-TR-324 | The closed trades table fits a desk window without scrolling sideways | In the closed trades of the Autopilot results, the strategy name wraps onto as many lines as it needs and is never cut; the expiry and days out sit under the strikes, the time under the day opened, and the capital basis under the amount. The money columns stay on one line. A window narrower than about 900 px still scrolls sideways | built | component (web) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 
