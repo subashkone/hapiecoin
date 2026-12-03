@@ -7,7 +7,7 @@ import { AUTOPILOT_PAPER_ONLY_MESSAGE, type AutopilotView, type Instrument, type
 import { asc, eq } from "drizzle-orm";
 import { type AutopilotDeps, clockPlanFor, runAutopilot, savedPlanFor, savedPlanRefusal } from "./autopilot.js";
 import { isSavedId, mayUseSaved, savedCatalogue, savedPlaybook, savedStillOnPaper, usableSavedIds } from "./autopilot-saved.js";
-import { auditLog, autopilotRuns, autopilotSavedStrategies, autopilotSettings, strategies, strategyLegs, strategyRules } from "./db/schema.js";
+import { auditLog, autopilotRuns, autopilotSavedStrategies, autopilotSettings, plans, strategies, strategyLegs, strategyRules } from "./db/schema.js";
 import { SEED } from "./db/seed.js";
 import { type MarketSource, snapshotOnce } from "./iv-snapshot.js";
 import { createTestApp, type TestApp } from "./test-support/harness.js";
@@ -262,8 +262,28 @@ describe("HC-TR-275 the engine trades the published strategies beside the built-
     // settings that still hold it after the plan changed: the engine says why and enters nothing
     await t.db.update(autopilotSettings).set({ enabled: true, strategies: [{ playbookId: saved.id, exit: "own" }] }).where(eq(autopilotSettings.userId, free.id));
 
+    // HC-TR-325 (ADR-163): under a plan without Autopilot a saved strategy is not entered either, on paper or live (the
+    // live hook is never reached), and the log says why
+    let liveCalls = 0;
+    const live = (() => {
+      liveCalls += 1;
+      return Promise.resolve("handled");
+    }) as unknown as NonNullable<AutopilotDeps["live"]>;
+    await t.db.update(plans).set({ autopilotEnabled: false }).where(eq(plans.id, SEED.plans.elite));
+    try {
+      expect(await pass(W + MIN / 2, { live })).toMatchObject({ entered: 0, failed: 0 });
+      expect(liveCalls).toBe(0);
+      expect((await tradesOf(elite.id)).filter((x) => x.autopilotPlaybookId === saved.id)).toEqual([]);
+      const lines = await t.db.select().from(autopilotRuns).where(eq(autopilotRuns.userId, elite.id)).orderBy(asc(autopilotRuns.id));
+      expect(lines.filter((r) => r.playbookId === saved.id).at(-1)).toMatchObject({ kind: "skipped", reason: "Autopilot is not part of your plan" });
+    } finally {
+      // the plan's list names built-in strategies only: one that does not hold the saved strategy does not keep it out
+      await t.db.update(plans).set({ autopilotEnabled: true, autopilotPlaybookIds: [BUILT_IN] }).where(eq(plans.id, SEED.plans.elite));
+    }
+
     const report = await pass(W + MIN);
     expect(report).toMatchObject({ entered: 1, failed: 0 });
+    await t.db.update(plans).set({ autopilotPlaybookIds: null }).where(eq(plans.id, SEED.plans.elite));
     const trade = (await tradesOf(elite.id)).find((x) => x.autopilotPlaybookId === saved.id)!;
     expect(trade).toMatchObject({ status: "paper", tradingMode: "paper", asset: "BTC", name: "Evening strangle 1 % · Autopilot", templateName: "Evening strangle 1 %" });
     // 1 % of 83,200 away, at the listed strikes nearest: 82,400 and 84,000, on tomorrow's expiry

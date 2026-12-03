@@ -3166,5 +3166,41 @@
     "how": "In the closed trades of the Autopilot results, the strategy name wraps onto as many lines as it needs and is never cut; the expiry and days out sit under the strikes, the time under the day opened, and the capital basis under the amount. The money columns stay on one line. A window narrower than about 900 px still scrolls sideways",
     "evidence": "3 Dec 2026, the owner's request on a screenshot: apps/web/src/components/autopilot/AutopilotResultsPanel.tsx; test: apps/web/src/components/autopilot/autopilot-results.test.tsx HC-TR-324",
     "test": "component (web)"
+  },
+  {
+    "id": "HC-TR-325",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A plan says whether it includes Autopilot and which built-in strategies",
+    "how": "Each plan carries an Autopilot switch and a list of built-in strategies. The engine enters nothing for a trader whose plan has no Autopilot (\"Autopilot is not part of your plan\") or does not name the strategy (\"This strategy is not in your plan\"). An admin is unrestricted; a strategy an admin built keeps its own audience and needs only the plan's switch; a plan never edited includes every built-in strategy, as before",
+    "evidence": "ADR-163 (3 Dec 2026): apps/api/src/entitlements.ts, apps/api/src/autopilot.ts, apps/api/src/routes/billing.ts; test: apps/api/src/autopilot-plan.test.ts HC-TR-325",
+    "test": "api integration"
+  },
+  {
+    "id": "HC-TR-326",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A strategy the plan dropped is not sold again, and a trade held keeps its exits",
+    "how": "The sale after a take checks the plan as the first entry does, and says why when the plan no longer includes the strategy. A trade that is open when the plan drops Autopilot or the strategy stays open with its armed exits",
+    "evidence": "ADR-163 (3 Dec 2026): apps/api/src/entitlements.ts, apps/api/src/autopilot.ts, apps/api/src/routes/billing.ts; test: apps/api/src/autopilot-plan.test.ts HC-TR-326, apps/api/src/autopilot.test.ts HC-TR-326",
+    "test": "api integration"
+  },
+  {
+    "id": "HC-TR-327",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The settings save follows the plan",
+    "how": "Autopilot cannot be switched on under a plan without it and can always be switched off. A built-in strategy outside the plan is dropped from the saved settings without an error; an unknown one is still refused. The trader's view says what the plan leaves out only when it leaves something out. The plan editor's save keeps the two fields when it leaves them out and refuses an id that is not a built-in strategy",
+    "evidence": "ADR-163 (3 Dec 2026): apps/api/src/entitlements.ts, apps/api/src/autopilot.ts, apps/api/src/routes/billing.ts; test: apps/api/src/autopilot-plan.test.ts HC-TR-327",
+    "test": "api integration"
   }
 ]

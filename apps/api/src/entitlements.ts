@@ -14,8 +14,14 @@ const FEATURE_NAMES: Record<LimitKey, string> = { paper_trading: "Paper trading"
 type PlanRow = typeof plans.$inferSelect;
 type SubRow = typeof subscriptions.$inferSelect;
 
+/**
+ * ADR-163: the Autopilot fields of a plan are sent only once they say something (off, or a list), so a plan nobody
+ * edited answers exactly as before the setting existed and a page loaded before the deploy still reads it.
+ */
+const autopilotOf = (row: PlanRow): Pick<Plan, "autopilotEnabled" | "autopilotPlaybookIds"> => ({ ...(row.autopilotEnabled ? {} : { autopilotEnabled: false }), ...(row.autopilotPlaybookIds === null ? {} : { autopilotPlaybookIds: row.autopilotPlaybookIds }) });
+
 export function toPlan(row: PlanRow): Plan {
-  return { id: row.id, name: row.name, description: row.description, features: row.features, intervals: row.intervals, menuItemIds: row.menuItemIds, active: row.active, sortOrder: row.sortOrder, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
+  return { id: row.id, name: row.name, description: row.description, features: row.features, intervals: row.intervals, menuItemIds: row.menuItemIds, active: row.active, sortOrder: row.sortOrder, ...autopilotOf(row), createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() };
 }
 
 /** Start of the current UTC calendar month. */
@@ -35,6 +41,40 @@ export async function activeSubscription(deps: Pick<AppDeps, "db">, userId: stri
 export async function freePlan(deps: Pick<AppDeps, "db">): Promise<PlanRow | undefined> {
   const rows = await deps.db.select().from(plans).where(eq(plans.active, true)).orderBy(plans.sortOrder, plans.name);
   return rows.find((p) => Number(p.intervals.monthly.priceInr) === 0);
+}
+
+/** ADR-163: what of Autopilot a trader's plan includes. `ids` null = every built-in strategy. */
+export interface AutopilotScope {
+  included: boolean;
+  ids: ReadonlySet<string> | null;
+}
+/** Everything: an admin, and every plan until its strategies are chosen. */
+export const AUTOPILOT_UNRESTRICTED: AutopilotScope = { included: true, ids: null };
+export const AUTOPILOT_NOT_IN_PLAN = "Autopilot is not part of your plan";
+export const AUTOPILOT_STRATEGY_NOT_IN_PLAN = "This strategy is not in your plan";
+/**
+ * Null when the plan lets a trader enter this strategy, else the reason in the words of the log. The list holds
+ * built-in strategies only: `saved` (an admin's own strategy, ADR-141) needs the plan's switch and its own audience.
+ */
+export function autopilotPlanRefusal(scope: AutopilotScope, playbookId: string, saved: boolean): string | null {
+  if (!scope.included) return AUTOPILOT_NOT_IN_PLAN;
+  return !saved && scope.ids !== null && !scope.ids.has(playbookId) ? AUTOPILOT_STRATEGY_NOT_IN_PLAN : null;
+}
+
+/**
+ * ADR-163 (HC-TR-325): the Autopilot a trader's plan includes. An admin is unrestricted. Everyone else goes by the plan
+ * behind their active subscription, or the Free plan without one. With no plan at all this rule says nothing: that
+ * trader is told "No active plan" by the engine (ADR-107) and answers here as before the setting existed. The list
+ * names built-in strategies only: a saved strategy has its own audience (ADR-141) and needs only the plan's switch.
+ */
+export async function autopilotScope(deps: Pick<AppDeps, "db">, user: { id: string; role: "user" | "admin" }, now: Date): Promise<AutopilotScope> {
+  if (user.role === "admin") return AUTOPILOT_UNRESTRICTED;
+  const subscription = await activeSubscription(deps, user.id, now);
+  let plan: PlanRow | undefined;
+  if (subscription?.planId) [plan] = await deps.db.select().from(plans).where(eq(plans.id, subscription.planId)).limit(1);
+  if (!plan) plan = await freePlan(deps);
+  if (!plan) return AUTOPILOT_UNRESTRICTED;
+  return { included: plan.autopilotEnabled, ids: plan.autopilotPlaybookIds === null ? null : new Set(plan.autopilotPlaybookIds) };
 }
 
 export interface EffectivePlan {

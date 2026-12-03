@@ -138,6 +138,10 @@ export const AutopilotView = z.strictObject({
   saved: z.array(SavedCard).optional(),
   /** ADR-149 (HC-TR-310): whether this server enters live trades at all (the operator's switch, ADR-148). Absent reads as false. */
   liveAvailable: z.boolean().optional(),
+  /** ADR-163 (HC-TR-325): false when the trader's plan does not include Autopilot. Absent reads as true. */
+  included: z.boolean().optional(),
+  /** ADR-163: the built-in strategies of the trader's plan, when the plan names them. Absent = every built-in strategy. */
+  planPlaybookIds: z.array(z.string()).optional(),
 });
 export type AutopilotView = z.infer<typeof AutopilotView>;
 

@@ -22,13 +22,19 @@ describe("[SCHEMA] billing", () => {
     expect(PlanLimits.safeParse({ nope: 1 }).success).toBe(false);
   });
 
-  it("PlanInput applies defaults and refuses a discount above the list price", () => {
+  it("PlanInput applies defaults and refuses a discount above the list price; HC-TR-325 the Autopilot fields of a plan are optional and name a strategy once", () => {
     const ok = PlanInput.parse({ name: " Basic ", intervals });
     expect(ok).toMatchObject({ name: "Basic", description: "", features: [], menuItemIds: [], active: true, sortOrder: 100 });
     const bad = PlanInput.safeParse({ name: "X", intervals: { ...intervals, monthly: { priceInr: "100", discountPriceInr: "120", limits: {} } } });
     expect(bad.success).toBe(false);
     if (!bad.success) expect(bad.error.issues[0]?.path).toEqual(["intervals", "monthly", "discountPriceInr"]);
     expect(PlanInput.safeParse({ name: "", intervals }).success).toBe(false);
+    // HC-TR-325 (ADR-163): the Autopilot fields of a plan are optional; left out they are absent (the plan keeps what it has), null is "never chosen", and a strategy is named once
+    expect(ok).not.toHaveProperty("autopilotEnabled");
+    expect(ok).not.toHaveProperty("autopilotPlaybookIds");
+    expect(PlanInput.parse({ name: "X", intervals, autopilotEnabled: false, autopilotPlaybookIds: ["a", "b"] })).toMatchObject({ autopilotEnabled: false, autopilotPlaybookIds: ["a", "b"] });
+    expect(PlanInput.parse({ name: "X", intervals, autopilotPlaybookIds: null }).autopilotPlaybookIds).toBeNull();
+    expect(PlanInput.safeParse({ name: "X", intervals, autopilotPlaybookIds: ["a", "a"] }).success).toBe(false);
     expect(PlanInput.safeParse({ name: "X", intervals: { ...intervals, monthly: { priceInr: "-1", discountPriceInr: null, limits: {} } } }).success).toBe(false);
   });
 

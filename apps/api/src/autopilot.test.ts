@@ -6,7 +6,7 @@ import type { MarginParams } from "./margin.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AUTOPILOT_PLAYBOOKS, CLOCK_PLAYBOOKS, PLAYBOOKS, WEEKLY_PLAYBOOKS, type PlaybookProposal, autopilotPlaybookById, playbookById } from "@hapiecoin/pricing";
 import { type Strategy, toDecimal, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_KEEP_MESSAGE, AUTOPILOT_MAX_STRATEGIES, MAX_STRATEGY_NAME, StrategyList, AUTOPILOT_PAPER_ONLY_MESSAGE, AUTOPILOT_RUNS_RETENTION_DAYS, type AutopilotResults, type AutopilotRunDetail, type AutopilotView, type Instrument, type Quote, type SubscriptionView } from "@hapiecoin/schema";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { AUTOPILOT_MAX_MARK_AGE_MS, AUTOPILOT_NAME_SUFFIX, type AutopilotDeps, betterEntry, clockPlanFor, inWindow, liveDay, nextHourUtc, planFor, runAutopilot, SPOT_NEAR_MS, spotNear, skipText, structureKey } from "./autopilot.js";
 import { clearEodMemo } from "./chain-eod.js";
 import { autopilotRuns, instrumentMarks, ivSnapshots, plans, strategies, subscriptions, strategyLegs, strategyRules, userSettings, users } from "./db/schema.js";
@@ -2009,6 +2009,28 @@ describe("HC-TR-312 a playbook that sells the same expiry again after its take (
     await pass(JAN15 + 10 * MIN, 2400, ["2029-01-26", "2029-02-23"]);
     expect((await mineOf(again.id)).filter((x) => (x.autopilotStructure ?? "").includes("2029-02-23"))).toHaveLength(8);
     expect(await lastOf(again.id)).toMatchObject({ kind: "skipped", reason: "Not sold again after its take: this expiry has been sold 8 times, the most for one expiry" });
+
+    // HC-TR-326 (ADR-163): a plan that no longer includes the strategy does not sell it again. January has been sold
+    // twice and is 10 days out, so its take would be followed by a new sale; the plan says no and the log says why
+    const JAN16 = Date.UTC(2029, 0, 16, 9, 0, 0);
+    // (by 2029 the trader's subscription of the test has run out, so the Free plan is the one that speaks: both are set)
+    const bothPlans = inArray(plans.id, [SEED.plans.elite, SEED.plans.free]);
+    await t.db.update(plans).set({ autopilotPlaybookIds: [half.id] }).where(bothPlans);
+    try {
+      const january = (await mineOf(again.id)).filter((x) => x.status === "paper" && (x.autopilotStructure ?? "").includes("2029-01-26"));
+      expect(january).toHaveLength(1);
+      await close(january[0]!.id, JAN16, "target");
+      const before = (await mineOf(again.id)).length;
+      await pass(JAN16 + 10 * MIN, 2400, ["2029-01-26", "2029-02-23"]);
+      expect(await mineOf(again.id)).toHaveLength(before);
+      expect(await lastOf(again.id)).toMatchObject({ kind: "skipped", reason: "This strategy is not in your plan" });
+      // back in the plan within the 24 hours: the sale is made
+      await t.db.update(plans).set({ autopilotPlaybookIds: [half.id, again.id] }).where(bothPlans);
+      await pass(JAN16 + 20 * MIN, 2400, ["2029-01-26", "2029-02-23"]);
+      expect(await mineOf(again.id)).toHaveLength(before + 1);
+    } finally {
+      await t.db.update(plans).set({ autopilotPlaybookIds: null }).where(bothPlans);
+    }
   });
 });
 

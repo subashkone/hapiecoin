@@ -9,6 +9,7 @@
  *   admin GET /v1/admin/users, PATCH /v1/admin/users/{id}, POST /v1/admin/users/bulk (HC-AD-042..051, 117; extended for User Management in ADR-032, see admin-users.ts)
  */
 import { ActivateBody, AdminUserPatch, AdminUserRow, AdminUsersPage, AdminUsersQuery, BulkActiveBody, INTERVAL_MONTHS, Id, MenuItem, MenuItemInput, MenuItemList, Plan, PlanInput, PlanList, SubscriptionView } from "@hapiecoin/schema";
+import { AUTOPILOT_PLAYBOOKS } from "@hapiecoin/pricing";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, asc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { adminRow, assertRoleChangeAllowed, listUsers } from "../admin-users.js";
@@ -25,6 +26,12 @@ import { DEFAULT_SETTINGS } from "./settings.js";
 import { type AppDeps, cookieAuth, errorResponses, jsonContent, newId } from "./shared.js";
 
 const IdParam = z.object({ id: Id });
+/** ADR-163: a plan names built-in Autopilot strategies only; a mistyped id must not pass for a strategy the plan includes. */
+/** An id the plan already holds passes: a strategy that has left the built-in list must not block every later save of the plan. */
+function assertBuiltIn(ids: readonly string[] | null | undefined, held: readonly string[] | null = null): void {
+  const unknown = ids?.find((x) => !held?.includes(x) && !AUTOPILOT_PLAYBOOKS.some((p) => p.id === x));
+  if (unknown !== undefined) throw errors.badRequest(`${unknown} is not a built-in Autopilot strategy`);
+}
 type MenuRow = typeof menuItems.$inferSelect;
 
 export function registerBillingRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps, now: () => Date = () => new Date()): void {
@@ -125,6 +132,7 @@ export function registerBillingRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps, n
       const body = c.req.valid("json");
       const [dup] = await db.select({ id: plans.id }).from(plans).where(ilike(plans.name, body.name)).limit(1);
       if (dup) throw errors.conflict(`A plan named ${body.name} already exists`);
+      assertBuiltIn(body.autopilotPlaybookIds);
       const [row] = await db.insert(plans).values({ id: newId("pln"), ...body }).returning();
       if (!row) throw new Error("insert returned no row");
       await auditFrom(c, db)({ action: "admin.plan.create", target: `plan:${row.id}`, after: body });
@@ -149,6 +157,7 @@ export function registerBillingRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps, n
       if (!before) throw errors.notFound("Plan");
       const [dup] = await db.select({ id: plans.id }).from(plans).where(and(ilike(plans.name, body.name), sql`${plans.id} <> ${id}`)).limit(1);
       if (dup) throw errors.conflict(`A plan named ${body.name} already exists`);
+      assertBuiltIn(body.autopilotPlaybookIds, before.autopilotPlaybookIds);
       const [row] = await db.update(plans).set({ ...body, updatedAt: now() }).where(eq(plans.id, id)).returning();
       if (!row) throw errors.notFound("Plan");
       await auditFrom(c, db)({ action: "admin.plan.update", target: `plan:${id}`, before: toPlan(before), after: toPlan(row) });

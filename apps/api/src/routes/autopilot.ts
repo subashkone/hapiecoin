@@ -6,6 +6,7 @@ import { AutopilotResults, AutopilotSettings, AutopilotView } from "@hapiecoin/s
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { auditFrom } from "../audit.js";
 import { autopilotResults, autopilotSettingsOf, autopilotView, saveAutopilotSettings } from "../autopilot.js";
+import { autopilotScope } from "../entitlements.js";
 import { type AppEnv, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
 import { requireUser } from "../security/guards.js";
@@ -26,7 +27,8 @@ export function registerAutopilotRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps,
     }),
     async (c) => {
       c.header("Cache-Control", "private, no-store");
-      return c.json(await autopilotView(deps.db, currentUser(c).id, now(), deps.config.autopilotLive), 200);
+      const me = currentUser(c);
+      return c.json(await autopilotView(deps.db, me.id, now(), deps.config.autopilotLive, await autopilotScope(deps, me, now())), 200);
     },
   );
 
@@ -61,10 +63,13 @@ export function registerAutopilotRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps,
       const me = currentUser(c);
       const body = c.req.valid("json");
       const before = await autopilotSettingsOf(deps.db, me.id);
-      const saved = await saveAutopilotSettings(deps.db, me.id, body, now());
+      const scope = await autopilotScope(deps, me, now());
+      const saved = await saveAutopilotSettings(deps.db, me.id, body, now(), scope);
       if (!saved.ok) throw errors.badRequest(saved.why);
-      await auditFrom(c, deps.db)({ action: "autopilot.settings", target: `user:${me.id}`, before, after: body });
-      return c.json(await autopilotView(deps.db, me.id, now(), deps.config.autopilotLive), 200);
+      const after = await autopilotView(deps.db, me.id, now(), deps.config.autopilotLive, scope);
+      // (what was kept: a strategy the trader may not use or the plan does not include is dropped by the save)
+      await auditFrom(c, deps.db)({ action: "autopilot.settings", target: `user:${me.id}`, before, after: after.settings });
+      return c.json(after, 200);
     },
   );
 }

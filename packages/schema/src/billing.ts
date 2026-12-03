@@ -46,6 +46,12 @@ export type IntervalPricing = z.infer<typeof IntervalPricing>;
 export const PlanIntervals = z.strictObject({ monthly: IntervalPricing, quarterly: IntervalPricing, yearly: IntervalPricing });
 export type PlanIntervals = z.infer<typeof PlanIntervals>;
 
+/** ADR-163: the ids of built-in Autopilot strategies a plan names, each once. */
+const PlanPlaybookIds = z
+  .array(z.string().min(1).max(64))
+  .max(500)
+  .refine((ids) => new Set(ids).size === ids.length, { message: "a strategy is listed twice" });
+
 export const PlanInput = z
   .strictObject({
     name: z.string().trim().min(1).max(40),
@@ -55,6 +61,13 @@ export const PlanInput = z
     menuItemIds: z.array(Id).max(50).default([]),
     active: z.boolean().default(true),
     sortOrder: z.number().int().min(0).max(1000).default(100),
+    /** ADR-163 (HC-TR-325): whether the plan includes Autopilot. Left out, the plan keeps what it has (a new plan: on). */
+    autopilotEnabled: z.boolean().optional(),
+    /**
+     * ADR-163: the built-in Autopilot strategies the plan includes, by id; the API refuses an id that is not one. Null is
+     * "never chosen": every built-in strategy, as before the setting existed. Left out, the plan keeps what it has.
+     */
+    autopilotPlaybookIds: PlanPlaybookIds.nullable().optional(),
   })
   .superRefine((p, ctx) => {
     for (const k of BILLING_INTERVALS) {
@@ -73,6 +86,10 @@ export const Plan = z.strictObject({
   menuItemIds: z.array(Id),
   active: z.boolean(),
   sortOrder: z.number().int(),
+  /** ADR-163: whether the plan includes Autopilot. Absent (an older answer) reads as true. */
+  autopilotEnabled: z.boolean().optional(),
+  /** ADR-163: the built-in Autopilot strategies of the plan; null or absent = every one, as before the setting existed. */
+  autopilotPlaybookIds: z.array(z.string()).nullable().optional(),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
 });
