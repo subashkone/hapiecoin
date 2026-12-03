@@ -3154,5 +3154,17 @@
     "how": "While a positive stop on each sold option is typed in the editor, a line under \"When to exit\" says the strategy then trades on paper only and can never be approved for live, because the stop closes one sold option alone and keeps the rest open. The line goes when the field is cleared",
     "evidence": "ADR-161 (3 Dec 2026): apps/web/src/components/admin/AutopilotStrategyDialog.tsx; test: apps/web/src/components/admin/autopilot-strategies.test.tsx HC-TR-323",
     "test": "component (web)"
+  },
+  {
+    "id": "HC-TR-324",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The closed trades table fits a desk window without scrolling sideways",
+    "how": "In the closed trades of the Autopilot results, the strategy name wraps onto as many lines as it needs and is never cut; the expiry and days out sit under the strikes, the time under the day opened, and the capital basis under the amount. The money columns stay on one line. A window narrower than about 900 px still scrolls sideways",
+    "evidence": "3 Dec 2026, the owner's request on a screenshot: apps/web/src/components/autopilot/AutopilotResultsPanel.tsx; test: apps/web/src/components/autopilot/autopilot-results.test.tsx HC-TR-324",
+    "test": "component (web)"
   }
 ]

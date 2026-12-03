@@ -9844,6 +9844,21 @@
   "evidence": "ADR-161 (3 Dec 2026): apps/web/src/components/admin/AutopilotStrategyDialog.tsx; test: apps/web/src/components/admin/autopilot-strategies.test.tsx HC-TR-323"
  },
  {
+  "id": "HC-TR-324",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/autopilot",
+  "screen": "Trading · Autopilot",
+  "feature": "The closed trades table fits a desk window without scrolling sideways",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "component (web)",
+  "acceptance": "In the closed trades of the Autopilot results, the strategy name wraps onto as many lines as it needs and is never cut; the expiry and days out sit under the strikes, the time under the day opened, and the capital basis under the amount. The money columns stay on one line. A window narrower than about 900 px still scrolls sideways",
+  "evidence": "3 Dec 2026, the owner's request on a screenshot: apps/web/src/components/autopilot/AutopilotResultsPanel.tsx; test: apps/web/src/components/autopilot/autopilot-results.test.tsx HC-TR-324"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",
