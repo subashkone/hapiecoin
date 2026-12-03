@@ -94,6 +94,7 @@ export const MANDATE_REFUSALS = {
   notActive: "Only an active mandate can be paused",
   accountEnded: "Its exchange account was removed",
   incompleteEntry: "A trade entered under this mandate did not complete: square that trade off before resuming",
+  incompleteExit: "An exit of a live trade on this exchange account did not finish: close that trade before resuming",
   notPaused: "Only a paused mandate can be resumed",
   ended: "This mandate has ended",
   accountGone: "Its exchange account was removed: sign a new mandate",
@@ -101,4 +102,7 @@ export const MANDATE_REFUSALS = {
 
 /** Why a mandate was paused by the trader, as stored. */
 export const MANDATE_PAUSED_BY_TRADER = "Paused by you";
+/** How the reason of a mandate paused by an unfinished entry, and by an unfinished exit (ADR-160), begins: the screens tell these pauses from the trader's own by it. */
+export const MANDATE_ENTRY_INCOMPLETE = "Live entry incomplete";
+export const MANDATE_EXIT_INCOMPLETE = "Live exit incomplete";
 export const MANDATE_ENDED_BY_TRADER = "Ended by you";

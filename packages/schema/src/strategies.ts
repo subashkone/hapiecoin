@@ -472,6 +472,12 @@ export const Strategy = z.strictObject({
    * and no future, for one whose contracts carried no margin parameters, and for every trade entered before it.
    */
   marginEstimate: DecimalString.nullable().optional(),
+  /**
+   * HC-TR-318 (ADR-160): since when this LIVE trade is marked because an exit of it did not finish: a rule fired, an
+   * order was refused, failed, rests unfilled or a bought leg was held back, and legs are still open with the rule
+   * spent. Null or absent on a paper trade, on a live trade whose exits finished, and on a trade that has closed.
+   */
+  exitIncompleteAt: IsoDateTime.nullable().optional(),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
 });

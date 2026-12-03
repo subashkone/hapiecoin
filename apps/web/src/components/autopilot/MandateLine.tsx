@@ -2,7 +2,7 @@
 // HC-TR-308 (ADR-147, ADR-148, ADR-149): the mandate a trader holds for a strategy, under that strategy's row: what
 // state it is in, said in full, its limits, and the three steps. Pause and End ask for no code (stopping is never held
 // up); Resume asks for the authenticator code. A paused mandate shows its reason whole, never cut.
-import type { Mandate } from "@hapiecoin/schema";
+import { MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, type Mandate } from "@hapiecoin/schema";
 import { Badge, Button, cn, toast } from "@hapiecoin/ui";
 import { useState } from "react";
 import { SECOND_FACTOR_LEN, SecondFactorField } from "@/components/dialogs/SecondFactorField";
@@ -34,7 +34,9 @@ function wordsOf(view: MandateView, on: boolean): string | null {
   return null;
 }
 /** A pause the server made for an entry that did not complete: the trader has something to do at the exchange. */
-export const isIncompletePause = (m: Pick<Mandate, "state" | "pauseReason">): boolean => m.state === "paused" && (m.pauseReason ?? "").startsWith("Live entry incomplete");
+export const isIncompletePause = (m: Pick<Mandate, "state" | "pauseReason">): boolean => m.state === "paused" && (m.pauseReason ?? "").startsWith(MANDATE_ENTRY_INCOMPLETE);
+/** A pause the server made because an exit of a live trade under this mandate did not finish (ADR-160, HC-TR-319): the trade is still open and nothing closes it but the trader. */
+export const isExitPause = (m: Pick<Mandate, "state" | "pauseReason">): boolean => m.state === "paused" && (m.pauseReason ?? "").startsWith(MANDATE_EXIT_INCOMPLETE);
 
 export function MandateLine({ mandate: m, liveAvailable, on, named = false }: { mandate: Mandate; liveAvailable: boolean; /** whether the trader has this strategy switched on */ on: boolean; /** say the strategy's name: the line stands alone, not under its row */ named?: boolean }) {
   const step = useMandateStep();
@@ -88,6 +90,7 @@ export function MandateLine({ mandate: m, liveAvailable, on, named = false }: { 
       {reason ? <p className="whitespace-pre-wrap break-words" data-testid="mandate-reason">{reason}</p> : null}
       {m.state === "paused" && !m.standing ? <p data-testid="mandate-also">{NOT_STANDING} Resuming it would be refused.</p> : null}
       {isIncompletePause(m) ? <p data-testid="mandate-todo">What to do: check what your exchange account holds for this trade, then square the trade off on the Live tab of the desk. While that trade is open this mandate cannot be resumed.</p> : null}
+      {isExitPause(m) ? <p data-testid="mandate-todo">What to do: open the trade on the Live tab of the desk. If it shows an order still with the exchange, press Sync first. Then close what the exit left open (the reason above names it): Square off all closes the whole trade, sold options first; Details closes one option. HapieCoin sends no order to close it by itself. Until that is done this mandate cannot be resumed, and you are reminded by email. Afterwards resume it here: it does not resume by itself.</p> : null}
       {view !== "ended" ? <p className="text-muted-foreground">Pausing or ending stops new live entries. Open trades keep their exits.</p> : null}
       {asking === "end" ? (
         <div className="flex flex-wrap items-center gap-2" data-testid="mandate-end-ask">

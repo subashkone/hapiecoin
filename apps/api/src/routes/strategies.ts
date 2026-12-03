@@ -222,6 +222,7 @@ export function toStrategy(row: StrategyRow, legs: LegRow[], pnl: PnlRow[], orde
     closeReason: row.closeReason,
     autopilotPlaybookId: row.autopilotPlaybookId,
     marginEstimate: row.marginEstimate,
+    exitIncompleteAt: row.status === "live" ? iso(row.exitIncompleteAt) : null, // HC-TR-318: a trade that closed carries the mark only as history
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

@@ -28,6 +28,7 @@ import { MemoryRateStore, type RateStore, RedisRateStore } from "./security/rate
 import { createKeyring } from "./vault.js";
 import { startIvSnapshotter } from "./iv-snapshot.js";
 import { snapshotSpotSource, startSettler } from "./settlement.js";
+import { startExitAttention } from "./exit-attention.js";
 import { startRulesEngine } from "./rules-engine.js";
 import { startFillsIngest } from "./verified.js";
 import { evaluateAlerts } from "./alerts-evaluate.js";
@@ -185,6 +186,9 @@ if (config.rulesTickMs !== 0)
     name: "rules",
     start: () => startRulesEngine(deps, { tick: (u, v) => clients.tick(u, v) }, config.rulesTickMs),
   });
+// ADR-160: a live exit that did not finish is marked, pauses its mandate and is reminded of until the trade is closed;
+// it reads the database only and sends no order, so it runs whatever the trading switches say
+starters.push({ name: "exit-attention", start: () => startExitAttention(deps) });
 // ADR-057: link Telegram chats through the bot's /start messages (long-polled; no public URL needed)
 // ADR-073: every account's fills re-read for the verified P&L (read-only against the venue); 0 turns it off
 if (config.fillsIngestMs !== 0) starters.push({ name: "fills-ingest", start: () => startFillsIngest(deps, config.fillsIngestMs) });

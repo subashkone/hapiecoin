@@ -3082,5 +3082,41 @@
     "how": "On the Autopilot screen the backtest line of a saved strategy reads \"run in the app\" when its figures are a run of the app's own backtest, and \"figures entered by hand\" when an admin typed them. Before, it read \"entered by hand\" for every saved strategy. The note on the strategy's trials says the same",
     "evidence": "28 Nov 2026 (GAPS #194): apps/web/src/lib/strategy/autopilot-catalogue.ts (figuresFromApp), apps/web/src/components/autopilot/AutopilotPage.tsx (autopilot-card-basis), packages/schema/src/autopilot-saved.ts (savedPlaybookOf trials.note); tests: apps/web/src/components/autopilot/autopilot-saved.test.tsx HC-TR-317, apps/web/src/lib/strategy/autopilot-catalogue.test.ts HC-TR-279, packages/schema/src/autopilot-saved.test.ts HC-TR-288",
     "test": "unit (schema, web) + component (web)"
+  },
+  {
+    "id": "HC-TR-318",
+    "route": "/desk",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A live trade whose exit did not finish is marked \"Exit incomplete\"",
+    "how": "When a rule fires on a live trade and an order of its exit is refused, fails, rests unfilled, or a bought leg is held back behind a sold leg still open, legs stay open with the rule spent; the same when the server stopped in the middle of an exit and the rule never recorded how it ended. Every fired rule of the trade is looked at, so a later clean exit of another leg hides nothing. Two minutes after the fire, if the trade is still open, it is marked: its card on the Desk shows a red \"Exit incomplete\" banner with the time, what the rule wrote (which option is left), that HapieCoin sends no order to close it, and what to do (Sync, then Square off all for the whole trade, which buys the sold options back first, or Details for one option). The mark goes when the trade is closed, or when it is no longer unfinished. A paper trade is never marked",
+    "evidence": "ADR-160 (3 Dec 2026): apps/api/src/exit-attention.ts (unfinishedExits, sweepUnfinishedExits), apps/api/src/db/schema.ts (exit_incomplete_at, migration 0040), apps/web/src/components/trading/PaperPanel.tsx; tests: apps/api/src/exit-attention.test.ts, apps/web/src/components/trading/rules.test.tsx HC-TR-318",
+    "test": "integration (API, fake exchange) + component (web)"
+  },
+  {
+    "id": "HC-TR-319",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Autopilot: an unfinished live exit pauses the mandate of its trade",
+    "how": "The mandate a live Autopilot trade was entered under is paused when an exit of that trade did not finish, with the reason in full on the Autopilot screen (which options are still open, that no order was sent to close them) and what to do. Every other active mandate of the trader on the same exchange account is paused with it, so ending the mandate and signing again does not get around it. While that trade is open nothing is entered live on that account, also inside the two-minute grace, and no mandate on it can be resumed; once the trade is closed it can be resumed with the authenticator code. A trade made by hand pauses no mandate",
+    "evidence": "ADR-160 (3 Dec 2026): apps/api/src/exit-attention.ts, apps/api/src/autopilot-live.ts (the gate), apps/api/src/autopilot-mandate.ts (resume), packages/schema/src/autopilot-mandate.ts (MANDATE_REFUSALS.incompleteExit, MANDATE_EXIT_INCOMPLETE), apps/web/src/components/autopilot/MandateLine.tsx; tests: apps/api/src/exit-attention.test.ts, apps/web/src/components/autopilot/autopilot-mandate.test.tsx HC-TR-319",
+    "test": "integration (API, fake exchange) + component (web)"
+  },
+  {
+    "id": "HC-TR-320",
+    "route": "/desk",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The trader is reminded of an unfinished live exit until the trade is closed",
+    "how": "From the moment a live trade is marked \"Exit incomplete\" its owner is reminded by email, and by Telegram when linked, whatever channels the rule itself had: when it is marked (two minutes after the fire), about fifteen minutes after the fire, then every hour, until the trade is closed. Each reminder names the trade, the options still open, what the rule wrote, that HapieCoin sends no order to close them, and that the mandate is paused when there is one. A send that fails is logged and the next reminder still comes",
+    "evidence": "ADR-160 (3 Dec 2026): apps/api/src/exit-attention.ts (nextReminderAt, the reminder), apps/api/src/main.ts (the periodic pass, every 30 seconds); tests: apps/api/src/exit-attention.test.ts HC-TR-320",
+    "test": "integration (API, fake exchange)"
   }
 ]
