@@ -772,7 +772,9 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const rest: Partial<Mandate & { userId: string }> = { ...m };
     delete rest.userId; // the owner is the mock's own bookkeeping: the server sends none
     const x = state.savedStrategies.find((r) => r.id === m.strategyId);
-    return { ...(rest as Mandate), standing: m.state !== "ended" && m.accountId !== null && liveRefusal(x) === null && x !== undefined && savedUsable(acc, x) };
+    const over = m.state === "ended" || m.accountId === null;
+    const why = over ? null : (liveRefusal(x) ?? (x !== undefined && savedUsable(acc, x) ? null : MANDATE_REFUSALS.notUsable));
+    return { ...(rest as Mandate), standing: !over && why === null, standingReason: why };
   };
   const mineOf = (acc: Account) => state.mandates.filter((m) => m.userId === acc.user.id);
   v1.get("/autopilot/mandates", (c) => (state.mandatesDown ? err(c, 503, "UNAVAILABLE", "Try again in a moment") : c.json({ items: mineOf(current(c)!).map((m) => mandateOut(current(c)!, m)) })));
@@ -1859,7 +1861,7 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const at = nowIso();
     return { id: sid, familyId: family?.familyId ?? sid, version: family?.version ?? 1, name, summary, definition, stage: "draft", audience: "admins", userIds: [], planIds: [], backtest: null, backtestAt: null, approval: null, traded: false, lossCapped: savedLossLimit(definition) === "limited", entryText: savedEntryText(definition), createdBy: by, createdAt: at, updatedAt: at, publishedAt: null, retiredAt: null };
   };
-  v1.get("/admin/autopilot-strategies", (c) => adminGate(c) ?? c.json({ items: [...state.savedStrategies].reverse() }));
+  v1.get("/admin/autopilot-strategies", (c) => adminGate(c) ?? c.json({ items: [...state.savedStrategies].reverse().map((x) => (x.stage === "paper" && x.approval !== null ? { ...x, liveRefusal: liveRefusal(x) } : x)) }));
   v1.post("/admin/autopilot-strategies", async (c) => {
     const denied = adminGate(c);
     if (denied) return denied;

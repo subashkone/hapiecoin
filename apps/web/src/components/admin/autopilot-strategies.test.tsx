@@ -1,7 +1,7 @@
 // Admin · Autopilot strategies against the mock API (HC-TR-277, HC-TR-278, HC-TR-280; ADR-141, ADR-142): the list with stages and
 // the steps each strategy allows, and the editor from an empty form to a strategy on paper. Paper only.
 import { AUTOPILOT_PLAYBOOKS } from "@hapiecoin/pricing";
-import { type SavedStrategy, SavedDefinition, savedEntryText, savedLossCapped } from "@hapiecoin/schema";
+import { MANDATE_REFUSALS, type SavedStrategy, SavedDefinition, savedEntryText, savedLossCapped } from "@hapiecoin/schema";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -48,6 +48,36 @@ describe("HC-TR-277 the list of saved strategies", () => {
     expect(said("Wings held")).toBe("Loss limited by bought options");
     expect(said("Wings, stop 3x")).toBe("Loss not limited: its stop closes one sold option alone · has traded");
     expect(said("No wings")).toBe("Loss not limited");
+  });
+
+  it("HC-TR-321 an approval that no longer stands is said so beside it, with the reason; a sound approval says nothing more (ADR-161)", async () => {
+    const record = { since: "2026-10-25T10:00:00.000Z", publishedDays: 32, firstEntryAt: "2026-10-27T16:05:00.000Z", lastEntryAt: "2026-11-25T16:05:00.000Z", days: 30, accounts: 2, open: 1, closed: 21, wins: 14, grossUsd: "1071.40", feesUsd: "10.50", netUsd: "1060.90", worstNetUsd: "-8.50", skipLines: 3, logDays: 90 };
+    const approval: SavedStrategy["approval"] = { by: "usr_owner", byName: "The Owner", at: "2026-11-26T08:00:00.000Z", record, backtest: FIGURES };
+    saved({ name: "Sound", definition: WINGS, stage: "paper", backtest: FIGURES, approval });
+    saved({ name: "Stopped later", definition: SavedDefinition.parse({ ...WINGS, exits: { legStop: 3 } }), stage: "paper", backtest: FIGURES, approval });
+    // approved, and not standing for a reason that is "not yet": the line must not tell the admin to withdraw
+    saved({ name: "Ladder", definition: SavedDefinition.parse({ ...WINGS, exits: { ladder: [30, 60] } }), stage: "paper", backtest: FIGURES, approval });
+    await open();
+    expect(within(rowOf("Sound")).getByTestId("saved-approved").textContent).toBe("Approved for live");
+    expect(within(rowOf("Sound")).queryByTestId("saved-not-standing")).toBeNull();
+    expect(within(rowOf("Stopped later")).getByTestId("saved-approved").textContent).toBe("Approved for live");
+    expect(within(rowOf("Stopped later")).getByTestId("saved-not-standing").textContent).toBe(`Does not stand: this strategy cannot trade live as it is. ${MANDATE_REFUSALS.legStop}. Nothing is entered live and no mandate can be signed. An approver can withdraw the approval under Approval.`);
+    expect(within(rowOf("Ladder")).getByTestId("saved-not-standing").textContent).toContain(MANDATE_REFUSALS.heldExit);
+  });
+
+  it("HC-TR-323 the editor says, while a stop on each sold option is typed, that the strategy then trades on paper only; the line goes when the stop is cleared", async () => {
+    const u = await open();
+    await u.click(screen.getByTestId("saved-new"));
+    expect(screen.queryByTestId("saved-leg-stop-note")).toBeNull();
+    type("saved-leg-stop", "3");
+    expect(screen.getByTestId("saved-leg-stop-note").textContent).toBe("With a stop on each sold option this strategy trades on paper only. It cannot be approved for live: the stop closes one sold option alone and keeps the rest open, so the loss is not limited, with or without bought options.");
+    type("saved-leg-stop", "");
+    expect(screen.queryByTestId("saved-leg-stop-note")).toBeNull();
+    // a value the save refuses (the stop is above 1) describes no strategy: no line
+    for (const v of ["abc", "1"]) {
+      type("saved-leg-stop", v);
+      expect(screen.queryByTestId("saved-leg-stop-note")).toBeNull();
+    }
   });
 
   it("HC-TR-277 the steps a strategy allows follow its stage and whether it has traded", () => {

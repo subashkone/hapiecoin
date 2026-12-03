@@ -67,6 +67,8 @@ export const Mandate = z.strictObject({
   state: MandateState,
   /** Whether, right now, the strategy may trade live (on paper, approved, its settings sound) and is still the trader's to use: without it no new live entry would be taken. */
   standing: z.boolean(),
+  /** ADR-161 (HC-TR-322): why a mandate that has not ended does not stand, in the words a signing is refused with. Null or absent: it stands, or it has ended (see `endReason`). */
+  standingReason: z.string().nullable().optional(),
   signedAt: IsoDateTime,
   pausedAt: IsoDateTime.nullable(),
   pauseReason: z.string().nullable(),

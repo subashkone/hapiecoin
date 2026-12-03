@@ -368,6 +368,40 @@ describe("HC-TR-298 pause, resume and end", () => {
     expect(await json<Mandate>(await step(m2.id, "end"))).toMatchObject({ state: "ended", endReason: MANDATE_REFUSALS.accountGone });
   });
 
+  it("HC-TR-322 a mandate that does not stand says why, in the words a signing is refused with; one that stands or has ended gives no such reason (ADR-161)", async () => {
+    const s = await strategy("Reasons");
+    const m = await json<Mandate>(await sign(terms(s.id)));
+    const reason = async () => (await mine()).find((x) => x.id === m.id)!.standingReason;
+    expect([m.standing, m.standingReason]).toEqual([true, null]);
+    await withdraw(s.id);
+    expect(await reason()).toBe(MANDATE_REFUSALS.notApproved);
+    await approve(s.id);
+    expect(await reason()).toBeNull();
+    await t.db.update(autopilotSavedStrategies).set({ userIds: [plain.id] }).where(eq(autopilotSavedStrategies.id, s.id));
+    expect(await reason()).toBe(MANDATE_REFUSALS.notUsable);
+    await t.db.update(autopilotSavedStrategies).set({ userIds: [trader.id, plain.id], definition: { ...WINGED, exits: { legStop: 3 } } as unknown as SavedStrategy["definition"] }).where(eq(autopilotSavedStrategies.id, s.id));
+    expect(await reason()).toBe(MANDATE_REFUSALS.legStop);
+    for (const [definition, said] of [[NAKED, MANDATE_REFUSALS.notCapped], [{ ...WINGED, exits: { ladder: [30, 60] } }, MANDATE_REFUSALS.heldExit], [{ nonsense: true }, MANDATE_REFUSALS.unreadable]] as const) {
+      await t.db.update(autopilotSavedStrategies).set({ definition: definition as unknown as SavedStrategy["definition"] }).where(eq(autopilotSavedStrategies.id, s.id));
+      expect(await reason()).toBe(said);
+    }
+    // an ended mandate says its end, not a reason for not standing
+    expect(await json<Mandate>(await step(m.id, "end"))).toMatchObject({ state: "ended", standing: false, standingReason: null });
+  });
+
+  it("HC-TR-321 the admin's list says why an approval still on a strategy does not stand; a sound approval and a strategy without one say nothing (ADR-161)", async () => {
+    const list = async () => (await json<{ items: SavedStrategy[] }>(await t.request(ADMIN, { cookie: admin }))).items;
+    const refusalOf = async (id: string) => (await list()).find((x) => x.id === id)!.liveRefusal;
+    const sound = await strategy("Sound approval");
+    const pending = await strategy("No approval", WINGED, false);
+    const stopped = await strategy("Approved, then stopped");
+    // (written straight onto the row, as an approval given before ADR-157 would stand)
+    await t.db.update(autopilotSavedStrategies).set({ definition: { ...WINGED, exits: { legStop: 3 } } as unknown as SavedStrategy["definition"] }).where(eq(autopilotSavedStrategies.id, stopped.id));
+    expect([await refusalOf(sound.id), await refusalOf(pending.id), await refusalOf(stopped.id)]).toEqual([null, null, MANDATE_REFUSALS.legStop]);
+    // the approval is still on the row: it is said not to stand, never withdrawn by the system
+    expect((await list()).find((x) => x.id === stopped.id)!.approval).not.toBeNull();
+  });
+
   it("HC-TR-298 the checks a mandate rests on, alone: what stands, and which exits are held on live", () => {
     expect(standingFor(undefined)).toBe(false);
     expect(hasHeldExit({ exits: { legStop: 2, takeProfitOfCredit: 0.5 } })).toBe(false);

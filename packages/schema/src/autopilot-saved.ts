@@ -480,6 +480,8 @@ export const SavedStrategy = z.strictObject({
   /** Whether Autopilot ever opened a trade from this version: such a version is retired, never deleted, and its settings never change. */
   traded: z.boolean(),
   lossCapped: z.boolean(),
+  /** ADR-161 (HC-TR-321): why an approval that is still on this version does not stand (no mandate can be signed, nothing is entered live), in the words a signing is refused with. Null or absent: it stands, or there is no approval. */
+  liveRefusal: z.string().nullable().optional(),
   entryText: z.string(),
   createdBy: z.string().nullable(),
   createdAt: IsoDateTime,

@@ -114,6 +114,18 @@ describe("HC-TR-294 the approval of a saved strategy for live on the admin scree
     expect(mock.state.savedStrategies.find((s) => s.name === "Winged evening")!.approval).toBeNull();
   });
 
+  it("HC-TR-321 an approval on a strategy whose loss is no longer limited reads as not standing in the list and as no longer counting in the dialog, which still offers the withdrawal (ADR-161)", async () => {
+    const definition = SavedDefinition.parse({ ...WINGED, exits: { legStop: 3 } });
+    const s = saved({ name: "Stopped later", definition, lossCapped: false });
+    s.approval = { by: "usr_owner", byName: "The Owner", at: "2026-11-26T08:00:00.000Z", record: GOOD, backtest: s.backtest! };
+    const u = await open();
+    expect(within(rowOf("Stopped later")).getByTestId("saved-not-standing").textContent).toContain("Does not stand: this strategy cannot trade live as it is.");
+    await u.click(within(rowOf("Stopped later")).getByTestId("saved-approval-open"));
+    await waitFor(() => expect(screen.getByTestId("saved-approval-today").dataset["passes"]).toBe("false"));
+    expect(screen.getByTestId("saved-approval-today").textContent).toBe("Today it no longer passes: loss limited: every sold option covered, none stopped alone. It no longer counts for live: no mandate can be signed and nothing is entered live. The record stays until someone withdraws it.");
+    expect(screen.getByTestId("saved-approval-withdraw")).toBeTruthy();
+  });
+
   it("HC-TR-294 a record that does not pass says which checks fail, a strategy with no paper trade says so, and neither can be approved", async () => {
     saved({ name: "Young" }, { days: 12, publishedDays: 14, closed: 9, wins: 4, netUsd: "-12.40", grossUsd: "-8.00", feesUsd: "4.40" });
     saved({ name: "Naked", definition: NAKED });
