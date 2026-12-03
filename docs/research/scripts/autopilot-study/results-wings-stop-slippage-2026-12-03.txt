@@ -1,0 +1,34 @@
+## BTC daily wings-3 WITH SLIPPAGE: 117 days (2026-08-08 .. 2026-12-02), entered 20 h before settlement; sold 600 and bought 1600 from the spot rounded to 200; 94 days traded with wings, left out: {'no wing price': 23}
+   net premium mean 30.5 (least 5.2); largest possible loss with all four legs open: mean 72.9, largest 95.5
+                                                              days    mean  win   total   worst  worst 3 drawdown     Aug    Sep    Oct    Nov stops closed carried
+   -- reference
+   wings, held to settlement (no stop)                          94   +3.72  69%    +349   -79.6   -236.9   -280.1    +108    +95    +40   +107     0      0       0
+   naked 600, stop 2x on each sold option                      117   +5.47  43%    +640   -84.6   -217.8   -164.9     -77   +451    -14   +372    71      0       0
+   naked 600, stop 3x on each sold option                      117  +10.25  61%   +1200  -100.9   -281.0   -196.7     -64   +732    +93   +441    43      0       0
+   naked 600, stop 2x, only the days traded with wings          94   +4.30  39%    +405   -71.3   -183.3   -134.5     -90   +223     -1   +280    60      0       0
+   naked 600, stop 3x, only the days traded with wings          94  +11.97  62%   +1125  -100.9   -256.3   -157.0      -2   +520   +185   +392    34      0       0
+   naked 600, held, only the days traded with wings             94  +10.46  79%    +983  -306.9   -802.1   -388.2    +119   +232    +82   +521     0      0       0
+   -- wings, stop 2x on each sold option; A1 wing kept
+   A  the stop only                                             94   -2.44  39%    -229   -92.2   -243.5   -461.2    -101    +87    -43   -135    60      0       0
+   B  + trail from 15 %, give back 30 %                         94   -1.78  61%    -167   -92.2   -213.1   -217.5     -24    +12    -54    -63    32     69       0
+   B  + trail from 25 %, give back 30 %                         94   -1.61  67%    -151   -92.2   -224.5   -248.0     +13    -23    -81    -24    39     63       0
+   C  + buy-back of a sold option at a mark of 5                94   -2.97  39%    -279   -92.2   -244.0   -505.2    -111    +75    -58   -146    60      0       0
+   D  + take at 50 % of the net premium                         94   -0.79  62%     -74   -92.2   -243.5   -318.3    -123    -63     +8   +142    53     58       0
+   D  + trail the rest by half after a stop                     94   -3.24  39%    -304   -76.3   -219.1   -542.2    -115    +93    -86   -160    60      0       0
+   D  + take at 50 % and trail the rest by half                 94   -2.35  61%    -221   -76.3   -219.1   -365.9    -137    -56    -63    +73    53     57       0
+   E  + trail from 25 % and buy-back at 5                       94   -2.04  65%    -191   -92.2   -224.5   -228.3     -51    +29   -106    -26    39     58       0
+   E  + trail from 25 % and trail the rest                      94   -3.00  66%    -282   -72.6   -201.5   -364.8      -1    -16   -139    -89    39     62       0
+   -- wings, stop 2x on each sold option; A2 wing sold with its stopped option
+   A  the stop only                                             94   -2.48  33%    -233   -63.4   -154.8   -278.5    -158    +16    -91    +11    60      0       0
+   B  + trail from 15 %, give back 30 %                         94   -1.44  53%    -135   -46.5   -104.6   -176.1      -5    -38    -64    -17    32     60       0
+   B  + trail from 25 %, give back 30 %                         94   -1.37  55%    -129   -63.4   -151.4   -211.8      -0    -46    -75     +4    39     51       0
+   C  + buy-back of a sold option at a mark of 5                94   -3.01  33%    -283   -63.4   -154.8   -313.6    -169     +4   -106     -1    60      0       0
+   D  + take at 50 % of the net premium                         94   -1.87  45%    -176   -63.4   -154.8   -257.4     -84    -37    -98    +55    53     41       0
+   D  + trail the rest by half after a stop                     94   -3.03  33%    -285   -38.2   -107.9   -312.0    -167    +27   -124    -10    60      0       0
+   D  + take at 50 % and trail the rest by half                 94   -2.42  45%    -227   -38.2   -107.9   -286.9     -93    -26   -132    +35    53     41       0
+   E  + trail from 25 % and buy-back at 5                       94   -1.56  55%    -146   -63.4   -151.4   -224.6      -3    -53    -78     -1    39     50       0
+   E  + trail from 25 % and trail the rest                      94   -2.17  55%    -204   -37.5    -95.3   -277.3      -9    -35   -125    -24    39     51       0
+   -- wings, stop 3x on each sold option (for comparison)
+   the stop only, wing kept                                     94   +5.23  61%    +491   -95.0   -273.4   -208.7     -13   +384   +143    -22    34      0       0
+   the stop only, wing sold                                     94   +2.43  55%    +228   -74.3   -182.6   -182.8     -76   +169    +26   +110    34      0       0
+

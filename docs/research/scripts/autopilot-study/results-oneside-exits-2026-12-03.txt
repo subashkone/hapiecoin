@@ -1,0 +1,46 @@
+## BTC daily, one side after a move: 117 days (2026-08-08 .. 2026-12-02), each side 1 % away, entered 20 h before settlement; stop 3x on every sold option in every row; one side sold on 56 days; 1 days without the 24 h history sell both
+                                                   mean  win   total   worst  worst 3 worst 7d drawdown      halves | one-side days: n, mean, win, worst | both: n, mean
+   both sides every day (the plain strangle)     +11.28  64%   +1319  -105.8   -254.2   -161.0   -185.0   +708/+612
+   one side after a move (as built)               +9.24  71%   +1081   -99.5   -258.3   -112.1   -146.9   +626/+456 |  56   +5.86  73%   -99.5 |  61  +12.35
+   one side + buy back at 5                       +8.98  72%   +1050   -99.5   -258.3   -115.0   -145.4   +607/+443 |  56   +5.62  73%   -99.5 |  61  +12.06
+   one side + take 30 %                           +3.11  90%    +364   -99.5   -235.4   -181.1   -181.1    +316/+49 |  56   +2.54  93%   -99.5 |  61   +3.64
+   one side + take 30 % + buy back at 5           +3.17  90%    +371   -99.5   -235.7   -181.4   -181.4    +314/+57 |  56   +2.54  93%   -99.5 |  61   +3.75
+   one side + take 50 %                           +5.46  85%    +639   -99.5   -258.3   -136.6   -164.4   +314/+325 |  56   +4.09  88%   -99.5 |  61   +6.72
+   one side + take 50 % + buy back at 5           +5.51  85%    +645   -99.5   -258.3   -136.9   -164.4   +311/+333 |  56   +4.09  88%   -99.5 |  61   +6.82
+   one side + take 70 %                           +7.55  79%    +883   -99.5   -258.3   -108.9   -155.2   +532/+352 |  56   +5.31  82%   -99.5 |  61   +9.60
+   one side + take 70 % + buy back at 5           +7.58  79%    +887   -99.5   -258.3   -109.9   -155.2   +529/+358 |  56   +5.31  82%   -99.5 |  61   +9.66
+   one side + trail from 50 %, give back 20 %     +5.54  83%    +648   -99.5   -258.3   -119.7   -143.7   +298/+351 |  56   +3.23  86%   -99.5 |  61   +7.66
+   one side + trail from 50 %, give back 20 % + buy back at 5   +5.54  83%    +649   -99.5   -258.3   -120.3   -143.9   +292/+356 |  56   +3.21  86%   -99.5 |  61   +7.69
+   one side + trail from 50 %, give back 30 %     +6.02  82%    +704   -99.5   -258.3   -132.6   -143.7   +301/+403 |  56   +3.18  86%   -99.5 |  61   +8.62
+   one side + trail from 50 %, give back 30 % + buy back at 5   +6.12  82%    +716   -99.5   -258.3   -133.2   -143.9   +315/+401 |  56   +3.12  86%   -99.5 |  61   +8.87
+   one side + trail from 30 %, give back 20 %     +2.75  87%    +322   -99.5   -235.4   -198.5   -198.5    +344/-22 |  56   +0.68  89%   -99.5 |  61   +4.65
+   one side + trail from 30 %, give back 20 % + buy back at 5   +2.84  87%    +332   -99.5   -235.7   -198.9   -198.9    +343/-11 |  56   +0.68  89%   -99.5 |  61   +4.81
+   one side + trail from 70 %, give back 20 %     +7.42  77%    +868   -99.5   -258.3   -106.0   -143.7   +478/+391 |  56   +4.99  80%   -99.5 |  61   +9.65
+   one side + trail from 70 %, give back 20 % + buy back at 5   +7.38  77%    +864   -99.5   -258.3   -106.6   -143.9   +476/+388 |  56   +5.09  80%   -99.5 |  61   +9.49
+   one side + lock 50 > 25                        +7.06  74%    +826   -99.5   -258.3   -117.6   -143.7   +455/+371 |  56   +4.78  75%   -99.5 |  61   +9.16
+   one side + lock 50 > 25 + buy back at 5        +6.94  75%    +812   -99.5   -258.3   -118.7   -143.9   +445/+366 |  56   +4.72  77%   -99.5 |  61   +8.97
+   rows: 19
+
+## ETH daily, one side after a move: 117 days (2026-08-08 .. 2026-12-02), each side 1 % away, entered 20 h before settlement; stop 3x on every sold option in every row; one side sold on 63 days; 1 days without the 24 h history sell both
+                                                   mean  win   total   worst  worst 3 worst 7d drawdown      halves | one-side days: n, mean, win, worst | both: n, mean
+   both sides every day (the plain strangle)      +4.22  60%    +493   -49.6   -136.2   -107.4   -119.9   +243/+250
+   one side after a move (as built)               +3.34  68%    +391   -40.2   -119.6    -50.2   -109.6   +251/+140 |  63   +2.78  75%   -40.2 |  54   +3.99
+   one side + buy back at 0.25                    +3.11  68%    +364   -40.2   -119.8    -51.2   -115.0   +237/+127 |  63   +2.64  75%   -40.2 |  54   +3.66
+   one side + take 30 %                           +1.33  89%    +156   -40.1   -109.6    -49.7    -51.2    +52/+104 |  63   +1.91  94%   -40.1 |  54   +0.66
+   one side + take 30 % + buy back at 0.25        +1.32  89%    +154   -40.1   -109.9    -49.7    -51.9    +51/+103 |  63   +1.91  94%   -40.1 |  54   +0.62
+   one side + take 50 %                           +1.57  79%    +184   -40.2   -119.6    -43.2    -53.6    +130/+54 |  63   +1.41  86%   -40.2 |  54   +1.75
+   one side + take 50 % + buy back at 0.25        +1.54  79%    +181   -40.2   -119.8    -43.4    -53.6    +128/+52 |  63   +1.41  86%   -40.2 |  54   +1.70
+   one side + take 70 %                           +1.71  72%    +200   -40.2   -119.6    -63.2   -120.0    +189/+11 |  63   +1.12  78%   -40.2 |  54   +2.40
+   one side + take 70 % + buy back at 0.25        +1.68  72%    +196   -40.2   -119.8    -63.5   -122.4     +188/+9 |  63   +1.12  78%   -40.2 |  54   +2.33
+   one side + trail from 50 %, give back 20 %     +1.73  79%    +203   -40.2   -119.6    -38.1    -56.2    +145/+57 |  63   +1.27  86%   -40.2 |  54   +2.27
+   one side + trail from 50 %, give back 20 % + buy back at 0.25   +1.74  79%    +203   -40.2   -119.8    -38.4    -49.5    +142/+62 |  63   +1.24  86%   -40.2 |  54   +2.32
+   one side + trail from 50 %, give back 30 %     +2.08  79%    +243   -40.2   -119.6    -38.2    -59.2    +153/+90 |  63   +1.53  86%   -40.2 |  54   +2.72
+   one side + trail from 50 %, give back 30 % + buy back at 0.25   +2.04  79%    +239   -40.2   -119.8    -38.5    -53.4    +146/+92 |  63   +1.57  86%   -40.2 |  54   +2.59
+   one side + trail from 30 %, give back 20 %     +1.47  88%    +171   -40.1   -109.6    -46.8    -51.2     +73/+98 |  63   +1.29  94%   -40.1 |  54   +1.67
+   one side + trail from 30 %, give back 20 % + buy back at 0.25   +1.45  88%    +170   -40.1   -109.9    -46.8    -51.9     +73/+97 |  63   +1.29  94%   -40.1 |  54   +1.64
+   one side + trail from 70 %, give back 20 %     +1.98  72%    +232   -40.2   -119.6    -70.3   -135.1    +210/+22 |  63   +1.21  78%   -40.2 |  54   +2.88
+   one side + trail from 70 %, give back 20 % + buy back at 0.25   +1.90  72%    +223   -40.2   -119.8    -69.0   -128.0    +199/+24 |  63   +1.14  78%   -40.2 |  54   +2.79
+   one side + lock 50 > 25                        +2.66  77%    +311   -40.2   -119.6    -38.7    -74.1   +190/+121 |  63   +2.12  84%   -40.2 |  54   +3.29
+   one side + lock 50 > 25 + buy back at 0.25     +2.49  77%    +292   -40.2   -119.8    -39.7    -77.4   +180/+112 |  63   +2.03  84%   -40.2 |  54   +3.03
+   rows: 19
+
