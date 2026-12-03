@@ -503,7 +503,6 @@ export const useUiStore = create<UiState>()(
         venue: s.venue,
         asset: s.asset,
         expiry: s.expiry,
-        feedPaused: s.feedPaused,
         chainRange: s.chainRange,
         rangeDefault: s.rangeDefault,
         chartLayers: s.chartLayers,
@@ -530,6 +529,8 @@ export const useUiStore = create<UiState>()(
         const raw = { ...((persisted ?? {}) as Record<string, unknown>) };
         delete raw["drafts"];
         delete raw["draftsImported"];
+        // ADR-162 (HC-SH-147): a pause lasts until the page is loaded again, because every load opens the feed; one an older browser remembered is dropped
+        delete raw["feedPaused"];
         const p = raw as Partial<UiState>;
         const venue = (VENUES as readonly string[]).includes(p.venue ?? "") ? (p.venue as VenueId) : DEFAULT_VENUE;
         const tabs: WorkspaceTab[] = ["chain", "builder", "paper", "live", "journal", "screener"];

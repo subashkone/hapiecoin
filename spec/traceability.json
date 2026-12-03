@@ -2169,6 +2169,21 @@
   "evidence": "ADR-159 (2 Dec 2026): apps/web/src/components/header/PriceStrip.tsx, apps/web/src/app/autopilot/layout.tsx; test: apps/web/src/components/header/price-strip.test.tsx HC-SH-146"
  },
  {
+  "id": "HC-SH-147",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "route": "/autopilot",
+  "screen": "Shared chrome · routes",
+  "feature": "A paused feed is not remembered across page loads",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (web store)",
+  "acceptance": "Pausing the live prices from the header lasts until the page is loaded again. Every load opens the feed, and the control, the chain and the Autopilot price bar then say what the feed is doing; a pause an older browser remembered is dropped",
+  "evidence": "ADR-162 (3 Dec 2026): apps/web/src/lib/store.ts (partialize, merge); test: apps/web/src/lib/store.test.ts HC-SH-147"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",

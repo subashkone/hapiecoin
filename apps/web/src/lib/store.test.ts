@@ -40,7 +40,8 @@ describe("HC-SH-003 UI store", () => {
     s.closeDialog();
     expect(useUiStore.getState().dialog).toBeNull();
   });
-  it("persists only asset / expiry / feedPaused / chainRange / chartLayers", () => {
+  it("persists only asset / expiry / chainRange / chartLayers and the like; HC-SH-147 a paused feed is not remembered", () => {
+    useUiStore.getState().setFeedPaused(true);
     useUiStore.getState().setAsset("XAUT");
     useUiStore.getState().openDialog("profile");
     const raw = window.localStorage.getItem(UI_STORAGE_KEY);
@@ -50,7 +51,6 @@ describe("HC-SH-003 UI store", () => {
       venue: "delta_india",
       asset: "XAUT",
       expiry: {},
-      feedPaused: false,
       chainRange: 12,
       rangeDefault: 0, // GAPS #115: the default the saved range was last aligned to
       chartLayers: { expiry: true, target: true, fill: true, oi: false, band: true, breakeven: true, ivUp: false, ivDown: false },
@@ -104,6 +104,8 @@ describe("HC-SH-003 UI store", () => {
     );
     expect(merged).not.toHaveProperty("drafts");
     expect(merged).not.toHaveProperty("draftsImported");
+    // HC-SH-147 (ADR-162): a pause an older browser remembered is dropped, so the control never reads "Feed paused" over a feed the load has opened
+    expect(merge({ feedPaused: true }, { ...current, feedPaused: false }).feedPaused).toBe(false);
     expect(merged.strategy.BTC).toEqual({ name: "", basket: false, priceMode: "custom", draftId: null });
     // ADR-028: lots persisted under the old default are lifted to 100 once; a choice made under the new default sticks
     expect(merge({ chainLots: 10 }, current).chainLots).toBe(current.chainLots); // no lotsDefault marker: the current default wins

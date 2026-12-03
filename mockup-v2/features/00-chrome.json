@@ -1280,5 +1280,16 @@
     "how": "Under the navigation of the Autopilot screen a slim bar shows the futures price and the 24-hour change of BTC, ETH and XAUT side by side, with the feed status. It reads the exchange Autopilot's strategies trade on, not the Desk's venue switch. A coin without a price yet shows a dash; when the feed is paused, connecting or offline the figures turn grey and the coin's title says the price may be old",
     "evidence": "ADR-159 (2 Dec 2026): apps/web/src/components/header/PriceStrip.tsx, apps/web/src/app/autopilot/layout.tsx; test: apps/web/src/components/header/price-strip.test.tsx HC-SH-146",
     "test": "unit (Vitest)"
+  },
+  {
+    "route": "/autopilot",
+    "screen": "Shared chrome · routes",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A paused feed is not remembered across page loads",
+    "how": "Pausing the live prices from the header lasts until the page is loaded again. Every load opens the feed, and the control, the chain and the Autopilot price bar then say what the feed is doing; a pause an older browser remembered is dropped",
+    "evidence": "ADR-162 (3 Dec 2026): apps/web/src/lib/store.ts (partialize, merge); test: apps/web/src/lib/store.test.ts HC-SH-147",
+    "test": "unit (web store)"
   }
 ]
