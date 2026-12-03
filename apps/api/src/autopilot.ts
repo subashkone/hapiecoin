@@ -53,7 +53,7 @@ import { SAVED_WITHDRAWN, type SavedCatalogue, isSavedId, savedCardsFor, savedCa
 import { dayOf, eodDaysCached } from "./chain-eod.js";
 import type { Db } from "./db/client.js";
 import { autopilotRuns, autopilotSettings, brokers, instrumentMarks, ivSnapshots, strategies, strategyLegs, strategyRules, userSettings, users } from "./db/schema.js";
-import { activeSubscription, freePlan } from "./entitlements.js";
+import { AUTOPILOT_NOT_IN_PLAN, AUTOPILOT_UNRESTRICTED, type AutopilotScope, activeSubscription, autopilotPlanRefusal, autopilotScope, freePlan } from "./entitlements.js";
 import { PLAYBOOK_ASSETS } from "./playbooks.js";
 import { newId } from "./routes/shared.js";
 
@@ -419,6 +419,16 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
     if (ok === undefined) planned.set(t.userId, (ok = t.role === "admin" || freeOnOffer || (await activeSubscription(deps, t.userId, at)) !== undefined));
     return ok;
   };
+  // ADR-163 (HC-TR-325): what of Autopilot the trader's plan includes, read once a pass
+  const scopes = new Map<string, AutopilotScope>();
+  // (only an answer is kept: a read that failed is asked again on the next key, as the plan check above is)
+  const scopeOf = async (t: Trader): Promise<AutopilotScope> => {
+    let hit = scopes.get(t.userId);
+    if (!hit) scopes.set(t.userId, (hit = await autopilotScope(deps, { id: t.userId, role: t.role }, at)));
+    return hit;
+  };
+  /** Null when the plan lets this trader enter this strategy, else the reason for the log. */
+  const outsidePlan = async (t: Trader, playbookId: string): Promise<string | null> => autopilotPlanRefusal(await scopeOf(t), playbookId, isSavedId(playbookId));
 
   for (const venue of venues) {
     const adapter = getVenue(venue);
@@ -463,7 +473,8 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
               // any hour. Only a take does it: a trade that ended by its stops, by hand or at settlement leads to
               // nothing here. An expiry is sold at most `maxPerExpiry` times. Built-in playbooks only: a saved
               // strategy has its own checks (its audience, the live hook) which this path does not make.
-              if (p.clock?.sellAgain && !isSavedId(p.id) && live && broker && (await hasPlan(t))) {
+              // (ADR-163: a strategy the plan no longer includes is not sold again; the checks below say why)
+              if (p.clock?.sellAgain && !isSavedId(p.id) && live && broker && (await hasPlan(t)) && (await outsidePlan(t, p.id)) === null) {
                 const { minDte, withinHours, maxPerExpiry } = p.clock.sellAgain;
                 const recent = await deps.db.select({ id: strategies.id, status: strategies.status, closeReason: strategies.closeReason, closedAt: strategies.closedAt, structure: strategies.autopilotStructure }).from(strategies).where(tradeKey(k)).orderBy(desc(strategies.startedAt), desc(strategies.createdAt), desc(strategies.id)).limit(60);
                 // (a structure names the expiry of each of its legs: a strangle has one)
@@ -516,7 +527,9 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
               const no = async (reason: string, detail: AutopilotRunDetail = {}) => {
                 if (await skip(deps.db, k, reason, detail, at)) report.skipped += 1;
               };
+              const planSays = (await hasPlan(t)) ? await outsidePlan(t, p.id) : null;
               if (!(await hasPlan(t))) await no("No active plan: choose a plan to let Autopilot trade");
+              else if (planSays !== null) await no(planSays);
               else if (!(await saved.mayUse(p.id, t))) await no("This strategy is not available to you");
               else if (!broker) await no("No paper exchange is set up for this venue");
               else if (p.clock && !inWindow(p.clock, nowMs)) await no(`Outside its entry hours (${p.clock.window})`);
@@ -737,7 +750,10 @@ export async function autopilotSettingsOf(db: Db, userId: string): Promise<Autop
  * counts while it is published and this trader may use it; one that has been retired or withdrawn since is dropped,
  * not refused, so the settings a trader already holds can still be saved.
  */
-export async function saveAutopilotSettings(db: Db, userId: string, next: AutopilotSettings, at: Date): Promise<{ ok: true } | { ok: false; why: string }> {
+export async function saveAutopilotSettings(db: Db, userId: string, next: AutopilotSettings, at: Date, scope: AutopilotScope = AUTOPILOT_UNRESTRICTED): Promise<{ ok: true } | { ok: false; why: string }> {
+  // ADR-163 (HC-TR-327): Autopilot cannot be switched ON under a plan without it. A trader who had it on when the plan
+  // lost it can still save (the engine enters nothing for them), and switching off always saves
+  if (next.enabled && !scope.included && !(await autopilotSettingsOf(db, userId)).enabled) return { ok: false, why: AUTOPILOT_NOT_IN_PLAN };
   const usable = next.strategies.some((s) => isSavedId(s.playbookId)) ? await usableSavedIds(db, userId, at) : new Set<string>();
   const chosen: AutopilotSettings["strategies"] = [];
   for (const s of next.strategies) {
@@ -749,6 +765,8 @@ export async function saveAutopilotSettings(db: Db, userId: string, next: Autopi
     const p = AUTOPILOT_PLAYBOOKS.find((x) => x.id === s.playbookId);
     if (!p) return { ok: false, why: `${s.playbookId} is not a playbook Autopilot can trade` };
     if (s.exit === "own" && !p.clock) return { ok: false, why: `${p.name} takes Autopilot's profit exit: choose trail or target` };
+    // ADR-163: a strategy the plan does not include is dropped, not refused, so settings held from before still save
+    if (scope.ids !== null && !scope.ids.has(p.id)) continue;
     chosen.push(p.clock ? { ...s, exit: "own" } : s);
   }
   await db.insert(autopilotSettings).values({ userId, enabled: next.enabled, strategies: chosen, updatedAt: at }).onConflictDoUpdate({ target: autopilotSettings.userId, set: { enabled: next.enabled, strategies: chosen, updatedAt: at } });
@@ -756,7 +774,7 @@ export async function saveAutopilotSettings(db: Db, userId: string, next: Autopi
 }
 
 export const AUTOPILOT_RUNS_SHOWN = 200;
-export async function autopilotView(db: Db, userId: string, at: Date = new Date(), liveAvailable = false): Promise<AutopilotView> {
+export async function autopilotView(db: Db, userId: string, at: Date = new Date(), liveAvailable = false, scope: AutopilotScope = AUTOPILOT_UNRESTRICTED): Promise<AutopilotView> {
   const rows = await db.select().from(autopilotRuns).where(eq(autopilotRuns.userId, userId)).orderBy(desc(autopilotRuns.at), desc(autopilotRuns.id)).limit(AUTOPILOT_RUNS_SHOWN);
   const runs: AutopilotRun[] = rows.map((r) => ({ id: String(r.id), at: r.at.toISOString(), playbookId: r.playbookId, venue: r.venue, asset: r.asset, kind: r.kind, reason: r.reason, strategyId: r.strategyId, detail: r.detail }));
   const settings = await autopilotSettingsOf(db, userId);
@@ -766,7 +784,8 @@ export async function autopilotView(db: Db, userId: string, at: Date = new Date(
   const open = await liveOpenIds(db, cards.filter((c) => c.usable).map((c) => c.id));
   // (each field is sent only when true, so a view without live reads exactly as it did before)
   const saved = cards.map((c) => (open.has(c.id) ? { ...c, liveOpen: true } : c));
-  return { settings, runs, ...(saved.length > 0 ? { saved } : {}), ...(liveAvailable ? { liveAvailable: true } : {}) };
+  // ADR-163: what the plan leaves out is said only when it leaves something out
+  return { settings, runs, ...(saved.length > 0 ? { saved } : {}), ...(liveAvailable ? { liveAvailable: true } : {}), ...(scope.included ? {} : { included: false }), ...(scope.ids === null ? {} : { planPlaybookIds: [...scope.ids] }) };
 }
 
 // ---- results (ADR-111; HC-TR-223): what the trades Autopilot opened came to -----------------------------------------

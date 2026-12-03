@@ -246,6 +246,10 @@ export const plans = pgTable(
     menuItemIds: jsonb("menu_item_ids").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     active: boolean("active").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(100),
+    /** ADR-163 (HC-TR-325): whether the plan includes Autopilot at all. On for every plan that existed before the setting. */
+    autopilotEnabled: boolean("autopilot_enabled").notNull().default(true),
+    /** ADR-163: the built-in Autopilot strategies of the plan, by id. Null = never chosen: every built-in strategy, as before the setting existed. */
+    autopilotPlaybookIds: jsonb("autopilot_playbook_ids").$type<string[]>(),
     ...timestamps,
   },
   (t) => [uniqueIndex("plans_name_uq").on(t.name)],

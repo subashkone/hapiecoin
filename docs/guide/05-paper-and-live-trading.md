@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 212 traced features on 35 screens; 212 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 215 traced features on 35 screens; 215 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -134,6 +134,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-322 | A mandate that does not stand gives the reason | A mandate that has not ended and under which no new live entry would be taken says why, in the server's own words: the strategy is not approved for live, its stop closes one sold option alone, its loss is not limited, an exit of it runs on paper only, its settings cannot be read, or it is no longer the trader's to use. A paused mandate shows it beside its pause reason. A mandate that stands or has ended carries no such reason | built | integration (API) + component (web) |
 | HC-TR-323 | The strategy editor says a stop on each sold option keeps the strategy on paper | While a positive stop on each sold option is typed in the editor, a line under "When to exit" says the strategy then trades on paper only and can never be approved for live, because the stop closes one sold option alone and keeps the rest open. The line goes when the field is cleared | built | component (web) |
 | HC-TR-324 | The closed trades table fits a desk window without scrolling sideways | In the closed trades of the Autopilot results, the strategy name wraps onto as many lines as it needs and is never cut; the expiry and days out sit under the strikes, the time under the day opened, and the capital basis under the amount. The money columns stay on one line. A window narrower than about 900 px still scrolls sideways | built | component (web) |
+| HC-TR-325 | A plan says whether it includes Autopilot and which built-in strategies | Each plan carries an Autopilot switch and a list of built-in strategies. The engine enters nothing for a trader whose plan has no Autopilot ("Autopilot is not part of your plan") or does not name the strategy ("This strategy is not in your plan"). An admin is unrestricted; a strategy an admin built keeps its own audience and needs only the plan's switch; a plan never edited includes every built-in strategy, as before | built | api integration |
+| HC-TR-326 | A strategy the plan dropped is not sold again, and a trade held keeps its exits | The sale after a take checks the plan as the first entry does, and says why when the plan no longer includes the strategy. A trade that is open when the plan drops Autopilot or the strategy stays open with its armed exits | built | api integration |
+| HC-TR-327 | The settings save follows the plan | Autopilot cannot be switched on under a plan without it and can always be switched off. A built-in strategy outside the plan is dropped from the saved settings without an error; an unknown one is still refused. The trader's view says what the plan leaves out only when it leaves something out. The plan editor's save keeps the two fields when it leaves them out and refuses an id that is not a built-in strategy | built | api integration |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 
