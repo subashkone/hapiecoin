@@ -955,3 +955,38 @@ describe("HC-TR-264 every event of a trade carries its date and time (ADR-135)",
     expect(times()).toEqual([`order sent ${fmtDateTime(OPENED)} · booked ${fmtDateTime(STOPPED)} · closed outside the app`]);
   });
 });
+
+describe("HC-TR-318 a live trade whose exit did not finish says so on its card (ADR-160)", () => {
+  const NOTE = "Take profit fired at P&L 12 USD: 2 legs exited, 1 still open: C-BTC-82000-250926 (insufficient_margin)";
+  const fired = () => [rule({ kind: "target", state: "fired", firedAt: "2026-09-11T10:00:00Z", firedPnl: "12", outcome: "partial", note: NOTE })];
+  it("HC-TR-318 says an exit left open what it was to close and will not try again, shows what the rule wrote, and what to do", async () => {
+    mine().push(
+      strat(1, { status: "live", tradingMode: "live", name: "Left open", legs: [{ ...CALL, id: "l1" }, { ...PUT, id: "l2", status: "squared_off", exitPrice: "100", closeReason: "target", closedAt: "2026-09-11T10:00:00Z" }], rules: fired(), exitIncompleteAt: "2026-09-11T10:02:00Z" }),
+      strat(2, { status: "live", tradingMode: "live", name: "Left open by Autopilot", autopilotPlaybookId: "sv_one", legs: [{ ...CALL, id: "l3" }, { ...PUT, id: "l4" }], rules: fired(), exitIncompleteAt: "2026-09-11T10:02:00Z" }),
+    );
+    useUiStore.setState({ workspaceTab: "live" });
+    renderWithProviders(<Workspace />);
+    serveMarket();
+    const banners = await screen.findAllByTestId("card-exit-incomplete");
+    expect(banners).toHaveLength(2);
+    for (const b of banners) {
+      expect(b.getAttribute("role")).toBe("alert");
+      expect(b.textContent).toContain(`Exit incomplete since ${fmtDateTime("2026-09-11T10:02:00Z")}: an exit of this trade fired and left open what it was to close. It will not try again, and HapieCoin sends no order to close it by itself.`);
+      // what the rule wrote says which option is left
+      expect(within(b).getAllByTestId("card-exit-note").map((x) => x.textContent)).toEqual([NOTE]);
+      expect(within(b).getByTestId("card-exit-todo").textContent).toBe("What to do: if the trade shows an order still with the exchange, press Sync first. To close the whole trade press Square off all: the sold options are bought back first, then the bought ones are sold. To close one option only, use Details. If Autopilot entered this trade live, its mandate does not resume by itself: resume it on the Autopilot screen afterwards. You are reminded by email until this is done.");
+    }
+  });
+
+  it("HC-TR-318 a live trade without the mark, or with an empty one, shows no banner", async () => {
+    mine().push(
+      strat(1, { status: "live", tradingMode: "live", name: "Fine", legs: [{ ...CALL, id: "l1" }], rules: [rule({})] }),
+      strat(2, { status: "live", tradingMode: "live", name: "Null mark", legs: [{ ...PUT, id: "l2" }], rules: [rule({})], exitIncompleteAt: null }),
+    );
+    useUiStore.setState({ workspaceTab: "live" });
+    renderWithProviders(<Workspace />);
+    serveMarket();
+    await screen.findAllByTestId("card-rules");
+    expect(screen.queryByTestId("card-exit-incomplete")).toBeNull();
+  });
+});

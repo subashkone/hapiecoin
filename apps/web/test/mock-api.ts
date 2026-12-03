@@ -6,7 +6,7 @@ import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import type { Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
 import { mockAnalyticsSnapshots } from "./mock-analytics";
 import { AUTOPILOT_PLAYBOOKS, type SweepAxisSpec } from "@hapiecoin/pricing";
-import { MANDATE_CONFIRM_MESSAGE, MANDATE_REFUSALS, type Mandate, MandateSign } from "@hapiecoin/schema";
+import { MANDATE_CONFIRM_MESSAGE, MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, MANDATE_REFUSALS, type Mandate, MandateSign } from "@hapiecoin/schema";
 import { AUTOPILOT_KEEP_MESSAGE, AUTOPILOT_PAPER_ONLY_MESSAGE, type AutopilotResults, AutopilotSettings, type AutopilotView, ProposalMarkBody, parseSweepValues, SAVED_REFUSALS, type SavedApproval, type SavedApprovalView, SavedApprove, type SavedBacktestRun, SavedBacktestStart, type SavedBacktestTrade, type SavedStrategy, SavedStrategyCreate, SavedStrategyPatch, savedApprovalChecks, savedEntryText, savedLossLimit } from "@hapiecoin/schema";
 import { type MockBacktestParams, mockBacktest, mockSweep } from "./mock-backtest";
 import { mockReplayChain, mockReplayExpiries, mockReplaySteps } from "./mock-replay";
@@ -823,7 +823,9 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
         const why = liveRefusal(x);
         if (why) return err(c, 409, "CONFLICT", why);
         // (a pause the server made for an entry that did not complete holds until that trade is squared off)
-        if ((m.pauseReason ?? "").startsWith("Live entry incomplete")) return err(c, 409, "CONFLICT", MANDATE_REFUSALS.incompleteEntry);
+        if ((m.pauseReason ?? "").startsWith(MANDATE_ENTRY_INCOMPLETE)) return err(c, 409, "CONFLICT", MANDATE_REFUSALS.incompleteEntry);
+        // (nor one made for an exit that did not finish, ADR-160: until that trade is closed)
+        if ((m.pauseReason ?? "").startsWith(MANDATE_EXIT_INCOMPLETE)) return err(c, 409, "CONFLICT", MANDATE_REFUSALS.incompleteExit);
         if (!x || !savedUsable(acc, x)) return err(c, 409, "CONFLICT", MANDATE_REFUSALS.notUsable);
         Object.assign(m, { state: "active", pausedAt: null, pauseReason: null });
       }

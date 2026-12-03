@@ -506,6 +506,14 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
                       <div className="micro">before fees · unreal {fmtMoney(p.unrealized, money, { signed: true })} · real {fmtMoney(p.realized, money, { signed: true })}</div>
                     </div>
                   </div>
+                  {/* HC-TR-318 (ADR-160): an exit of this live trade did not finish and nothing closes what is left but the trader */}
+                  {s.exitIncompleteAt && lc !== "closed" ? (
+                    <div role="alert" className="mt-1.5 rounded border border-loss bg-loss/5 px-2 py-1.5 text-xs" data-testid="card-exit-incomplete">
+                      <b className="text-loss">Exit incomplete</b> since <span className="num">{fmtDateTime(s.exitIncompleteAt)}</span>: an exit of this trade fired and left open what it was to close. It will not try again, and HapieCoin sends no order to close it by itself.
+                      {(s.rules ?? []).filter((r) => r.state === "fired" && r.outcome === "partial" && r.note).map((r) => <span key={r.id} className="mt-0.5 block text-muted-foreground" data-testid="card-exit-note">{r.note}</span>)}
+                      <span className="mt-0.5 block" data-testid="card-exit-todo">What to do: if the trade shows an order still with the exchange, press Sync first. To close the whole trade press Square off all: the sold options are bought back first, then the bought ones are sold. To close one option only, use Details. If Autopilot entered this trade live, its mandate does not resume by itself: resume it on the Autopilot screen afterwards. You are reminded by email until this is done.</span>
+                    </div>
+                  ) : null}
                   <CardFigures s={s} book={book} pnl={p.total} fees={feeOf(s)} />
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <Sparkline series={pnlSeries(s, p.total)} />

@@ -281,6 +281,13 @@
       "when": 1795741634757,
       "tag": "0039_dapper_kulan_gath",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796238294283,
+      "tag": "0040_outstanding_wallop",
+      "breakpoints": true
     }
   ]
 }

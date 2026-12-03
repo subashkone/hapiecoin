@@ -26,6 +26,7 @@ import type { LiveEntryContext, LiveHook } from "./autopilot.js";
 import { liveRefusalOf } from "./autopilot-mandate.js";
 import { autopilotMandates, autopilotRuns, autopilotSavedStrategies, brokerCredentials, strategies, strategyLegs, strategyOrders, users } from "./db/schema.js";
 import { assertEntitled } from "./entitlements.js";
+import { hasUnfinishedExit } from "./exit-attention.js";
 import { type LegRow, type StrategyRow, placeEntries, planLegs, preview, resolveAccount, tradingBlockedReason } from "./routes/live-exec.js";
 import type { AppDeps } from "./routes/shared.js";
 import type { SessionUser } from "./security/context.js";
@@ -126,6 +127,9 @@ export function liveEntryHook(deps: AppDeps): LiveHook {
     if (blocked) return no(blocked);
     // an entry under this mandate that never completed is squared off first: nothing new goes on top of it
     if (await hasIncompleteEntry(deps.db, m.id)) return no("a trade entered under this mandate did not complete: square it off first");
+    // ADR-160: nor on an exchange account that holds a live trade whose exit did not finish (looked at without the grace:
+    // an exit still filling waits one pass). By the account, not the mandate: one ended and signed again is a new mandate.
+    if (await hasUnfinishedExit(deps.db, at, { userId: key.userId, accountId: m.accountId })) return no("an exit of a live trade on this exchange account did not finish: close that trade first");
     const { result, plan } = ctx.priceWith(m.lots);
     if (!result.ok || !plan) return no(`no entry at the mandate's ${m.lots} lots on these prices`);
     const proposal = result.proposal;

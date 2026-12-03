@@ -9,7 +9,7 @@ import { installMockFetch, renderWithProviders, type MockFetch } from "../../../
 import { useUiStore } from "@/lib/store";
 import { AutopilotPage } from "./AutopilotPage";
 import { mandateBlock } from "./MandateDialog";
-import { isIncompletePause, mandateView } from "./MandateLine";
+import { isExitPause, isIncompletePause, mandateView } from "./MandateLine";
 
 const EMAIL = "autopilot-mandate@example.com";
 let mock: MockFetch;
@@ -232,6 +232,29 @@ describe("HC-TR-308 the mandate under a strategy's row", () => {
     expect(within(old).getByTestId("mandate-reason").textContent).toBe("Ended by you");
     for (const id of ["mandate-pause", "mandate-resume", "mandate-end"]) expect(within(old).queryByTestId(id)).toBeNull();
     expect(within(cardOf("sv_open")).getByTestId("autopilot-trade-live")).toBeTruthy();
+  });
+
+  it("HC-TR-319 a mandate paused for an exit that did not finish shows the reason whole and what to do, and its refusal to resume in the words of the server", async () => {
+    const REASON = 'Live exit incomplete: an exit of "Stuck exit · Autopilot" did not finish and 2 options are still open (C-BTC-84000-260926, C-BTC-85600-260926). No order was sent to close them. Close that trade on the Desk; this mandate is paused until then';
+    publish("sv_exit", { name: "Stuck exit" });
+    const stuck = held("sv_exit", { state: "paused", pausedAt: "2026-11-27T16:08:00.000Z", pauseReason: REASON });
+    renderWithProviders(<AutopilotPage />);
+    const u = userEvent.setup();
+    await ready();
+    const line = await lineOf("sv_exit");
+    expect(line.dataset["view"]).toBe("paused");
+    expect(within(line).getByTestId("mandate-reason").textContent).toBe(REASON); // whole, never cut
+    expect(within(line).getAllByTestId("mandate-todo").map((x) => x.textContent)).toEqual(["What to do: open the trade on the Live tab of the desk. If it shows an order still with the exchange, press Sync first. Then close what the exit left open (the reason above names it): Square off all closes the whole trade, sold options first; Details closes one option. HapieCoin sends no order to close it by itself. Until that is done this mandate cannot be resumed, and you are reminded by email. Afterwards resume it here: it does not resume by itself."]);
+    await u.click(within(line).getByTestId("mandate-resume"));
+    await u.type(codeBoxes(line)[0]!, "654321");
+    await u.click(within(line).getByTestId("mandate-resume-yes"));
+    await waitFor(() => expect(within(line).getByTestId("mandate-step-refusal").textContent).toBe(MANDATE_REFUSALS.incompleteExit));
+    expect(stuck.state).toBe("paused");
+    // which pause is which
+    expect([isExitPause(stuck), isIncompletePause(stuck)]).toEqual([true, false]);
+    expect(isExitPause({ state: "paused", pauseReason: "Paused by you" })).toBe(false);
+    expect(isExitPause({ state: "paused", pauseReason: null })).toBe(false);
+    expect(isExitPause({ state: "active", pauseReason: "Live exit incomplete: x" })).toBe(false);
   });
 
   it("HC-TR-308 a mandate paused for an entry that did not complete shows the reason whole and what to do, and its refusal to resume in the server's words; one that no longer stands, and one on a server with live off, say so", async () => {

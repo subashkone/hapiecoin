@@ -351,6 +351,10 @@ export const strategies = pgTable(
     autopilotMandateId: text("autopilot_mandate_id"),
     /** ADR-148 (HC-TR-303): when every leg of a LIVE Autopilot entry had filled and its exits were armed; null until then, and a live entry that stays null is incomplete. Null on every other row. */
     autopilotEntryCompleteAt: timestamp("autopilot_entry_complete_at", { withTimezone: true, mode: "date" }),
+    /** ADR-160 (HC-TR-318): when a LIVE trade was marked because an exit of it did not finish (a rule ended partial and legs stay open); cleared when the trade is no longer unfinished while live, kept on a trade that closed. Null on every other row. */
+    exitIncompleteAt: timestamp("exit_incomplete_at", { withTimezone: true, mode: "date" }),
+    /** ADR-160 (HC-TR-320): when the trader was last reminded of that unfinished exit. */
+    exitRemindedAt: timestamp("exit_reminded_at", { withTimezone: true, mode: "date" }),
     ...timestamps,
   },
   (t) => [index("strategies_user_id_idx").on(t.userId), index("strategies_user_status_idx").on(t.userId, t.status), index("strategies_autopilot_idx").on(t.userId, t.autopilotPlaybookId, t.venue, t.asset),
