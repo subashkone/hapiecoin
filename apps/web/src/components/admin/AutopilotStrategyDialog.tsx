@@ -264,6 +264,7 @@ export function AutopilotStrategyDialog({ strategy: opened, copy, onSaved, onOpe
           </Section>
 
           <Section n={4} title="When to exit" hint="Leave a field empty and that exit is not used. With none, the trade is held to settlement.">
+            {Number(form.legStop) > 1 ? <p className="mb-2 rounded border border-warning bg-warning/5 px-2 py-1.5 text-xs" data-testid="saved-leg-stop-note">With a stop on each sold option this strategy trades on paper only. It cannot be approved for live: the stop closes one sold option alone and keeps the rest open, so the loss is not limited, with or without bought options.</p> : null}
             <div className="grid items-end gap-2 sm:grid-cols-3">
               <Field label="Stop on each sold option (× its sold price)"><input value={form.legStop} inputMode="decimal" placeholder="e.g. 2" onChange={(e) => set("legStop", e.target.value)} className={numInput} data-testid="saved-leg-stop" /></Field>
               <Field label="After a stop, trail the rest (give back %)"><input value={form.trailRestPct} inputMode="decimal" placeholder="e.g. 50" onChange={(e) => set("trailRestPct", e.target.value)} className={numInput} data-testid="saved-trail-rest" /></Field>

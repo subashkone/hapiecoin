@@ -11,9 +11,9 @@
  * Every step runs in one transaction on the locked strategy row (sign, resume) or the locked mandate row, and writes
  * its audit line in the same transaction: the step and its line stand or fall together.
  */
-import { MANDATE_ENDED_BY_TRADER, MANDATE_PAUSED_BY_TRADER, MANDATE_REFUSALS, MANDATE_STATEMENTS, type Mandate, type MandateSign, SavedDefinition, savedLossLimit } from "@hapiecoin/schema";
+import { MANDATE_ENDED_BY_TRADER, MANDATE_PAUSED_BY_TRADER, MANDATE_REFUSALS, MANDATE_STATEMENTS, type Mandate, type MandateSign } from "@hapiecoin/schema";
 import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
-import { mayUseSaved } from "./autopilot-saved.js";
+import { liveRefusalOf, mayUseSaved } from "./autopilot-saved.js";
 import type { Db } from "./db/client.js";
 import { hasUnfinishedExit } from "./exit-attention.js";
 import { autopilotMandates, autopilotSavedStrategies, brokerCredentials, brokers, strategies, users } from "./db/schema.js";
@@ -23,35 +23,12 @@ import { newId } from "./routes/shared.js";
 type Row = typeof autopilotMandates.$inferSelect;
 type StrategyRow = typeof autopilotSavedStrategies.$inferSelect;
 
+// the checks a mandate rests on live beside the strategy rows (the admin's list says them too, ADR-161)
+export { hasHeldExit, liveRefusalOf, standingFor } from "./autopilot-saved.js";
+
 export type MandateResult = { ok: true; mandate: Mandate } | { ok: false; why: string };
 /** Writes the audit line of a step inside the step's own transaction. */
 export type MandateAudit = (tx: Db, row: Row) => Promise<unknown>;
-
-/** The exits the rules engine holds on a live trade (rules-engine.ts: `step` and `leg_take` wait on live): a strategy that uses one cannot trade live yet. */
-export function hasHeldExit(definition: Pick<SavedDefinition, "exits">): boolean {
-  const e = definition.exits;
-  return e.ladder !== undefined || e.legBuyBackAt !== undefined || e.legBuyBackShare !== undefined;
-}
-
-/** Whether a strategy row may take a NEW live entry at all: on paper, approved, and that approval not ended. */
-export const standingFor = (s: Pick<StrategyRow, "stage" | "approval"> | undefined): boolean => s !== undefined && s.stage === "paper" && s.approval !== null;
-
-/**
- * Why this strategy cannot trade live for anyone, or null. Checked at signing, when a mandate is resumed and when one
- * is read back. The settings are parsed first: a row written past the schema (GAPS #153) is a refusal, never a crash,
- * and never reads as standing while the engine would not trade it.
- */
-export function liveRefusalOf(s: StrategyRow | undefined): string | null {
-  if (!standingFor(s)) return MANDATE_REFUSALS.notApproved;
-  const parsed = SavedDefinition.safeParse(s!.definition);
-  if (!parsed.success) return MANDATE_REFUSALS.unreadable;
-  // ADR-157: covered legs are not enough; a stop that closes one sold option alone leaves a trade whose loss is not limited
-  const limit = savedLossLimit(parsed.data);
-  if (limit === "uncovered") return MANDATE_REFUSALS.notCapped;
-  if (limit === "legStop") return MANDATE_REFUSALS.legStop;
-  if (hasHeldExit(parsed.data)) return MANDATE_REFUSALS.heldExit;
-  return null;
-}
 
 /**
  * ADR-149 (HC-TR-310): of these saved strategies, the ones that may trade live at all (on paper, approved, loss
@@ -76,6 +53,9 @@ async function traderOf(tx: Pick<Db, "select">, userId: string, now: Date): Prom
 const usableBy = (s: StrategyRow, userId: string, trader: Trader | null): boolean => trader !== null && trader.active && mayUseSaved(s, { userId, role: trader.role }, trader.planId);
 
 function toMandate(r: Row, s: StrategyRow | undefined, label: string | null, userId: string, trader: Trader | null): Mandate {
+  // ADR-161 (HC-TR-322): why it does not stand, for a mandate that has not ended; an ended one says its end
+  const over = r.accountId === null || r.state === "ended";
+  const why = over ? null : (liveRefusalOf(s) ?? (usableBy(s!, userId, trader) ? null : MANDATE_REFUSALS.notUsable));
   return {
     id: r.id,
     strategyId: r.strategyId,
@@ -90,7 +70,8 @@ function toMandate(r: Row, s: StrategyRow | undefined, label: string | null, use
     maxOpen: r.maxOpen,
     // an account that was removed ends the mandate whatever its row still says
     state: r.accountId === null ? "ended" : r.state,
-    standing: r.accountId !== null && r.state !== "ended" && liveRefusalOf(s) === null && usableBy(s!, userId, trader),
+    standing: !over && why === null,
+    standingReason: why,
     signedAt: r.signedAt.toISOString(),
     pausedAt: r.pausedAt?.toISOString() ?? null,
     pauseReason: r.pauseReason,

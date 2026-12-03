@@ -10,7 +10,7 @@
  * trade at entry, autopilot.ts).
  */
 import type { Playbook } from "@hapiecoin/pricing";
-import { type AutopilotStrategy, SAVED_REFUSALS, type SavedBacktest, type SavedCard, SavedDefinition, type SavedStrategy, type SavedStrategyCreate, type SavedStrategyPatch, savedEntryText, savedLossLimit, savedPlaybookOf } from "@hapiecoin/schema";
+import { type AutopilotStrategy, MANDATE_REFUSALS, SAVED_REFUSALS, type SavedBacktest, type SavedCard, SavedDefinition, type SavedStrategy, type SavedStrategyCreate, type SavedStrategyPatch, savedEntryText, savedLossLimit, savedPlaybookOf } from "@hapiecoin/schema";
 import { and, desc, eq, inArray, max, ne, notExists, sql } from "drizzle-orm";
 import type { Db } from "./db/client.js";
 import { autopilotSavedStrategies, autopilotSettings, plans, strategies, subscriptions, users } from "./db/schema.js";
@@ -31,6 +31,32 @@ const stable = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (x 
 export function lossLimitedFor(definition: unknown): boolean {
   const parsed = SavedDefinition.safeParse(definition);
   return parsed.success && savedLossLimit(parsed.data) === "limited";
+}
+
+/** The exits the rules engine holds on a live trade (rules-engine.ts: `step` and `leg_take` wait on live): a strategy that uses one cannot trade live yet. */
+export function hasHeldExit(definition: Pick<SavedDefinition, "exits">): boolean {
+  const e = definition.exits;
+  return e.ladder !== undefined || e.legBuyBackAt !== undefined || e.legBuyBackShare !== undefined;
+}
+
+/** Whether a strategy row may take a NEW live entry at all: on paper, approved, and that approval not ended. */
+export const standingFor = (s: Pick<Row, "stage" | "approval"> | undefined): boolean => s !== undefined && s.stage === "paper" && s.approval !== null;
+
+/**
+ * Why this strategy cannot trade live for anyone, or null. Checked at signing, when a mandate is resumed and when one
+ * is read back. The settings are parsed first: a row written past the schema (GAPS #153) is a refusal, never a crash,
+ * and never reads as standing while the engine would not trade it.
+ */
+export function liveRefusalOf(s: Row | undefined): string | null {
+  if (!standingFor(s)) return MANDATE_REFUSALS.notApproved;
+  const parsed = SavedDefinition.safeParse(s!.definition);
+  if (!parsed.success) return MANDATE_REFUSALS.unreadable;
+  // ADR-157: covered legs are not enough; a stop that closes one sold option alone leaves a trade whose loss is not limited
+  const limit = savedLossLimit(parsed.data);
+  if (limit === "uncovered") return MANDATE_REFUSALS.notCapped;
+  if (limit === "legStop") return MANDATE_REFUSALS.legStop;
+  if (hasHeldExit(parsed.data)) return MANDATE_REFUSALS.heldExit;
+  return null;
 }
 
 export function savedPlaybook(row: Pick<Row, "id" | "name" | "summary" | "definition" | "backtest">): Playbook {
@@ -66,6 +92,8 @@ export function toSaved(r: Row, traded: boolean): SavedStrategy {
     traded,
     // ADR-157: limited for live, which a stop on one sold option alone is not; settings that cannot be read are not limited
     lossCapped: lossLimitedFor(r.definition),
+    // ADR-161 (HC-TR-321): an approval still on the row that no longer counts says why
+    liveRefusal: r.stage === "paper" && r.approval !== null ? liveRefusalOf(r) : null,
     entryText: savedEntryText(r.definition),
     createdBy: r.createdBy,
     createdAt: r.createdAt.toISOString(),

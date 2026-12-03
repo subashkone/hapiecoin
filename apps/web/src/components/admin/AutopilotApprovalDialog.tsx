@@ -133,7 +133,7 @@ function Approved({ approval, failing }: { approval: SavedApproval; failing: Sav
     <section className="space-y-1 rounded border border-foreground/40 p-2" aria-label="Approval" data-testid="saved-approval-given">
       <div className="text-sm font-medium">Approved for live by {approval.byName} on {fmtDateTime(approval.at)}</div>
       <div className="text-muted-foreground">Given on a paper record of {signedUsdText(r.netUsd)} after estimated fees on {r.closed} closed paper {r.closed === 1 ? "trade" : "trades"} of one account, {r.days} days after its first, and a backtest of {b.mean.toFixed(2)} USD a {b.per} ({b.run ? "computed in the app" : "entered by hand"}).</div>
-      <div data-testid="saved-approval-today" data-passes={failing.length === 0}>{failing.length === 0 ? "Today it still passes the checks that block. The margin check is still open." : `Today it no longer passes: ${failing.map((c) => c.label.toLowerCase()).join("; ")}. The approval stands until someone withdraws it.`}</div>
+      <div data-testid="saved-approval-today" data-passes={failing.length === 0}>{failing.length === 0 ? "Today it still passes the checks that block. The margin check is still open." : `Today it no longer passes: ${failing.map((c) => c.label.toLowerCase()).join("; ")}. ${failing.some((c) => c.key === "lossCapped") ? "It no longer counts for live: no mandate can be signed and nothing is entered live. The record stays until someone withdraws it." : "The approval stands until someone withdraws it."}`}</div>
       <div className="micro">It still trades on paper only.</div>
     </section>
   );

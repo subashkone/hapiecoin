@@ -9,7 +9,7 @@ import { installMockFetch, renderWithProviders, type MockFetch } from "../../../
 import { useUiStore } from "@/lib/store";
 import { AutopilotPage } from "./AutopilotPage";
 import { mandateBlock } from "./MandateDialog";
-import { isExitPause, isIncompletePause, mandateView } from "./MandateLine";
+import { isExitPause, isIncompletePause, mandateView, notStanding } from "./MandateLine";
 
 const EMAIL = "autopilot-mandate@example.com";
 let mock: MockFetch;
@@ -257,6 +257,24 @@ describe("HC-TR-308 the mandate under a strategy's row", () => {
     expect(isExitPause({ state: "active", pauseReason: "Live exit incomplete: x" })).toBe(false);
   });
 
+  it("HC-TR-322 a mandate that does not stand gives the reason the server sends: a stop on one sold option, and on a paused one beside its pause; a server that sends none keeps the general sentence (ADR-161)", async () => {
+    const stopped = publish("sv_stopped", { name: "Stopped" });
+    held("sv_stopped");
+    stopped.definition = SavedDefinition.parse({ ...WINGED, exits: { legStop: 3 } });
+    const both = publish("sv_both", { name: "Both" });
+    held("sv_both", { state: "paused", pausedAt: "2026-11-27T16:06:00.000Z", pauseReason: "Paused by you" });
+    both.approval = null;
+    const view = renderWithProviders(<AutopilotPage />);
+    await ready();
+    expect(within(await lineOf("sv_stopped")).getByTestId("mandate-reason").textContent).toBe(`No new live entries for this strategy. ${MANDATE_REFUSALS.legStop}.`);
+    const paused = await lineOf("sv_both");
+    expect(within(paused).getByTestId("mandate-reason").textContent).toBe("Paused by you");
+    expect(within(paused).getByTestId("mandate-also").textContent).toBe(`No new live entries for this strategy. ${MANDATE_REFUSALS.notApproved}. Resuming it would be refused.`);
+    // a server that sends no reason (an older one): the general sentence
+    for (const none of [{}, { standingReason: null }, { standingReason: "" }]) expect(notStanding(none)).toBe("No new live entries: the strategy is no longer approved for live, or is no longer yours to use.");
+    view.unmount();
+  });
+
   it("HC-TR-308 a mandate paused for an entry that did not complete shows the reason whole and what to do, and its refusal to resume in the server's words; one that no longer stands, and one on a server with live off, say so", async () => {
     const REASON = "Live entry incomplete: C-BTC-85600-260926 did not fill (insufficient_margin); 1 of 4 legs filled before it. No order was retried and none was sent to close anything. 2 legs that were never sent to the exchange were taken off the trade. 2 legs stay on the trade: check what the exchange holds and square it off; this mandate is paused";
     publish("sv_stuck", { name: "Stuck" });
@@ -278,7 +296,8 @@ describe("HC-TR-308 the mandate under a strategy's row", () => {
     const lost = await lineOf("sv_gone");
     expect(lost.dataset["view"]).toBe("not-standing");
     expect(within(lost).getByTestId("mandate-state").textContent).toBe("NOT STANDING");
-    expect(within(lost).getByTestId("mandate-reason").textContent).toBe("No new live entries: the strategy is no longer approved for live, or is no longer yours to use.");
+    // HC-TR-322 (ADR-161): the reason is the server's own, not an either-or sentence
+    expect(within(lost).getByTestId("mandate-reason").textContent).toBe(`No new live entries for this strategy. ${MANDATE_REFUSALS.notApproved}.`);
     // the strip above the summary counts them by what they are, and names the ones that need the trader
     const strip = screen.getByTestId("autopilot-live-strip");
     expect(within(strip).getAllByTestId("autopilot-live-count").map((x) => [x.dataset["view"], x.textContent])).toEqual([["paused", "1 paused: x"], ["not-standing", "1 not standing: x"]]);

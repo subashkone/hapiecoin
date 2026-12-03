@@ -26,11 +26,13 @@ export function mandateView(m: Pick<Mandate, "state" | "standing">, liveAvailabl
 }
 const LABEL: Record<MandateView, string> = { live: "LIVE · active", waiting: "Mandate signed · live is off", off: "Mandate signed · strategy is off", paused: "PAUSED", "not-standing": "NOT STANDING", ended: "ENDED" };
 const NOT_STANDING = "No new live entries: the strategy is no longer approved for live, or is no longer yours to use.";
+/** ADR-161 (HC-TR-322): the server's own reason when it gives one; the either-or sentence only for a server that sends none. */
+export const notStanding = (m: Pick<Mandate, "standingReason">): string => (m.standingReason ? `No new live entries for this strategy. ${m.standingReason}.` : NOT_STANDING);
 /** What the state means, in a sentence that claims nothing about paper unless the strategy is switched on. */
-function wordsOf(view: MandateView, on: boolean): string | null {
+function wordsOf(view: MandateView, on: boolean, m: Pick<Mandate, "standingReason">): string | null {
   if (view === "waiting") return `Live Autopilot is switched off on this server.${on ? " This strategy trades on paper meanwhile." : " This strategy is switched off too: nothing is entered for it."}`;
   if (view === "off") return "This strategy is switched off on Autopilot: nothing is entered for it, live or paper. Switch it on to let this mandate work.";
-  if (view === "not-standing") return NOT_STANDING;
+  if (view === "not-standing") return notStanding(m);
   return null;
 }
 /** A pause the server made for an entry that did not complete: the trader has something to do at the exchange. */
@@ -69,7 +71,7 @@ export function MandateLine({ mandate: m, liveAvailable, on, named = false }: { 
       },
     );
   };
-  const reason = m.state === "paused" ? m.pauseReason : m.state === "ended" ? m.endReason : wordsOf(view, on);
+  const reason = m.state === "paused" ? m.pauseReason : m.state === "ended" ? m.endReason : wordsOf(view, on, m);
   return (
     <div className={cn("col-span-full mt-1 flex flex-col gap-1.5 rounded border px-2.5 py-2 text-xs", view === "paused" || view === "not-standing" ? "border-warning bg-warning/5" : "border-border")} data-testid="mandate-line" data-view={view} data-mandate={m.id}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -88,7 +90,7 @@ export function MandateLine({ mandate: m, liveAvailable, on, named = false }: { 
         ) : null}
       </div>
       {reason ? <p className="whitespace-pre-wrap break-words" data-testid="mandate-reason">{reason}</p> : null}
-      {m.state === "paused" && !m.standing ? <p data-testid="mandate-also">{NOT_STANDING} Resuming it would be refused.</p> : null}
+      {m.state === "paused" && !m.standing ? <p data-testid="mandate-also">{notStanding(m)} Resuming it would be refused.</p> : null}
       {isIncompletePause(m) ? <p data-testid="mandate-todo">What to do: check what your exchange account holds for this trade, then square the trade off on the Live tab of the desk. While that trade is open this mandate cannot be resumed.</p> : null}
       {isExitPause(m) ? <p data-testid="mandate-todo">What to do: open the trade on the Live tab of the desk. If it shows an order still with the exchange, press Sync first. Then close what the exit left open (the reason above names it): Square off all closes the whole trade, sold options first; Details closes one option. HapieCoin sends no order to close it by itself. Until that is done this mandate cannot be resumed, and you are reminded by email. Afterwards resume it here: it does not resume by itself.</p> : null}
       {view !== "ended" ? <p className="text-muted-foreground">Pausing or ending stops new live entries. Open trades keep their exits.</p> : null}

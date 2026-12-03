@@ -3118,5 +3118,41 @@
     "how": "From the moment a live trade is marked \"Exit incomplete\" its owner is reminded by email, and by Telegram when linked, whatever channels the rule itself had: when it is marked (two minutes after the fire), about fifteen minutes after the fire, then every hour, until the trade is closed. Each reminder names the trade, the options still open, what the rule wrote, that HapieCoin sends no order to close them, and that the mandate is paused when there is one. A send that fails is logged and the next reminder still comes",
     "evidence": "ADR-160 (3 Dec 2026): apps/api/src/exit-attention.ts (nextReminderAt, the reminder), apps/api/src/main.ts (the periodic pass, every 30 seconds); tests: apps/api/src/exit-attention.test.ts HC-TR-320",
     "test": "integration (API, fake exchange)"
+  },
+  {
+    "id": "HC-TR-321",
+    "route": "/admin/autopilot-strategies",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The admin's list says when an approval for live no longer stands, and why",
+    "how": "A saved strategy on paper whose row still carries an approval, but which can no longer trade live (for instance a stop on one sold option alone, added to the rules after the approval), reads \"Does not stand\" under \"Approved for live\", with the reason in the words a signing is refused with, and says that nothing is entered live and no mandate can be signed. The approval is not withdrawn by the system: that stays the approver's action under Approval",
+    "evidence": "ADR-161 (3 Dec 2026): apps/api/src/autopilot-saved.ts (toSaved, liveRefusalOf), packages/schema/src/autopilot-saved.ts (liveRefusal), apps/web/src/components/admin/AutopilotStrategiesAdmin.tsx; tests: apps/api/src/autopilot-mandate.test.ts HC-TR-321, apps/web/src/components/admin/autopilot-strategies.test.tsx HC-TR-321",
+    "test": "integration (API) + component (web)"
+  },
+  {
+    "id": "HC-TR-322",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A mandate that does not stand gives the reason",
+    "how": "A mandate that has not ended and under which no new live entry would be taken says why, in the server's own words: the strategy is not approved for live, its stop closes one sold option alone, its loss is not limited, an exit of it runs on paper only, its settings cannot be read, or it is no longer the trader's to use. A paused mandate shows it beside its pause reason. A mandate that stands or has ended carries no such reason",
+    "evidence": "ADR-161 (3 Dec 2026): apps/api/src/autopilot-mandate.ts (toMandate, standingReason), packages/schema/src/autopilot-mandate.ts, apps/web/src/components/autopilot/MandateLine.tsx; tests: apps/api/src/autopilot-mandate.test.ts HC-TR-322, apps/web/src/components/autopilot/autopilot-mandate.test.tsx HC-TR-322",
+    "test": "integration (API) + component (web)"
+  },
+  {
+    "id": "HC-TR-323",
+    "route": "/admin/autopilot-strategies",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The strategy editor says a stop on each sold option keeps the strategy on paper",
+    "how": "While a positive stop on each sold option is typed in the editor, a line under \"When to exit\" says the strategy then trades on paper only and can never be approved for live, because the stop closes one sold option alone and keeps the rest open. The line goes when the field is cleared",
+    "evidence": "ADR-161 (3 Dec 2026): apps/web/src/components/admin/AutopilotStrategyDialog.tsx; test: apps/web/src/components/admin/autopilot-strategies.test.tsx HC-TR-323",
+    "test": "component (web)"
   }
 ]
