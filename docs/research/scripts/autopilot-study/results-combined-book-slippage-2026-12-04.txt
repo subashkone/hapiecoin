@@ -1,0 +1,44 @@
+## The combined book WITH SLIPPAGE: 119 days (2026-08-08 .. 2026-12-04); evenings after a 3 % day: BTC 18, ETH 25; the crash trade traded on 96 days
+   -- single strategies, 100 lots a leg
+                                                                     mean  win   worst worst 3d worst 7d drawdown   total tot/dd m/wrst  half 1  half 2
+   BTC stop at double                                               +5.58  45%   -84.6   -163.6   -164.2   -170.1    +664    3.9  0.066    +303    +361
+   BTC stop at triple (the plain strangle)                          +8.98  63%  -108.3   -179.7   -167.3   -197.7   +1069    5.4  0.083    +634    +435
+   BTC 2 % after a 3 % day, stop at triple (widen)                  +8.65  64%   -75.8   -108.7   -100.0   -137.4   +1029    7.5  0.114    +585    +444
+   BTC stop at double after a 3 % day, else triple (switch)        +10.01  59%   -64.7   -100.2    -83.5   -124.5   +1191    9.6  0.155    +631    +560
+   BTC 2 % and stop at double after a 3 % day, else 1 % triple      +8.71  58%   -64.7    -97.9    -83.5   -116.3   +1036    8.9  0.135    +580    +457
+   BTC crash trade (wings, stop at triple), 100 lots                +8.62  50%   -95.0   -131.1   -180.6   -208.7   +1025    4.9  0.091    +370    +656
+   ETH stop at double                                               +2.11  43%   -50.8    -67.9   -103.0   -105.9    +252    2.4  0.042    +130    +122
+   ETH stop at triple                                               +3.44  59%   -50.8   -123.4   -111.6   -123.4    +409    3.3  0.068    +209    +200
+   ETH widen                                                        +3.30  60%   -45.5    -91.4    -79.6    -91.4    +393    4.3  0.073    +191    +202
+   ETH switch                                                       +2.60  53%   -50.8    -67.9    -74.2   -165.8    +310    1.9  0.051    +119    +191
+   ETH 2 % and stop at double after a 3 % day, else 1 % triple      +3.04  55%   -45.5    -54.2    -56.2    -97.9    +362    3.7  0.067    +157    +205
+   -- books (sums by day)
+                                                                     mean  win   worst worst 3d worst 7d drawdown   total tot/dd m/wrst  half 1  half 2
+   the book as proposed: BTC stop 2x + BTC widen + 0.25 crash + ETH widen + ETH stop 2x  +21.79  61%  -148.5   -247.7   -278.4   -291.1   +2593    8.9  0.147   +1301   +1293
+   lean: BTC widen + 0.25 crash + ETH widen                        +14.10  64%   -99.8   -141.7   -123.2   -186.0   +1678    9.0  0.141    +868    +810
+   lean without the crash trade: BTC widen + ETH widen             +11.95  65%   -96.8   -176.9   -159.7   -200.7   +1422    7.1  0.123    +776    +646
+   defensive: BTC stop 2x + 0.25 crash + ETH stop 2x                +9.85  55%   -93.0   -174.3   -199.4   -199.4   +1172    5.9  0.106    +525    +647
+   switch: BTC switch + 0.25 crash + ETH switch                    +14.76  61%   -99.8    -97.7   -135.3   -198.6   +1757    8.8  0.148    +842    +915
+   widen with the stop at double after a move: BTC + 0.25 crash + ETH  +13.90  61%   -99.8    -87.4   -121.5   -184.8   +1655    9.0  0.139    +829    +825
+   yardstick: BTC stop 3x + ETH stop 3x                            +12.42  65%  -137.7   -252.7   -229.9   -269.9   +1478    5.5  0.090    +843    +635
+
+   -- by week: 15 weeks ending on a Friday expiry (2026-08-14 .. 2026-11-20)
+                                                                      mean  win    worst drawdown   total
+   Friday weeklies alone, take half (BTC + ETH)                      +44.4  87%   -162.5   -162.5    +667
+   Friday weeklies alone, stop at triple (BTC + ETH)                 +36.3  60%   -162.5   -326.7    +544
+   the book as proposed: BTC stop 2x + BTC widen + 0.25 crash + E   +176.8  80%   -177.9   -177.9   +2652
+      + the Friday weeklies, take half                              +221.3  87%   -151.7   -151.7   +3319
+   lean: BTC widen + 0.25 crash + ETH widen                         +111.1  87%   -100.3   -100.3   +1667
+      + the Friday weeklies, take half                              +155.6  87%    -74.0    -74.0   +2334
+   lean without the crash trade: BTC widen + ETH widen              +101.3  80%   -136.5   -136.5   +1520
+      + the Friday weeklies, take half                              +145.8  87%   -110.4   -110.4   +2187
+   defensive: BTC stop 2x + 0.25 crash + ETH stop 2x                 +75.5  80%    -41.4    -77.7   +1132
+      + the Friday weeklies, take half                              +119.9  87%    -51.9    -51.9   +1799
+   switch: BTC switch + 0.25 crash + ETH switch                     +114.5  80%   -124.5   -124.5   +1717
+      + the Friday weeklies, take half                              +158.9  93%    -63.8    -63.8   +2384
+   widen with the stop at double after a move: BTC + 0.25 crash +   +106.2  87%   -110.7   -110.7   +1593
+      + the Friday weeklies, take half                              +150.6  93%    -50.0    -50.0   +2260
+   yardstick: BTC stop 3x + ETH stop 3x                             +111.8  87%   -229.9   -229.9   +1676
+      + the Friday weeklies, take half                              +156.2  87%   -203.8   -203.8   +2343
+   rows: 34
+
