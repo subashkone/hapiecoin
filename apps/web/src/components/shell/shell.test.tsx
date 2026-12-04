@@ -22,6 +22,8 @@ describe("HC-SH-143 Autopilot in the palette", () => {
   it("HC-SH-143 a signed-in trader has an Autopilot command that opens its screen; a visitor has none", () => {
     const navigate = vi.fn();
     expect(buildCommands({ loggedIn: false, navigate, toggleTheme: vi.fn() }).find((c) => c.id === "nav:autopilot")).toBeUndefined();
+    // HC-SH-148: no Autopilot entry under a plan without Autopilot
+    expect(buildCommands({ loggedIn: true, navigate, toggleTheme: vi.fn(), autopilot: false }).find((c) => c.id === "nav:autopilot")).toBeUndefined();
     buildCommands({ loggedIn: true, navigate, toggleTheme: vi.fn() }).find((c) => c.id === "nav:autopilot")!.run();
     expect(navigate).toHaveBeenCalledWith("/autopilot");
   });

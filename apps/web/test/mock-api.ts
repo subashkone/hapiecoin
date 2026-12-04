@@ -763,7 +763,13 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const saved = state.savedStrategies.filter((x) => savedUsable(acc, x) || ((x.stage === "paper" || x.stage === "retired") && traded.has(x.id))).map((x) => ({ id: x.id, version: x.version, name: x.name, summary: x.summary, definition: x.definition, backtest: x.backtest, usable: savedUsable(acc, x) }));
     // ADR-149: a card says a mandate could be signed for it; the view says whether this server enters live trades (each only when true, as the server sends them)
     const cards = saved.map((card) => (liveOpen(acc, state.savedStrategies.find((x) => x.id === card.id)!) ? { ...card, liveOpen: true } : card));
-    return { ...acc.autopilot, ...(cards.length > 0 ? { saved: cards } : {}), ...(state.autopilotLive ? { liveAvailable: true } : {}) };
+    const plan = autopilotPlanOf(acc);
+    return { ...acc.autopilot, ...(cards.length > 0 ? { saved: cards } : {}), ...(state.autopilotLive ? { liveAvailable: true } : {}), ...(plan.included ? {} : { included: false }), ...(plan.ids === null ? {} : { planPlaybookIds: plan.ids }) };
+  };
+  /** ADR-163: what the trader's plan says of Autopilot. An admin, and a trader with no plan at all, are not restricted. */
+  const autopilotPlanOf = (acc: Account): { included: boolean; ids: string[] | null } => {
+    const plan = acc.user.role === "admin" ? undefined : entitlementsOf(acc).plan;
+    return { included: plan?.autopilotEnabled !== false, ids: plan?.autopilotPlaybookIds ?? null };
   };
   v1.get("/autopilot", (c) => c.json(autopilotViewOf(current(c)!)));
   v1.get("/autopilot/results", (c) => c.json(current(c)!.autopilotResults));
@@ -841,9 +847,14 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     // a saved strategy counts while this trader may use it; one they may not is dropped, not refused (as the API does)
     const isSaved = (id: string) => id.startsWith("sv_");
     const usable = (id: string) => state.savedStrategies.some((x) => x.id === id && savedUsable(acc, x));
-    const kept = parsed.data.strategies.filter((s) => !isSaved(s.playbookId) || usable(s.playbookId));
-    const bad = kept.find((s) => !isSaved(s.playbookId) && (!AUTOPILOT_PLAYBOOKS.some((p) => p.id === s.playbookId) || (s.exit === "own" && !clock(s.playbookId))));
+    // ADR-163: Autopilot is not switched on under a plan without it; a built-in strategy outside the plan is dropped
+    const plan = autopilotPlanOf(acc);
+    if (parsed.data.enabled && !plan.included && !acc.autopilot.settings.enabled) return err(c, 400, "BAD_REQUEST", "Autopilot is not part of your plan");
+    const inPlan = (id: string) => plan.ids === null || plan.ids.includes(id);
+    // (as the API: an unknown strategy or a wrong exit is refused whatever the plan says; then the plan drops its own)
+    const bad = parsed.data.strategies.find((s) => !isSaved(s.playbookId) && (!AUTOPILOT_PLAYBOOKS.some((p) => p.id === s.playbookId) || (s.exit === "own" && !clock(s.playbookId))));
     if (bad) return err(c, 400, "BAD_REQUEST", `${bad.playbookId} is not a playbook Autopilot can trade`);
+    const kept = parsed.data.strategies.filter((s) => (isSaved(s.playbookId) ? usable(s.playbookId) : inPlan(s.playbookId)));
     // ADR-112: a playbook entered by the clock runs on its own exits, whatever was sent; a saved one is always such
     acc.autopilot = { ...acc.autopilot, settings: { ...parsed.data, strategies: kept.map((s) => (isSaved(s.playbookId) || clock(s.playbookId) ? { ...s, exit: "own" as const } : s)) } };
     return c.json(autopilotViewOf(acc));
@@ -2313,6 +2324,8 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     return c.json(subscriptionView(acc));
   });
   const adminOnly = (c: Context): Response | null => (current(c)!.user.role === "admin" ? null : err(c, 403, "FORBIDDEN", "Admin only"));
+  /** ADR-163: a plan names built-in strategies only; an id it already holds may stay. */
+  const notBuiltIn = (ids: readonly string[] | null | undefined, held: readonly string[] | null | undefined): string | undefined => ids?.find((x) => !AUTOPILOT_PLAYBOOKS.some((p) => p.id === x) && !(held ?? []).includes(x));
   v1.get("/admin/plans", (c) => adminOnly(c) ?? c.json({ items: [...state.plans].sort((a, b) => a.sortOrder - b.sortOrder) }));
   v1.post("/admin/plans", async (c) => {
     const denied = adminOnly(c);
@@ -2321,6 +2334,8 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     if (!body.name) return err(c, 400, "VALIDATION", "Plan name is required");
     if (state.plans.some((p) => p.name.toLowerCase() === body.name.toLowerCase())) return err(c, 409, "CONFLICT", `A plan named ${body.name} already exists`);
     const at = nowIso();
+    const stranger = notBuiltIn(body.autopilotPlaybookIds, null);
+    if (stranger !== undefined) return err(c, 400, "BAD_REQUEST", `${stranger} is not a built-in Autopilot strategy`);
     const plan: Plan = { id: id("pln"), ...body, createdAt: at, updatedAt: at };
     state.plans.push(plan);
     return c.json(plan, 201);
@@ -2331,6 +2346,8 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const plan = planOf(c.req.param("id"));
     if (!plan) return err(c, 404, "NOT_FOUND", "Plan not found");
     const body = await c.req.json<Partial<Plan>>();
+    const stranger = notBuiltIn(body.autopilotPlaybookIds, plan.autopilotPlaybookIds);
+    if (stranger !== undefined) return err(c, 400, "BAD_REQUEST", `${stranger} is not a built-in Autopilot strategy`);
     Object.assign(plan, body, { updatedAt: nowIso() });
     return c.json(plan);
   });

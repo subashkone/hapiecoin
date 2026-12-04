@@ -1291,5 +1291,16 @@
     "how": "Pausing the live prices from the header lasts until the page is loaded again. Every load opens the feed, and the control, the chain and the Autopilot price bar then say what the feed is doing; a pause an older browser remembered is dropped",
     "evidence": "ADR-162 (3 Dec 2026): apps/web/src/lib/store.ts (partialize, merge); test: apps/web/src/lib/store.test.ts HC-SH-147",
     "test": "unit (web store)"
+  },
+  {
+    "route": "/autopilot",
+    "screen": "Shared chrome · routes",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "No Autopilot tab or palette entry under a plan without Autopilot",
+    "how": "A trader whose plan does not include Autopilot has no Autopilot tab in the header and no Autopilot entry in the command palette. An admin always has both. The status bar's Autopilot item still opens the screen",
+    "evidence": "ADR-164 (3 Dec 2026): apps/web/src/lib/api/billing.ts (useAutopilotInPlan), apps/web/src/components/header/AppHeader.tsx, apps/web/src/components/shell/CommandPalette.tsx; test: apps/web/src/components/header/AppHeader.test.tsx HC-SH-148, apps/web/src/components/shell/shell.test.tsx HC-SH-148",
+    "test": "unit (Vitest)"
   }
 ]

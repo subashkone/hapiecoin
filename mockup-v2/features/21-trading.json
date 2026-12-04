@@ -3202,5 +3202,41 @@
     "how": "Autopilot cannot be switched on under a plan without it and can always be switched off. A built-in strategy outside the plan is dropped from the saved settings without an error; an unknown one is still refused. The trader's view says what the plan leaves out only when it leaves something out. The plan editor's save keeps the two fields when it leaves them out and refuses an id that is not a built-in strategy",
     "evidence": "ADR-163 (3 Dec 2026): apps/api/src/entitlements.ts, apps/api/src/autopilot.ts, apps/api/src/routes/billing.ts; test: apps/api/src/autopilot-plan.test.ts HC-TR-327",
     "test": "api integration"
+  },
+  {
+    "id": "HC-TR-328",
+    "route": "/admin/plans",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The plan dialog has an Autopilot part: the switch and the built-in strategies",
+    "how": "In Admin, Subscription Plans, a plan's dialog says whether the plan includes Autopilot and which built-in strategies it names, with a filter by expiry, coin and name, \"Tick all shown\" and \"Clear all shown\". A plan that never had a selection says it includes every strategy until one is saved; the table shows what each plan has",
+    "evidence": "ADR-164 (3 Dec 2026): apps/web/src/components/admin/PlanAutopilot.tsx, PlansAdmin.tsx, apps/web/src/lib/strategy/autopilot-catalogue.ts, apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/components/admin/plan-autopilot.test.tsx HC-TR-328",
+    "test": "unit (web component)"
+  },
+  {
+    "id": "HC-TR-329",
+    "route": "/admin/plans",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Your strategies are ticked on the plan as well",
+    "how": "The dialog's second tab lists the strategies the admin published. A tick gives the strategy to the plan and an untick takes it away, by changing the strategy's own \"Who can use it\" list. A strategy for named users or admins only, or one whose only plan is this one, is shown with the reason and cannot be changed here",
+    "evidence": "ADR-164 (3 Dec 2026): apps/web/src/components/admin/PlanAutopilot.tsx, PlansAdmin.tsx, apps/web/src/lib/strategy/autopilot-catalogue.ts, apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/components/admin/plan-autopilot.test.tsx HC-TR-329",
+    "test": "unit (web component)"
+  },
+  {
+    "id": "HC-TR-330",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The trader's Autopilot screen follows the plan",
+    "how": "The screen lists the built-in strategies the trader's plan names. Under a plan without Autopilot it says so, offers no strategy and cannot be switched on; it can be switched off, and open trades can still be watched and stopped",
+    "evidence": "ADR-164 (3 Dec 2026): apps/web/src/components/admin/PlanAutopilot.tsx, PlansAdmin.tsx, apps/web/src/lib/strategy/autopilot-catalogue.ts, apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/components/admin/plan-autopilot.test.tsx HC-TR-330",
+    "test": "unit (web component)"
   }
 ]

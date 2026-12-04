@@ -180,6 +180,32 @@ describe("HC-SH-015..021 default header", () => {
     expect(within(nav).getByText("Market Analytics").getAttribute("href")).toBe("/analytics");
     expect(within(nav).getByText("Home")).toBeTruthy();
   });
+  it("HC-SH-148 the Autopilot tab is left out under a plan without Autopilot, and kept for an admin", async () => {
+    // a visitor's header does not read a plan
+    const visitor = renderWithProviders(<AppHeader variant="default" initialUser={null} />);
+    await waitFor(() => expect(mock.calls.some((c) => c.url.endsWith("/v1/me"))).toBe(true));
+    expect(mock.calls.some((c) => c.url.endsWith("/v1/subscription"))).toBe(false);
+    visitor.unmount();
+    mock.loginAs(user.email);
+    Object.assign(mock.state.plans.find((p) => p.id === "pln_elite")!, { autopilotEnabled: false });
+    const plain = renderWithProviders(<AppHeader variant="default" initialUser={user} />);
+    const nav = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(nav).getByText("Autopilot")).toBeTruthy(); // until the plan is read it counts as included
+    await waitFor(() => expect(within(nav).queryByText("Autopilot")).toBeNull());
+    expect(within(nav).getByText("Desk")).toBeTruthy();
+    plain.unmount();
+    const plansRead = () => mock.calls.filter((c) => c.url.endsWith("/v1/subscription")).length;
+    const before = plansRead();
+    expect(before).toBeGreaterThan(0);
+    // an admin always has the tab, and the header does not read the plan for one
+    mock.loginAs("boss@example.com", { role: "admin" });
+    const admin = renderWithProviders(<AppHeader variant="default" initialUser={{ ...user, email: "boss@example.com", role: "admin" }} />);
+    await waitFor(() => expect(screen.getByTestId("admin-chip")).toBeTruthy());
+    await waitFor(() => expect(mock.calls.some((c) => c.url.endsWith("/v1/settings"))).toBe(true));
+    expect(within(screen.getByRole("navigation", { name: "Primary" })).getByText("Autopilot")).toBeTruthy();
+    expect(plansRead()).toBe(before);
+    admin.unmount();
+  });
   it("HC-SH-021 shows Home / Market Analytics and Sign In when logged out", async () => {
     pathnameMock.value = "/";
     renderWithProviders(<AppHeader variant="default" initialUser={null} />);

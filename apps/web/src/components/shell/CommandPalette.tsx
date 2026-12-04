@@ -15,6 +15,7 @@ import {
 } from "@hapiecoin/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useAutopilotInPlan } from "@/lib/api/billing";
 import { useSettings, useUpdateSettings } from "@/lib/api/queries";
 import { greeksShown, setGreeks } from "@/lib/chain/layout";
 import { useExpiries } from "@/lib/chain/useExpiries";
@@ -34,6 +35,8 @@ export function buildCommands(opts: {
   referralCode?: string | null;
   /** Admin role: adds the seven "Admin: …" navigation commands (HC-AD-091). */
   admin?: boolean;
+  /** HC-SH-148: false under a plan without Autopilot, and the Autopilot entry is left out. */
+  autopilot?: boolean;
   /** Listed expiries of the workspace asset → "Switch expiry → <date>" per expiry (HC-WS-069). */
   expiries?: readonly string[];
   /** Template names → "Load template → <name>" per template (HC-WS-069, HC-TR-140). */
@@ -56,7 +59,7 @@ export function buildCommands(opts: {
   if (opts.loggedIn) {
     list.push(
       nav("nav:desk", "/desk", "Desk", ["options chain", "builder", "payoff"]),
-      nav("nav:autopilot", "/autopilot", "Autopilot: paper trades it opens by itself", ["auto", "automatic", "algo", "playbook", "bot"]),
+      ...(opts.autopilot === false ? [] : [nav("nav:autopilot", "/autopilot", "Autopilot: paper trades it opens by itself", ["auto", "automatic", "algo", "playbook", "bot"])]),
       nav("nav:screener", "/desk?tab=screener", "Options screener", ["screener", "premium per day", "iv", "skew", "delta", "scan"]), // HC-WS-112
       nav("nav:analytics-hub", "/analytics/hub", "Analytics: Markets Hub", ["analytics", "markets", "open interest", "hub"]),
       nav("nav:analytics-overview", "/analytics/overview", "Analytics: Futures overview", ["analytics", "futures", "long short", "fear greed"]),
@@ -430,15 +433,16 @@ export function CommandPalette({ loggedIn, referralCode = null, admin = false }:
   const update = useUpdateSettings();
   const currency = settings?.currency;
   const registered = useSyncExternalStore(subscribeCommands, listRegistered, listRegistered);
+  const autopilot = useAutopilotInPlan(loggedIn ? { role: admin ? "admin" : "user" } : null);
   const commands = useMemo(() => {
     const setCurrency = settings ? (c: "USD" | "INR") => update.mutate({ ...settings, currency: c }, { onSuccess: () => toast.success("Display currency", { description: c }) }) : undefined;
-    const base = buildCommands({ loggedIn, navigate: (p) => router.push(p), toggleTheme, toggleDensity, referralCode, admin, expiries: loggedIn ? expiries : [], templates: loggedIn ? templates : [], ...(currency ? { currency } : {}), ...(setCurrency ? { setCurrency } : {}) });
+    const base = buildCommands({ loggedIn, navigate: (p) => router.push(p), toggleTheme, toggleDensity, referralCode, admin, autopilot, expiries: loggedIn ? expiries : [], templates: loggedIn ? templates : [], ...(currency ? { currency } : {}), ...(setCurrency ? { setCurrency } : {}) });
     const all = [...base, ...registered].sort((a, b) => groupOrder(a.group) - groupOrder(b.group));
     // HC-SH-087 the last commands run lead the list, as their own group
     const recents = recent.map((id) => all.find((c) => c.id === id)).filter((c): c is PaletteCommand => c !== undefined).map((c) => ({ ...c, id: `recent:${c.id}`, group: "Recent" as const }));
     return [...recents, ...all];
     // `settings` stands in for the currency and the setter; `update` is stable
-  }, [admin, loggedIn, referralCode, router, toggleTheme, toggleDensity, expiries, templates, settings, registered, recent, currency]);
+  }, [admin, autopilot, loggedIn, referralCode, router, toggleTheme, toggleDensity, expiries, templates, settings, registered, recent, currency]);
   const items = useMemo(() => filterCommands(commands, query), [commands, query]);
 
   useEffect(() => {

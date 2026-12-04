@@ -144,7 +144,9 @@ export function AutopilotPage() {
   const runs = view.data?.runs ?? NONE;
   // the built-in strategies (never the control), the ones entered by the clock (ADR-112), and beside them the saved
   // ones the server says this trader may use (ADR-142, HC-TR-279)
-  const catalogue = useMemo(() => catalogueOf(view.data?.saved), [view.data?.saved]);
+  const catalogue = useMemo(() => catalogueOf(view.data?.saved, { included: view.data?.included, planPlaybookIds: view.data?.planPlaybookIds }), [view.data?.saved, view.data?.included, view.data?.planPlaybookIds]);
+  // HC-TR-330 (ADR-163): the trader's plan has no Autopilot. Nothing new is entered; what is open is still shown and stopped here.
+  const notInPlan = view.data?.included === false;
   // HC-TR-308, HC-TR-309 (ADR-149): the trader's mandates for live Autopilot, and whether this server enters live trades
   // at all. Always read: a mandate outlives its strategy's place in the list (a retired version, a trader taken out of
   // its audience), and it must still be seen and stopped.
@@ -302,12 +304,20 @@ export function AutopilotPage() {
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={settings.enabled} disabled={save.isPending} onCheckedChange={(on) => update({ ...settings, enabled: on }, on ? "Autopilot is on" : "Autopilot is paused: no new entries")} aria-label="Autopilot" data-testid="autopilot-enabled" />
+            <Switch checked={settings.enabled} disabled={save.isPending || (notInPlan && !settings.enabled)} onCheckedChange={(on) => update({ ...settings, enabled: on }, on ? "Autopilot is on" : "Autopilot is paused: no new entries")} aria-label="Autopilot" data-testid="autopilot-enabled" />
             <span>{settings.enabled ? "On" : "Off: no new entries"}</span>
           </label>
           <Button size="sm" variant="destructive" onClick={() => { setNotClosed([]); setStopAll(true); }} disabled={!settings.enabled && open.length === 0} data-testid="autopilot-stop-all">Stop everything</Button>
         </div>
       </div>
+
+      {notInPlan ? (
+        <p className="rounded border border-border px-3 py-2 text-xs" role="status" data-testid="autopilot-not-in-plan">
+          Autopilot is not part of your plan, so it enters no new trade. A trade that is already open keeps its exits, and you can stop it here. <a href="/plans" className="underline">See the plans</a>
+        </p>
+      ) : TRADABLE.length === 0 ? (
+        <p className="rounded border border-border px-3 py-2 text-xs" role="status" data-testid="autopilot-no-strategy">Your plan names no Autopilot strategy yet, so there is nothing to switch on.</p>
+      ) : null}
 
       {mandates.isError ? (
         <p className="rounded border border-warning bg-warning/5 px-4 py-2 text-xs" role="alert" data-testid="autopilot-mandates-error">Your mandates for live Autopilot could not be read just now, so this screen cannot say whether any strategy trades live for you. It tries again by itself.</p>
@@ -375,7 +385,7 @@ export function AutopilotPage() {
             <h2 className="text-sm">Running now</h2>
             {rated.length > 1 ? <p className="text-xs text-muted-foreground" data-testid="autopilot-running-order">What needs attention comes first: no live price, then close to a stop, then losing; within each, the largest loss first.</p> : null}
           </div>
-          {open.length === 0 ? <EmptyState title="No Autopilot trade is open" description={settings.enabled ? "It enters when a strategy you switched on meets its conditions." : "Switch Autopilot on to let it enter."} className="py-4" /> : null}
+          {open.length === 0 ? <EmptyState title="No Autopilot trade is open" description={notInPlan ? "Autopilot is not part of your plan." : settings.enabled ? "It enters when a strategy you switched on meets its conditions." : "Switch Autopilot on to let it enter."} className="py-4" /> : null}
           {open.length > 0 && openShown.length === 0 ? <p className="text-xs text-muted-foreground" data-testid="autopilot-running-none">No open trade in this selection ({open.length} open in all).</p> : null}
           {rated.length > 0 ? (
             <div className="rounded border border-border" onPointerEnter={() => setHeld(sorted.map((r) => r.s.id))} onPointerLeave={() => setHeld(null)} data-testid="autopilot-running-table" data-held={holding}>
