@@ -2103,3 +2103,83 @@ describe("HC-TR-313 the BTC daily strangle with wings and a stop at triple (ADR-
     expect(Number(held!.realizedPnl)).toBeCloseTo(-2 * (Number(call.price) + Number(put2.price)) * 0.1, 1);
   });
 });
+
+describe("HC-TR-332 the evening strangle that sells further out after a big day (ADR-165)", () => {
+  it("HC-TR-332 without the spot of 24 hours earlier it sells 1 % away as usual; after a move beyond 3 % it sells 2 % away; after a smaller move 1 %; with no price at the wider strikes it places nothing; a plain strangle beside it is untouched", async () => {
+    const me = await t.signUp("autopilot-widen@hapiecoin.test");
+    const id = ((await (await t.request("/v1/me", { cookie: me.cookie })).json()) as { id: string }).id;
+    const PB = "evening-strangle-widen";
+    const PLAIN = "evening-strangle-close";
+    expect(autopilotPlaybookById(PB)!.clock).toMatchObject({ legStop: 3, moveWiden: { hours: 24, pct: 3, sold: 2 } });
+    await put({ enabled: true, strategies: [{ playbookId: PB, exit: "own" }, { playbookId: PLAIN, exit: "own" }] }, me.cookie);
+    // strikes every 200 around `centre`, `reach` steps each way
+    const market = (ts: number, spot: number, expiries: readonly string[], centre: number, reach: number): MarketSource => {
+      const products: Instrument[] = [];
+      const quotes: Quote[] = [];
+      for (const e of expiries)
+        for (let i = -reach; i <= reach; i++) {
+          const k = centre + i * 200;
+          const code = e.slice(8, 10) + e.slice(5, 7) + e.slice(2, 4);
+          const tv = 600 * Math.exp(-Math.abs(k - spot) / 900);
+          for (const [kind, letter, intrinsic] of [["call", "C", Math.max(spot - k, 0)], ["put", "P", Math.max(k - spot, 0)]] as const) {
+            const symbol = `${letter}-BTC-${k}-${code}`;
+            products.push(inst(symbol, kind, k, e));
+            quotes.push({ instrumentId: `delta_india:${symbol}`, ts, mark: (intrinsic + tv).toFixed(2), oi: "1", spot: String(spot), markIv: 0.5 });
+          }
+        }
+      return { venue: "delta_india", products: () => Promise.resolve(products), tickers: (u) => Promise.resolve(u === "BTC" ? quotes : []) };
+    };
+    // one pass a day at 21:35 IST in January 2030, on the next day's expiry
+    const evening = (day: number) => Date.UTC(2030, 0, day, 16, 5, 0);
+    const iso = (day: number) => `2030-01-${String(day).padStart(2, "0")}`;
+    const pass = async (day: number, spot: number, centre = 83_200, reach = 40) => {
+      const at = evening(day);
+      await snapshotOnce(t.deps, market(at - MIN, spot, [iso(day + 1), iso(day + 2)], centre, reach), () => at - MIN);
+      return runAutopilot(deps(at, { maxOpen: undefined }), ["delta_india"]);
+    };
+    const mine = (pb: string) => t.db.select().from(strategies).where(and(eq(strategies.userId, id), eq(strategies.autopilotPlaybookId, pb))).orderBy(asc(strategies.startedAt));
+    const runs = async (pb: string) => (await view(me.cookie)).runs.filter((r) => r.playbookId === pb);
+    const last = async (pb: string) => {
+      const all = await mine(pb);
+      const s = all[all.length - 1]!;
+      const legs = await t.db.select().from(strategyLegs).where(eq(strategyLegs.strategyId, s.id)).orderBy(asc(strategyLegs.position));
+      const rules = await t.db.select().from(strategyRules).where(eq(strategyRules.strategyId, s.id));
+      const out = { n: all.length, legs: legs.map((l) => `${l.side} ${l.kind} ${l.strike} ${l.expiry} x${l.lots}`), rules: rules.map((r) => `${r.kind} ${r.trigger} ${r.value}`), mode: s.tradingMode };
+      // yesterday's trade has settled by the next evening: out of the way of the next entry
+      await t.db.update(strategies).set({ status: "archived", closedAt: new Date(s.startedAt!.getTime() + 20 * 60 * MIN) }).where(eq(strategies.id, s.id));
+      return out;
+    };
+
+    // 10 January: no snapshot from the evening of the 9th: the usual 1 % (82,368 and 84,032, nearest listed 82,400 and 84,000)
+    await pass(10, 83_200);
+    expect(await last(PB)).toEqual({ n: 1, legs: ["sell put 82400 2030-01-11 x100", "sell call 84000 2030-01-11 x100"], rules: ["leg_stop multiple 3", "leg_stop multiple 3"], mode: "paper" });
+    expect((await runs(PB))[0]).toMatchObject({ kind: "entered" });
+    expect((await runs(PB))[0]!.detail.move).toBeUndefined();
+    await last(PLAIN);
+
+    // 11 January: 86,000 against 83,200 is +3.37 %: 2 % away (84,280 and 87,720, nearest listed 84,200 and 87,800), still paper, the same stops
+    await pass(11, 86_000);
+    expect((await runs(PB))[0]!.detail.move).toEqual({ pct: "3.37", side: "both", widenedTo: 2 });
+    expect(await last(PB)).toEqual({ n: 2, legs: ["sell put 84200 2030-01-12 x100", "sell call 87800 2030-01-12 x100"], rules: ["leg_stop multiple 3", "leg_stop multiple 3"], mode: "paper" });
+    // the plain strangle beside it, 0.5 % away, on the same pass: its own strikes and no word of a move
+    expect(await last(PLAIN)).toMatchObject({ n: 2, legs: ["sell put 85600 2030-01-12 x100", "sell call 86400 2030-01-12 x100"] });
+    expect((await runs(PLAIN))[0]!.detail.move).toBeUndefined();
+
+    // 12 January: 84,000 against 86,000 is -2.33 %, not beyond 3 %: 1 % away (83,160 and 84,840, nearest listed 83,200 and 84,800)
+    await pass(12, 84_000);
+    expect((await runs(PB))[0]!.detail.move).toEqual({ pct: "-2.33", side: "both" });
+    expect(await last(PB)).toMatchObject({ n: 3, legs: ["sell put 83200 2030-01-13 x100", "sell call 84800 2030-01-13 x100"] });
+    await last(PLAIN);
+
+    // 13 January: 81,000 against 84,000 is -3.57 %, and the listed strikes end 1,000 either side of the spot: 2 % away
+    // (79,380 and 82,620) is past the ladder, so nothing is placed that evening; the plain one has its strikes and trades
+    await pass(13, 81_000, 81_000, 5);
+    expect(await mine(PB)).toHaveLength(3);
+    expect((await runs(PB))[0]).toMatchObject({ kind: "skipped", reason: "After a large move over 24 hours it sells further out, and those strikes are not listed or have no price: no trade this evening" });
+    expect(skipText("noWide")).toContain("no trade this evening");
+    expect(await last(PLAIN)).toMatchObject({ n: 4, legs: ["sell put 80600 2030-01-14 x100", "sell call 81400 2030-01-14 x100"] });
+
+    // what was written is what the screen can read
+    expect((await t.request("/v1/autopilot", { cookie: me.cookie })).status).toBe(200);
+  });
+});

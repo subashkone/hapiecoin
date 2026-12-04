@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 218 traced features on 35 screens; 218 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 221 traced features on 35 screens; 221 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -140,6 +140,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-328 | The plan dialog has an Autopilot part: the switch and the built-in strategies | In Admin, Subscription Plans, a plan's dialog says whether the plan includes Autopilot and which built-in strategies it names, with a filter by expiry, coin and name, "Tick all shown" and "Clear all shown". A plan that never had a selection says it includes every strategy until one is saved; the table shows what each plan has | built | unit (web component) |
 | HC-TR-329 | Your strategies are ticked on the plan as well | The dialog's second tab lists the strategies the admin published. A tick gives the strategy to the plan and an untick takes it away, by changing the strategy's own "Who can use it" list. A strategy for named users or admins only, or one whose only plan is this one, is shown with the reason and cannot be changed here | built | unit (web component) |
 | HC-TR-330 | The trader's Autopilot screen follows the plan | The screen lists the built-in strategies the trader's plan names. Under a plan without Autopilot it says so, offers no strategy and cannot be switched on; it can be switched off, and open trades can still be watched and stopped | built | unit (web component) |
+| HC-TR-331 | The evening strangle that sells further out after a big day | Two paper strategies, on BTC and ETH: each evening a call and a put 1 % away on the next expiry, each bought back at three times its price; after 24 hours in which the price moved more than 3 % either way they are sold 2 % away instead. They cannot be copied as saved strategies | built | unit (Vitest) |
+| HC-TR-332 | Autopilot enters it: wider after a big day, as usual otherwise | On paper the engine sells 2 % away when the spot is more than 3 % from the spot 24 hours earlier, 1 % away after a smaller move or when it has no earlier spot, and places nothing when the wider strikes have no price. Other strategies on the same pass are untouched | built | integration (API, fake venue) |
+| HC-TR-333 | The log says the move and how far out it sold | The Autopilot log line of such an entry reads the 24-hour move and, when the strikes were widened, "sold 2 % away" | built | unit (web component) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 

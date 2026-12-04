@@ -5,7 +5,7 @@
 // its switch, exits, backtest, paper result and what it is doing now) and the log. The expiry, the coin and the
 // search narrow every view.
 // Paper only. Figures in USD are shown in the trader's display currency.
-import { type Playbook, type PlaybookCadence, playbookCadence } from "@hapiecoin/pricing";
+import { type Playbook, type PlaybookCadence, autopilotPlaybookById, playbookCadence } from "@hapiecoin/pricing";
 import { AUTOPILOT_CHOSEN_EXIT_STYLES, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_EXIT_LABELS, type AutopilotExitStyle, type AutopilotRun, type AutopilotSettings, type Mandate, type PlaybookStatus, type SavedCard, type Strategy } from "@hapiecoin/schema";
 import { Badge, Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Switch, cn, toast } from "@hapiecoin/ui";
 import { useRouter } from "next/navigation";
@@ -653,7 +653,7 @@ export function AutopilotPage() {
                       <td className={cn(TD, "num whitespace-nowrap text-muted-foreground")}>{fmtDateTime(r.at)}</td>
                       <td className={TD}><span className="flex items-center gap-1.5 whitespace-nowrap"><span className="w-3 text-center text-muted-foreground" aria-hidden="true">{KIND_SHAPE[r.kind]}</span><Badge variant={KIND[r.kind].variant}>{KIND[r.kind].label}</Badge>{r.detail.mode === "live" ? <><Badge variant="secondary" className="font-bold" data-testid="autopilot-run-mode" data-mode="live">LIVE</Badge><TradingEnvTag /></> : <Badge variant="outline" data-testid="autopilot-run-mode" data-mode="paper">PAPER</Badge>}</span></td>
                       <td className={cn(TD, "font-medium")}>{nameOf(r.playbookId)} · {r.asset}</td>
-                      <td className={cn(TD, "text-muted-foreground")}>{r.reason}{r.detail.dte !== undefined ? ` · ${r.detail.dte}d to expiry` : ""}{r.kind === "entered" && r.detail.capital ? ` · capital ${fmtMoney(r.detail.capital, money)}` : ""}{r.kind === "entered" && r.detail.move ? ` · ${moveWords(r.asset, r.detail.move)}` : ""}</td>
+                      <td className={cn(TD, "text-muted-foreground")}>{r.reason}{r.detail.dte !== undefined ? ` · ${r.detail.dte}d to expiry` : ""}{r.kind === "entered" && r.detail.capital ? ` · capital ${fmtMoney(r.detail.capital, money)}` : ""}{r.kind === "entered" && r.detail.move ? ` · ${moveWords(r.asset, r.detail.move, autopilotPlaybookById(r.playbookId)?.clock?.moveWiden !== undefined)}` : ""}</td>
                     </tr>
                   ))}
                 </tbody>

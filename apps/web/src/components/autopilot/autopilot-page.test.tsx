@@ -347,8 +347,8 @@ describe("HC-TR-232 the Autopilot screen: by expiry and by coin", () => {
     renderWithProviders(<AutopilotPage />);
     const u = userEvent.setup();
     await waitFor(() => expect(screen.getAllByTestId("autopilot-trade")).toHaveLength(3));
-    expect(screen.getAllByTestId("autopilot-filter-cadence").map((b) => b.textContent)).toEqual([`All · ${TRADABLE.length}`, "Trend · 6", "Daily · 44", "Weekly · 21", "Monthly · 16"]); // HC-TR-311: one more ETH monthly; HC-TR-313: one more BTC daily
-    expect(screen.getAllByTestId("autopilot-filter-coin").map((b) => b.textContent)).toEqual(["All", `BTC · ${TRADABLE.length - 34}`, "ETH · 35", "XAUT · 5"]); // HC-TR-235 and the ones added since: the ETH and XAUT evening strangles, five ETH weekly and five ETH monthly ones of their own
+    expect(screen.getAllByTestId("autopilot-filter-cadence").map((b) => b.textContent)).toEqual([`All · ${TRADABLE.length}`, "Trend · 6", "Daily · 46", "Weekly · 21", "Monthly · 16"]); // HC-TR-311: one more ETH monthly; HC-TR-313: one more BTC daily
+    expect(screen.getAllByTestId("autopilot-filter-coin").map((b) => b.textContent)).toEqual(["All", `BTC · ${TRADABLE.length - 35}`, "ETH · 36", "XAUT · 5"]); // HC-TR-235 and the ones added since: the ETH and XAUT evening strangles, five ETH weekly and five ETH monthly ones of their own
     expect(screen.getByTestId("autopilot-filters").dataset["filtered"]).toBe("false");
     expect(screen.queryByTestId("autopilot-filter-note")).toBeNull();
     expect(screen.getByRole("group", { name: "Expiry" })).toBeTruthy();
@@ -418,7 +418,7 @@ describe("HC-TR-230 the Autopilot screen: the weekly strangles", () => {
     const groups = screen.getAllByTestId("autopilot-group");
     expect(groups.map((g) => g.dataset["group"])).toEqual(["Longer-dated strategies", "Evening strangles, daily expiry", "Weekly strangles, Friday expiry", "Monthly strangles, month-end expiry"]);
     expect(groups.map((g) => within(g).getAllByTestId("autopilot-card").map((c) => c.dataset["playbook"]))).toEqual([TRADABLE.filter((p) => !p.clock), TRADABLE.filter((p) => p.clock && p.clock.weekdayUtc === undefined && p.clock.cadence !== "monthly"), TRADABLE.filter((p) => p.clock?.weekdayUtc !== undefined), TRADABLE.filter((p) => p.clock?.cadence === "monthly")].map((g) => g.map((p) => p.id)));
-    expect(groups.map((g) => within(g).getAllByTestId("autopilot-card").length)).toEqual([6, 44, 21, 16]);
+    expect(groups.map((g) => within(g).getAllByTestId("autopilot-card").length)).toEqual([6, 46, 21, 16]);
     // HC-TR-233: a monthly row says when it enters, and its backtest reads per month
     const monthly = screen.getAllByTestId("autopilot-card").find((x) => x.dataset["playbook"] === "monthly-strangle-premium-1000")!;
     expect(monthly.textContent).toContain("Enters on the first evening a month-end expiry is 60 to 75 days out, once per expiry");
@@ -604,6 +604,24 @@ describe("HC-TR-243 the Autopilot screen: one side after a move", () => {
     expect(log.textContent.match(/over 24 hours/g)).toHaveLength(1);
     // the card says how the side is chosen
     const card = screen.getAllByTestId("autopilot-card").find((c) => c.textContent.includes("Evening strangle, one side after a move"))!;
+    expect(card.textContent).toContain("Stop at 3x on each sold option");
+  });
+
+  it("HC-TR-333 the log says the move a wider entry was judged on and how far out it sold; an entry at the usual strikes says the move and that", async () => {
+    expect(moveWords("BTC", { pct: "3.37", side: "both", widenedTo: 2 })).toBe("BTC up 3.37 % over 24 hours: sold 2 % away");
+    expect(moveWords("ETH", { pct: "-4.1", side: "both", widenedTo: 2 })).toBe("ETH down 4.10 % over 24 hours: sold 2 % away");
+    const PB = "evening-strangle-widen";
+    acc().autopilot = { settings: { enabled: true, strategies: [{ playbookId: PB, exit: "own" }] }, runs: [run({ id: "3", playbookId: PB, strategyId: "m3", detail: { capital: "40", dte: 1, legStop: 3 } }), run({ id: "2", playbookId: PB, strategyId: "m2", detail: { capital: "40", dte: 1, legStop: 3, move: { pct: "-2.33", side: "both" } } }), run({ id: "1", playbookId: PB, strategyId: "m1", detail: { capital: "40", dte: 1, legStop: 3, move: { pct: "3.37", side: "both", widenedTo: 2 } } })] };
+    renderWithProviders(<AutopilotPage />);
+    const log = await screen.findByTestId("autopilot-log");
+    await waitFor(() => expect(log.textContent).toContain("BTC up 3.37 % over 24 hours: sold 2 % away"));
+    expect(log.textContent).toContain("BTC down 2.33 % over 24 hours: the usual strikes");
+    expect(moveWords("BTC", { pct: "-2.33", side: "both" }, true)).toBe("BTC down 2.33 % over 24 hours: the usual strikes");
+    // an entry made without the earlier spot says nothing of a move
+    expect(log.textContent.match(/over 24 hours/g)).toHaveLength(2);
+    // the card says the rule and its stop
+    const card = screen.getAllByTestId("autopilot-card").find((c) => c.textContent.includes("Evening strangle, wider after a big day"))!;
+    expect(card.textContent).toContain("sell them 2 % away instead");
     expect(card.textContent).toContain("Stop at 3x on each sold option");
   });
 });
