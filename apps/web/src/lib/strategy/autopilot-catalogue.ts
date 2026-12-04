@@ -19,7 +19,16 @@ export interface AutopilotCatalogue {
   figuresFromApp: (playbookId: string) => boolean;
 }
 
-function build(saved: readonly SavedCard[]): AutopilotCatalogue {
+/** What the trader's plan says of Autopilot (ADR-163), as the view carries it: absent means nothing is left out. */
+export interface PlanSays {
+  included?: boolean | undefined;
+  planPlaybookIds?: readonly string[] | undefined;
+}
+
+function build(saved: readonly SavedCard[], plan: PlanSays = {}): AutopilotCatalogue {
+  // HC-TR-330: a plan without Autopilot offers nothing; a plan with a list offers the built-in strategies it names
+  const named = plan.planPlaybookIds ? new Set(plan.planPlaybookIds) : null;
+  const builtIn = plan.included === false ? [] : named ? AUTOPILOT_PLAYBOOKS.filter((p) => named.has(p.id)) : AUTOPILOT_PLAYBOOKS;
   // the saved shape is the pricing package's `Playbook`: the compiler holds the two together here
   const mine = saved.map((card): { card: SavedCard; playbook: Playbook } => ({ card, playbook: savedPlaybookOf(card) }));
   const byId = new Map<string, Playbook>([...AUTOPILOT_PLAYBOOKS.map((p): [string, Playbook] => [p.id, p]), ...mine.map((m): [string, Playbook] => [m.card.id, m.playbook])]);
@@ -28,7 +37,7 @@ function build(saved: readonly SavedCard[]): AutopilotCatalogue {
   const fromApp = new Set(mine.filter((m) => m.card.backtest?.run !== undefined).map((m) => m.card.id));
   const find = (playbookId: string | null | undefined) => (playbookId ? byId.get(playbookId) : undefined);
   return {
-    tradable: mine.some((m) => m.card.usable) ? [...AUTOPILOT_PLAYBOOKS, ...mine.filter((m) => m.card.usable).map((m) => m.playbook)] : AUTOPILOT_PLAYBOOKS,
+    tradable: plan.included !== false && mine.some((m) => m.card.usable) ? [...builtIn, ...mine.filter((m) => m.card.usable).map((m) => m.playbook)] : builtIn,
     find,
     nameOf: (playbookId) => byId.get(playbookId)?.name ?? playbookId,
     cadenceOf: (playbookId) => {
@@ -44,6 +53,7 @@ function build(saved: readonly SavedCard[]): AutopilotCatalogue {
 /** The built-in list alone: what every trader has until an admin publishes a strategy for them. */
 export const BUILT_IN_CATALOGUE: AutopilotCatalogue = build([]);
 
-export function catalogueOf(saved: readonly SavedCard[] | undefined): AutopilotCatalogue {
-  return saved && saved.length > 0 ? build(saved) : BUILT_IN_CATALOGUE;
+export function catalogueOf(saved: readonly SavedCard[] | undefined, plan: PlanSays = {}): AutopilotCatalogue {
+  const restricted = plan.included === false || plan.planPlaybookIds !== undefined;
+  return restricted || (saved && saved.length > 0) ? build(saved ?? [], plan) : BUILT_IN_CATALOGUE;
 }

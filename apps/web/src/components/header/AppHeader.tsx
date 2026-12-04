@@ -35,6 +35,7 @@ import {
 import type { User } from "@hapiecoin/schema";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useAutopilotInPlan } from "@/lib/api/billing";
 import { useMe, useSettings } from "@/lib/api/queries";
 import { ASSET_META, useUiStore } from "@/lib/store";
 import { useMounted } from "@/lib/use-mounted";
@@ -269,6 +270,8 @@ export function AppHeader({ variant, initialUser = null }: AppHeaderProps) {
   const { data: me } = useMe();
   const user = me ?? initialUser;
   const isAdmin = user?.role === "admin";
+  // HC-SH-148: no Autopilot tab under a plan without it (the status bar keeps its link while a trade is open)
+  const autopilot = useAutopilotInPlan(user);
   const asset = useUiStore((s) => s.asset);
 
   if (variant === "desk" && user) {
@@ -324,7 +327,7 @@ export function AppHeader({ variant, initialUser = null }: AppHeaderProps) {
           {isAdmin ? <AdminChip /> : null}
         </div>
         <nav aria-label="Primary" className="flex min-w-0 flex-1 items-center gap-1 self-stretch overflow-x-auto whitespace-nowrap [scrollbar-width:none] md:flex-none md:overflow-visible">
-          {(user ? TABS : [{ href: "/", label: "Home", active: (p: string) => p === "/" }, TABS.find((t) => t.href === "/analytics")!]).map((t) => {
+          {(user ? TABS.filter((t) => autopilot || t.href !== "/autopilot") : [{ href: "/", label: "Home", active: (p: string) => p === "/" }, TABS.find((t) => t.href === "/analytics")!]).map((t) => {
             const on = t.active(pathname);
             return (
               <a

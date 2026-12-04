@@ -2,23 +2,33 @@
 // Admin · Subscription Plans (HC-AD-004..019, 110..112): table, status switch, edit, search + filter, bulk, and the
 // plan dialog with features chips, per-interval prices + limits, menu items and the active switch.
 import { BILLING_INTERVALS, type BillingInterval, LIMIT_KEYS, LIMIT_LABELS, type MenuItem, type Plan, type PlanInput, type PlanLimits } from "@hapiecoin/schema";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, Switch, cn, toast } from "@hapiecoin/ui";
 import { useMemo, useState } from "react";
+import { savedStrategyFetchers, savedStrategyKeys, useSavedStrategies } from "@/lib/api/autopilot-saved";
 import { useAdminMenuItems, useAdminPlans, useBulkPlans, useCreatePlan, useUpdatePlan } from "@/lib/api/billing";
 import { INTERVAL_LABELS, fmtInr } from "@/lib/billing/format";
 import { AdminHeader, BulkBar } from "./AdminShell";
+import { BUILT_IN_IDS, PlanAutopilot, givenTo } from "./PlanAutopilot";
 
-type Form = PlanInput;
+// (the two Autopilot fields are always sent from the dialog: a plan saved here holds a list of its own, ADR-163)
+type Form = PlanInput & { autopilotEnabled: boolean; autopilotPlaybookIds: string[] };
+const strategies = savedStrategyFetchers();
 const emptyInterval = () => ({ priceInr: "0", discountPriceInr: null as string | null, limits: {} as PlanLimits });
-const emptyForm = (): Form => ({ name: "", description: "", features: [], intervals: { monthly: emptyInterval(), quarterly: emptyInterval(), yearly: emptyInterval() }, menuItemIds: [], active: true, sortOrder: 100 });
-const toForm = (p: Plan): Form => ({ name: p.name, description: p.description, features: [...p.features], intervals: { monthly: { ...p.intervals.monthly, limits: { ...p.intervals.monthly.limits } }, quarterly: { ...p.intervals.quarterly, limits: { ...p.intervals.quarterly.limits } }, yearly: { ...p.intervals.yearly, limits: { ...p.intervals.yearly.limits } } }, menuItemIds: [...p.menuItemIds], active: p.active, sortOrder: p.sortOrder });
+const emptyForm = (): Form => ({ name: "", description: "", features: [], intervals: { monthly: emptyInterval(), quarterly: emptyInterval(), yearly: emptyInterval() }, menuItemIds: [], active: true, sortOrder: 100, autopilotEnabled: true, autopilotPlaybookIds: [...BUILT_IN_IDS] });
+const toForm = (p: Plan): Form => ({ name: p.name, description: p.description, features: [...p.features], intervals: { monthly: { ...p.intervals.monthly, limits: { ...p.intervals.monthly.limits } }, quarterly: { ...p.intervals.quarterly, limits: { ...p.intervals.quarterly.limits } }, yearly: { ...p.intervals.yearly, limits: { ...p.intervals.yearly.limits } } }, menuItemIds: [...p.menuItemIds], active: p.active, sortOrder: p.sortOrder, autopilotEnabled: p.autopilotEnabled ?? true, autopilotPlaybookIds: [...(p.autopilotPlaybookIds ?? BUILT_IN_IDS)] });
 
 export function PlanDialog({ open, onOpenChange, editing, menu }: { open: boolean; onOpenChange: (o: boolean) => void; editing: Plan | null; menu: MenuItem[] }) {
   const [form, setForm] = useState<Form>(() => (editing ? toForm(editing) : emptyForm()));
   const [feature, setFeature] = useState("");
   const create = useCreatePlan();
   const update = useUpdatePlan();
-  const busy = create.isPending || update.isPending;
+  const qc = useQueryClient();
+  const saved = useSavedStrategies();
+  // HC-TR-329: the ticks changed on "Your strategies"; written to each strategy once the plan itself is saved
+  const [own, setOwn] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const [giving, setGiving] = useState(false);
+  const busy = create.isPending || update.isPending || giving;
   const setInterval = (k: BillingInterval, patch: Partial<Form["intervals"]["monthly"]>) => setForm((f) => ({ ...f, intervals: { ...f.intervals, [k]: { ...f.intervals[k], ...patch } } }));
   const setLimit = (k: BillingInterval, key: (typeof LIMIT_KEYS)[number], raw: string) =>
     setForm((f) => {
@@ -38,12 +48,53 @@ export function PlanDialog({ open, onOpenChange, editing, menu }: { open: boolea
       toast.error("Validation", { description: "Plan name is required" });
       return;
     }
-    const opts = { onSuccess: () => { toast.success(editing ? "Updated" : "Created", { description: form.name }); onOpenChange(false); }, onError: (e: Error) => toast.error("Failed to save", { description: e.message }) };
-    if (editing) update.mutate({ id: editing.id, body: form }, opts);
-    else create.mutate(form, opts);
+    void (async () => {
+      // (awaited here, not in the mutation's own callback: the strategies are written even if the dialog is closed meanwhile)
+      setGiving(true);
+      try {
+        const plan = editing ? await update.mutateAsync({ id: editing.id, body: form }) : await create.mutateAsync(form);
+        const failed = await give(plan.id);
+        if (failed.length > 0) toast.error("The plan was saved, but not every strategy", { description: failed.join(" · ") });
+        else toast.success(editing ? "Updated" : "Created", { description: form.name });
+        onOpenChange(false);
+      } catch (e) {
+        toast.error("Failed to save", { description: (e as Error).message });
+      } finally {
+        setGiving(false);
+      }
+    })();
+  };
+  /**
+   * Give or take each strategy whose tick changed: the plan is added to or taken from the strategy's own list of plans.
+   * A later version of the same strategy that is not published yet carries its own list, so it gets the same change:
+   * publishing it must not bring back a plan that was taken away here, or drop one that was given.
+   */
+  const give = async (planId: string) => {
+    const failed: string[] = [];
+    let wrote = false;
+    const all = saved.data ?? [];
+    for (const s of all) {
+      const on = own.get(s.id);
+      if (on === undefined || s.stage !== "paper" || s.audience !== "plans" || on === givenTo(s, planId)) continue;
+      const later = all.filter((x) => x.familyId === s.familyId && x.version > s.version && (x.stage === "draft" || x.stage === "backtested") && x.audience === "plans" && givenTo(x, planId) !== on);
+      for (const x of [s, ...later]) {
+        try {
+          await strategies.update(x.id, { planIds: on ? [...x.planIds, planId] : x.planIds.filter((y) => y !== planId) });
+          wrote = true;
+        } catch (e) {
+          failed.push(`${x.name}${x === s ? "" : ` (version ${x.version})`}: ${(e as Error).message}`);
+        }
+      }
+    }
+    if (wrote) void qc.invalidateQueries({ queryKey: savedStrategyKeys.admin });
+    return failed;
+  };
+  // (a save in flight is not interrupted: the dialog stays until the plan and its strategies are written)
+  const close = (o: boolean) => {
+    if (!busy) onOpenChange(o);
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-[760px]" data-testid="plan-dialog">
         <DialogHeader>
           <DialogTitle>{editing ? "Edit Plan" : "New Plan"}</DialogTitle>
@@ -113,13 +164,25 @@ export function PlanDialog({ open, onOpenChange, editing, menu }: { open: boolea
               ))}
             </div>
           </div>
+          <PlanAutopilot
+            enabled={form.autopilotEnabled}
+            onEnabled={(on) => setForm((f) => ({ ...f, autopilotEnabled: on }))}
+            ids={form.autopilotPlaybookIds}
+            onIds={(ids) => setForm((f) => ({ ...f, autopilotPlaybookIds: ids }))}
+            neverChosen={editing !== null && (editing.autopilotPlaybookIds ?? null) === null}
+            planId={editing?.id ?? null}
+            saved={saved.data ?? (saved.isError ? null : undefined)}
+            zeroPrice={Number(form.intervals.monthly.priceInr) === 0}
+            own={own}
+            onOwn={(id, on) => setOwn((m) => new Map(m).set(id, on))}
+          />
           <label className="flex items-center gap-2 text-xs">
             <Switch checked={form.active} onCheckedChange={(on) => setForm({ ...form, active: on })} aria-label="Active" data-testid="plan-active" />
             Active · Plan visible to users
           </label>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button loading={busy} onClick={save} data-testid="plan-save">{editing ? "Update" : "Create"}</Button>
         </DialogFooter>
       </DialogContent>
@@ -165,6 +228,7 @@ export function PlansAdmin() {
                 {BILLING_INTERVALS.map((k) => <th key={k} className="py-1 pr-2 text-right">{INTERVAL_LABELS[k]}</th>)}
                 <th className="py-1 pr-2">Limits · monthly</th>
                 <th className="py-1 pr-2">Features</th>
+                <th className="py-1 pr-2">Autopilot</th>
                 <th className="py-1 pr-2">Status</th>
                 <th className="py-1 pr-2 text-right">Actions</th>
               </tr>
@@ -191,6 +255,7 @@ export function PlansAdmin() {
                     </div>
                   </td>
                   <td className="py-1 pr-2 text-muted-foreground">{p.features.length} · {p.menuItemIds.length} menu</td>
+                  <td className="py-1 pr-2 text-muted-foreground" data-testid="plan-autopilot-cell">{p.autopilotEnabled === false ? "Not included" : (p.autopilotPlaybookIds ?? null) === null ? "Every strategy · not chosen yet" : `${p.autopilotPlaybookIds!.filter((x) => BUILT_IN_IDS.includes(x)).length} built-in`}</td>
                   <td className="py-1 pr-2">
                     <label className="flex items-center gap-1">
                       <Switch checked={p.active} onCheckedChange={(on) => toggle(p, on)} aria-label={`${p.name} active`} data-testid="plan-toggle" />

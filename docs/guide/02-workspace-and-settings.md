@@ -1,6 +1,6 @@
 # Workspace chrome, settings and dialogs
 
-Part of the [HapieCoin feature guide](README.md). 121 traced features on 27 screens; 120 built and tested, 1 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 122 traced features on 27 screens; 121 built and tested, 1 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -81,6 +81,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-SH-145 | A plan banner adds no height of its own to the Desk | With a plan banner between the header and the workspace, the workspace gives up the 36 px of the banner, so an empty tab is exactly as tall as the window and the banner alone no longer lets the page scroll the header out of view; closing the banner gives the row back to the workspace. A tab whose own content is taller than the window still scrolls the page (the Chain tab stands 3 px over at 720 px with a banner) | built | e2e (Playwright) |
 | HC-SH-146 | The Autopilot screen shows the futures price of every coin it trades | Under the navigation of the Autopilot screen a slim bar shows the futures price and the 24-hour change of BTC, ETH and XAUT side by side, with the feed status. It reads the exchange Autopilot's strategies trade on, not the Desk's venue switch. A coin without a price yet shows a dash; when the feed is paused, connecting or offline the figures turn grey and the coin's title says the price may be old | built | unit (Vitest) |
 | HC-SH-147 | A paused feed is not remembered across page loads | Pausing the live prices from the header lasts until the page is loaded again. Every load opens the feed, and the control, the chain and the Autopilot price bar then say what the feed is doing; a pause an older browser remembered is dropped | built | unit (web store) |
+| HC-SH-148 | No Autopilot tab or palette entry under a plan without Autopilot | A trader whose plan does not include Autopilot has no Autopilot tab in the header and no Autopilot entry in the command palette. An admin always has both. The status bar's Autopilot item still opens the screen | built | unit (Vitest) |
 
 ### Shared chrome · Exchange chip / live surfaces · `/desk`
 

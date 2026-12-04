@@ -35,8 +35,13 @@ export function billingFetchers(client: ApiClient = api) {
 }
 const f = billingFetchers();
 
-export function useSubscription() {
-  return useQuery({ queryKey: billingKeys.subscription, queryFn: f.subscription, staleTime: 30_000 });
+export function useSubscription(enabled = true) {
+  return useQuery({ queryKey: billingKeys.subscription, queryFn: f.subscription, staleTime: 30_000, enabled });
+}
+/** HC-SH-148 (ADR-163): whether the trader's plan includes Autopilot. An admin always has it; a plan that is not read yet, or says nothing, counts as having it. */
+export function useAutopilotInPlan(user: { role: "user" | "admin" } | null | undefined): boolean {
+  const sub = useSubscription(Boolean(user) && user?.role !== "admin");
+  return user?.role === "admin" || sub.data?.effectivePlan?.autopilotEnabled !== false;
 }
 export function usePlans() {
   return useQuery({ queryKey: billingKeys.plans, queryFn: async () => (await f.plans()).items, staleTime: 5 * 60_000 });

@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 215 traced features on 35 screens; 215 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 218 traced features on 35 screens; 218 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -137,6 +137,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-325 | A plan says whether it includes Autopilot and which built-in strategies | Each plan carries an Autopilot switch and a list of built-in strategies. The engine enters nothing for a trader whose plan has no Autopilot ("Autopilot is not part of your plan") or does not name the strategy ("This strategy is not in your plan"). An admin is unrestricted; a strategy an admin built keeps its own audience and needs only the plan's switch; a plan never edited includes every built-in strategy, as before | built | api integration |
 | HC-TR-326 | A strategy the plan dropped is not sold again, and a trade held keeps its exits | The sale after a take checks the plan as the first entry does, and says why when the plan no longer includes the strategy. A trade that is open when the plan drops Autopilot or the strategy stays open with its armed exits | built | api integration |
 | HC-TR-327 | The settings save follows the plan | Autopilot cannot be switched on under a plan without it and can always be switched off. A built-in strategy outside the plan is dropped from the saved settings without an error; an unknown one is still refused. The trader's view says what the plan leaves out only when it leaves something out. The plan editor's save keeps the two fields when it leaves them out and refuses an id that is not a built-in strategy | built | api integration |
+| HC-TR-328 | The plan dialog has an Autopilot part: the switch and the built-in strategies | In Admin, Subscription Plans, a plan's dialog says whether the plan includes Autopilot and which built-in strategies it names, with a filter by expiry, coin and name, "Tick all shown" and "Clear all shown". A plan that never had a selection says it includes every strategy until one is saved; the table shows what each plan has | built | unit (web component) |
+| HC-TR-329 | Your strategies are ticked on the plan as well | The dialog's second tab lists the strategies the admin published. A tick gives the strategy to the plan and an untick takes it away, by changing the strategy's own "Who can use it" list. A strategy for named users or admins only, or one whose only plan is this one, is shown with the reason and cannot be changed here | built | unit (web component) |
+| HC-TR-330 | The trader's Autopilot screen follows the plan | The screen lists the built-in strategies the trader's plan names. Under a plan without Autopilot it says so, offers no strategy and cannot be switched on; it can be switched off, and open trades can still be watched and stopped | built | unit (web component) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 
