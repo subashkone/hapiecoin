@@ -6,11 +6,11 @@
 // search narrow every view.
 // Paper only. Figures in USD are shown in the trader's display currency.
 import { type Playbook, type PlaybookCadence, autopilotPlaybookById, playbookCadence } from "@hapiecoin/pricing";
-import { AUTOPILOT_CHOSEN_EXIT_STYLES, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_EXIT_LABELS, type AutopilotExitStyle, type AutopilotRun, type AutopilotSettings, type Mandate, type PlaybookStatus, type SavedCard, type Strategy } from "@hapiecoin/schema";
+import { AUTOPILOT_CHOSEN_EXIT_STYLES, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_EXIT_LABELS, AUTOPILOT_MAX_LOTS, type AutopilotExitStyle, type AutopilotRun, type AutopilotSettings, type Mandate, type PlaybookStatus, type SavedCard, type Strategy } from "@hapiecoin/schema";
 import { Badge, Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Switch, cn, toast } from "@hapiecoin/ui";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { type KeyboardEvent, useMemo, useState } from "react";
+import { type KeyboardEvent, useId, useMemo, useState } from "react";
 import { StopPaperDialog } from "@/components/trading/StopPaperDialog";
 import { TradingEnvTag } from "@/components/trading/TradingEnvTag";
 import { MandateDialog } from "./MandateDialog";
@@ -26,7 +26,7 @@ import { type MoneyFormat, fmtMoney } from "@/lib/money";
 import { useUiStore } from "@/lib/store";
 import { HEALTH_LABELS, type TradeHealth, autopilotLevels, capitalInUse, capitalUnbounded, latestRun, tradeCapital, tradeHealth } from "@/lib/strategy/autopilot";
 import { catalogueOf } from "@/lib/strategy/autopilot-catalogue";
-import { exitTags, hasWings, istClock, lossLimited, moveWords, nextDay, premiumWords, wholeTradeFew, wholeTradeWords } from "@/lib/strategy/autopilot-words";
+import { exitTags, hasWings, istClock, lossLimited, lotsNote, moveWords, nextDay, premiumWords, wholeTradeFew, wholeTradeWords } from "@/lib/strategy/autopilot-words";
 import { coverOf, dayPnl, openLegs, priceMap } from "@/lib/strategy/paper";
 import { usePaperBook } from "@/lib/strategy/usePaper";
 
@@ -107,6 +107,51 @@ const strikesOf = (s: Strategy) => `${[...new Set(s.legs.map((l) => fmtStrike(l.
 const KIND: Record<AutopilotRun["kind"], { label: string; variant: "profit" | "outline" | "info" }> = { entered: { label: "Entered", variant: "profit" }, skipped: { label: "Skipped", variant: "outline" }, noted: { label: "Noted", variant: "info" } };
 const isToday = (iso: string | null) => iso !== null && new Date(iso).toDateString() === new Date().toDateString();
 
+/**
+ * ADR-166 (HC-TR-336): the lots per trade of a built-in strategy that is switched on. Saved on leaving the field or on
+ * Enter, never on a keystroke; a value that is not whole lots in range is said once the field is left, and not saved.
+ * (Keyed where it is used by the saved value and by the failed saves, so the field always returns to the saved figure.)
+ */
+function LotsField({ name, value, min, disabled, onSave }: { name: string; value: number; min: number; disabled: boolean; onSave: (lots: number) => void }) {
+  const [draft, setDraft] = useState(String(value));
+  // (nothing is said while the trader is still typing: an emptied field is on its way to a figure)
+  const [left, setLeft] = useState(false);
+  const errorId = useId();
+  // (a text field, not a number field: what is typed is what is judged, and "2.5" or "1e3" is said to be no size)
+  const n = Number(draft);
+  const bad = !/^\d+$/.test(draft.trim()) || n < min || n > AUTOPILOT_MAX_LOTS;
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-muted-foreground" data-testid="autopilot-card-lots">
+      <label className="flex items-center gap-1.5">
+        <span>Lots per trade</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          data-min={min}
+          value={draft}
+          disabled={disabled}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setLeft(false);
+          }}
+          onBlur={() => {
+            setLeft(true);
+            if (!bad && n !== value) onSave(n);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          aria-label={`${name}: lots per trade`}
+          aria-invalid={bad && left}
+          aria-describedby={bad && left ? errorId : undefined}
+          className="num h-7 w-20 rounded border border-border bg-background px-1.5 text-xs text-foreground"
+        />
+      </label>
+      {bad && left ? <span id={errorId} className="text-loss" role="alert" data-testid="autopilot-card-lots-error">Whole lots, {min} to {AUTOPILOT_MAX_LOTS.toLocaleString("en-US")}{min > 1 ? `: it closes in ${min} parts` : ""}</span> : null}
+    </div>
+  );
+}
+
 export function AutopilotPage() {
   const router = useRouter();
   const view = useAutopilot();
@@ -119,6 +164,8 @@ export function AutopilotPage() {
   const feedLive = useConnectionStatus() === "open";
   const [exitId, setExitId] = useState<string | null>(null);
   const [stopAll, setStopAll] = useState(false);
+  /** ADR-166: counts the size saves that failed, so the field goes back to the saved figure. */
+  const [lotsFailed, setLotsFailed] = useState(0);
   const [stopping, setStopping] = useState(false);
   const [notClosed, setNotClosed] = useState<string[]>([]);
   // ADR-116: what the screen is narrowed to; both apply to the strategies, the running trades, the log and the results
@@ -173,7 +220,24 @@ export function AutopilotPage() {
   const nameOf = catalogue.nameOf;
   const update = (next: AutopilotSettings, done?: string) => save.mutate(next, { onSuccess: () => done && toast.success(done), onError: (e) => toast.error("Autopilot was not saved", { description: e.message }) });
   const switchedOn = (playbookId: string) => settings.strategies.find((s) => s.playbookId === playbookId);
-  const toggle = (playbookId: string, on: boolean) => update({ ...settings, strategies: on ? [...settings.strategies, { playbookId, exit: catalogue.find(playbookId)?.clock ? "own" : "trail" }] : settings.strategies.filter((s) => s.playbookId !== playbookId) });
+  // (ADR-166: a size belongs to the row, and a strategy that is switched off has no row: its size is not kept, and the trader is told)
+  const sizeLost = (playbookId: string, on: boolean) => {
+    const had = on ? undefined : switchedOn(playbookId)?.lots;
+    return had === undefined ? undefined : `Switched off. Its size of ${had} lots is not kept: switched on again it trades its own size`;
+  };
+  const toggle = (playbookId: string, on: boolean) => update({ ...settings, strategies: on ? [...settings.strategies, { playbookId, exit: catalogue.find(playbookId)?.clock ? "own" : "trail" }] : settings.strategies.filter((s) => s.playbookId !== playbookId) }, sizeLost(playbookId, on));
+  // ADR-166: the strategy's own size is saved as no size, so the row follows the strategy again
+  const setLots = (playbookId: string, lots: number, own: number) =>
+    save.mutate(
+      { ...settings, strategies: settings.strategies.map((s) => (s.playbookId !== playbookId ? s : lots === own ? { playbookId: s.playbookId, exit: s.exit } : { ...s, lots })) },
+      {
+        onSuccess: () => toast.success("Size saved: used from the next entry"),
+        onError: (e) => {
+          setLotsFailed((n) => n + 1);
+          toast.error("The size was not saved", { description: e.message });
+        },
+      },
+    );
   const setExit = (playbookId: string, exit: AutopilotExitStyle) => update({ ...settings, strategies: settings.strategies.map((s) => (s.playbookId === playbookId ? { ...s, exit } : s)) });
 
   /** Every open leg has a live price. Without one a leg reads as its entry price, which is neither a P&L nor a price to close at. */
@@ -513,6 +577,8 @@ export function AutopilotPage() {
                         <div className="min-w-0 flex-1">
                           <h4 className="text-sm font-medium">{p.name}</h4>
                           <p className="text-muted-foreground">{p.clock ? `Enters ${p.clock.describe}` : "Enters when its condition is met"}</p>
+                          {on && !catalogue.isSaved(p.id) ? <LotsField key={`${on.lots ?? p.lots}:${lotsFailed}`} name={p.name} value={on.lots ?? p.lots} min={(p.clock?.ladder?.length ?? 0) + 1} disabled={save.isPending} onSave={(lots) => setLots(p.id, lots, p.lots)} /> : null}
+                          {on && !catalogue.isSaved(p.id) && on.lots !== undefined && on.lots !== p.lots ? <p className="mt-1 text-muted-foreground" data-testid="autopilot-card-lots-note">{lotsNote(p.lots)}</p> : null}
                           <details className="mt-1">
                             <summary className="cursor-pointer text-muted-foreground hover:text-foreground">What it does</summary>
                             <p className="mt-1 text-muted-foreground">{p.summary}</p>

@@ -75,6 +75,8 @@ describe("HC-TR-279 saved strategies on the Autopilot screen", () => {
     await u.click(within(mine).getByTestId("autopilot-card-switch"));
     await waitFor(() => expect(acc().autopilot.settings.strategies).toEqual([{ playbookId: "sv_mine", exit: "own" }]));
     await waitFor(() => expect(cardOf("sv_mine")!.dataset["on"]).toBe("true"));
+    // HC-TR-336 (ADR-166): a saved strategy trades the lots saved in it: its row has no size field
+    expect(within(cardOf("sv_mine")!).queryByTestId("autopilot-card-lots")).toBeNull();
     expect(screen.getByTestId("autopilot-on-count").textContent).toBe(`1 of ${AUTOPILOT_PLAYBOOKS.length + 2}`);
     await u.click(within(cardOf("sv_mine")!).getByTestId("autopilot-card-switch"));
     await waitFor(() => expect(acc().autopilot.settings.strategies).toEqual([]));

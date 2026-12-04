@@ -5,7 +5,7 @@
 import type { MarginParams } from "./margin.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AUTOPILOT_PLAYBOOKS, CLOCK_PLAYBOOKS, PLAYBOOKS, WEEKLY_PLAYBOOKS, type PlaybookProposal, autopilotPlaybookById, playbookById } from "@hapiecoin/pricing";
-import { type Strategy, toDecimal, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_KEEP_MESSAGE, AUTOPILOT_MAX_STRATEGIES, MAX_STRATEGY_NAME, StrategyList, AUTOPILOT_PAPER_ONLY_MESSAGE, AUTOPILOT_RUNS_RETENTION_DAYS, type AutopilotResults, type AutopilotRunDetail, type AutopilotView, type Instrument, type Quote, type SubscriptionView } from "@hapiecoin/schema";
+import { type Strategy, toDecimal, AUTOPILOT_COOLDOWN_MINUTES, AUTOPILOT_KEEP_MESSAGE, AUTOPILOT_SAVED_LOTS_MESSAGE, AUTOPILOT_MAX_STRATEGIES, MAX_STRATEGY_NAME, StrategyList, AUTOPILOT_PAPER_ONLY_MESSAGE, AUTOPILOT_RUNS_RETENTION_DAYS, type AutopilotResults, type AutopilotRunDetail, type AutopilotView, type Instrument, type Quote, type SubscriptionView } from "@hapiecoin/schema";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { AUTOPILOT_MAX_MARK_AGE_MS, AUTOPILOT_NAME_SUFFIX, type AutopilotDeps, betterEntry, clockPlanFor, inWindow, liveDay, nextHourUtc, planFor, runAutopilot, SPOT_NEAR_MS, spotNear, skipText, structureKey } from "./autopilot.js";
 import { clearEodMemo } from "./chain-eod.js";
@@ -201,6 +201,14 @@ describe("HC-TR-217 the entry engine", () => {
     // the same spot with far less time value in every option: the butterfly's debit does not move, so nothing is noted
     await snapshotOnce(t.deps, sourceAt(LIVE + 5 * MIN, spotOn(8), 100), () => LIVE + 5 * MIN);
     expect((await runAutopilot(deps(LIVE + 6 * MIN), ["delta_india"])).noted).toBe(0);
+    // HC-TR-335 (ADR-166): the trader halves the size while the trade is open. The same strikes now cost half as much,
+    // which is no better price: nothing is noted, and the open trade is neither resized nor entered again
+    const held = (await view()).settings;
+    expect(playbookById(BUTTERFLY)!.lots).toBe(10);
+    expect((await put({ ...held, strategies: held.strategies.map((s) => (s.playbookId === BUTTERFLY ? { ...s, lots: 5 } : s)) })).status).toBe(200);
+    expect(await runAutopilot(deps(LIVE + 6 * MIN + 30_000), ["delta_india"])).toMatchObject({ entered: 0, noted: 0 });
+    expect(await mine()).toHaveLength(1);
+    expect((await put(held)).status).toBe(200);
     // the open trade's entry is rewritten dearer in the log, as if the market had since become cheaper by a quarter
     const [entry] = await t.db.select().from(autopilotRuns).where(and(eq(autopilotRuns.userId, userId), eq(autopilotRuns.kind, "entered")));
     const fresh = Number(entry!.detail.entryCost);
@@ -2181,5 +2189,154 @@ describe("HC-TR-332 the evening strangle that sells further out after a big day 
 
     // what was written is what the screen can read
     expect((await t.request("/v1/autopilot", { cookie: me.cookie })).status).toBe(200);
+  });
+});
+
+describe("HC-TR-335 the lots per trade a trader sets for a built-in strategy (ADR-166)", () => {
+  it("HC-TR-335 a strategy set to 20 lots enters 20 an option with the figures and the margin of 20; an open trade keeps its size when the setting changes; the next entry takes the new size; without the setting it trades its own size; another trader on the same pass is untouched", async () => {
+    const me = await t.signUp("autopilot-size@hapiecoin.test");
+    const other = await t.signUp("autopilot-size-other@hapiecoin.test");
+    const idOf = async (c: string) => ((await (await t.request("/v1/me", { cookie: c })).json()) as { id: string }).id;
+    const [id, otherId] = [await idOf(me.cookie), await idOf(other.cookie)];
+    const PB = "evening-strangle-close";
+    expect(autopilotPlaybookById(PB)!.lots).toBe(100);
+    expect((await put({ enabled: true, strategies: [{ playbookId: PB, exit: "own", lots: 20 }] }, me.cookie)).status).toBe(200);
+    expect((await view(me.cookie)).settings.strategies).toEqual([{ playbookId: PB, exit: "own", lots: 20 }]);
+    await put({ enabled: true, strategies: [{ playbookId: PB, exit: "own" }] }, other.cookie);
+    const market = (ts: number, spot: number, expiries: readonly string[]): MarketSource => {
+      const products: Instrument[] = [];
+      const quotes: Quote[] = [];
+      for (const e of expiries)
+        for (let i = -40; i <= 40; i++) {
+          const k = 83_200 + i * 200;
+          const code = e.slice(8, 10) + e.slice(5, 7) + e.slice(2, 4);
+          const tv = 600 * Math.exp(-Math.abs(k - spot) / 900);
+          for (const [kind, letter, intrinsic] of [["call", "C", Math.max(spot - k, 0)], ["put", "P", Math.max(k - spot, 0)]] as const) {
+            const symbol = `${letter}-BTC-${k}-${code}`;
+            products.push(inst(symbol, kind, k, e));
+            quotes.push({ instrumentId: `delta_india:${symbol}`, ts, mark: (intrinsic + tv).toFixed(2), oi: "1", spot: String(spot), markIv: 0.5 });
+          }
+        }
+      return { venue: "delta_india", products: () => Promise.resolve(products), tickers: (u) => Promise.resolve(u === "BTC" ? quotes : []) };
+    };
+    // one pass a day at 21:35 IST in February 2030 (later than every other test of this file), on the next day's expiry
+    const iso = (day: number) => `2030-02-${String(day).padStart(2, "0")}`;
+    const pass = async (day: number, minute = 5) => {
+      const at = Date.UTC(2030, 1, day, 16, minute, 0);
+      const source = market(at - MIN, 83_200, [iso(day + 1), iso(day + 2)]);
+      await snapshotOnce(t.deps, source, () => at - MIN);
+      const params: ReadonlyMap<string, MarginParams> = new Map((await source.products()).map((i) => [i.symbol, { contractValue: "0.001", initialMarginPct: "0.5", initialMarginScalingFactor: "0.000002", maxLeverageNotional: "200000" }]));
+      return runAutopilot(deps(at, { maxOpen: undefined, marginInputs: () => Promise.resolve({ spot: 83_200, params }) }), ["delta_india"]);
+    };
+    const newest = async (user: string) => {
+      const all = await t.db.select().from(strategies).where(and(eq(strategies.userId, user), eq(strategies.autopilotPlaybookId, PB))).orderBy(asc(strategies.startedAt));
+      const s = all[all.length - 1]!;
+      const legs = await t.db.select().from(strategyLegs).where(eq(strategyLegs.strategyId, s.id)).orderBy(asc(strategyLegs.position));
+      return { n: all.length, id: s.id, lots: legs.map((l) => l.lots), strikes: legs.map((l) => l.strike), margin: Number(s.marginEstimate), mode: s.tradingMode };
+    };
+    const settle = (sid: string, day: number) => t.db.update(strategies).set({ status: "archived", closedAt: new Date(Date.UTC(2030, 1, day, 12, 0, 0)) }).where(eq(strategies.id, sid));
+    const entry = async (c: string) => (await view(c)).runs.filter((r) => r.playbookId === PB && r.kind === "entered")[0]!.detail;
+
+    // 10 February: mine at 20 lots an option, the other trader's at the strategy's own 100, on the same strikes
+    await pass(10);
+    const [a, b] = [await newest(id), await newest(otherId)];
+    expect(a).toMatchObject({ n: 1, lots: [20, 20], mode: "paper" });
+    expect(b).toMatchObject({ n: 1, lots: [100, 100], mode: "paper" });
+    expect(a.strikes).toEqual(b.strikes);
+    // the figures of the log line and the margin estimate are those of 20 lots: a fifth of the same trade at 100
+    const [da, dbb] = [await entry(me.cookie), await entry(other.cookie)];
+    expect(Number(dbb.entryCost) / Number(da.entryCost)).toBeCloseTo(5, 1);
+    expect(Number(da.fees)).toBeGreaterThan(0);
+    expect(Number(dbb.fees) / Number(da.fees)).toBeCloseTo(5, 0);
+    expect(a.margin).toBeGreaterThan(0);
+    expect(b.margin / a.margin).toBeGreaterThan(4);
+    expect(b.margin / a.margin).toBeLessThan(6);
+
+    // the setting changes while the trade is open: the open trade keeps its 20 lots
+    expect((await put({ enabled: true, strategies: [{ playbookId: PB, exit: "own", lots: 40 }] }, me.cookie)).status).toBe(200);
+    expect(await newest(id)).toMatchObject({ n: 1, id: a.id, lots: [20, 20] });
+    // and a pass later in the same window, with the trade open and the setting at 40: it is neither resized nor entered again
+    expect(await pass(10, 20)).toMatchObject({ entered: 0, failed: 0 });
+    expect(await newest(id)).toMatchObject({ n: 1, id: a.id, lots: [20, 20] });
+    expect(await newest(otherId)).toMatchObject({ n: 1, id: b.id, lots: [100, 100] });
+    await settle(a.id, 11);
+    await settle(b.id, 11);
+
+    // 11 February: the next entry takes the new size
+    await pass(11);
+    const a2 = await newest(id);
+    expect(a2).toMatchObject({ n: 2, lots: [40, 40] });
+    expect((await newest(otherId)).lots).toEqual([100, 100]);
+    await settle(a2.id, 12);
+    await settle((await newest(otherId)).id, 12);
+
+    // the setting taken away: the strategy's own size again
+    await put({ enabled: true, strategies: [{ playbookId: PB, exit: "own" }] }, me.cookie);
+    await pass(12);
+    expect(await newest(id)).toMatchObject({ n: 3, lots: [100, 100] });
+  });
+
+  it("HC-TR-335 a strategy that sells again after its take (ADR-150) sells the first trade and the one after the take at the size the trader set", async () => {
+    const again = autopilotPlaybookById("eth-monthly-strangle-12pct-near-take-35-sell-again")!;
+    expect(again.lots).toBe(100);
+    const me = await t.signUp("autopilot-size-again@hapiecoin.test");
+    const id = ((await (await t.request("/v1/me", { cookie: me.cookie })).json()) as { id: string }).id;
+    expect((await put({ enabled: true, strategies: [{ playbookId: again.id, exit: "own", lots: 40 }] }, me.cookie)).status).toBe(200);
+    const ethAt = (ts: number, spot: number, expiries: readonly string[]): MarketSource => {
+      const products: Instrument[] = [];
+      const quotes: Quote[] = [];
+      for (const e of expiries)
+        for (let k = 1500; k <= 3300; k += 20) {
+          const code = e.slice(8, 10) + e.slice(5, 7) + e.slice(2, 4);
+          const tv = 120 * Math.exp(-Math.abs(k - spot) / 400);
+          for (const [kind, letter, intrinsic] of [["call", "C", Math.max(spot - k, 0)], ["put", "P", Math.max(k - spot, 0)]] as const) {
+            const symbol = `${letter}-ETH-${k}-${code}`;
+            products.push({ ...inst(symbol, kind, k, e), underlying: "ETH", contractSize: "0.01" });
+            quotes.push({ instrumentId: `delta_india:${symbol}`, ts, mark: (intrinsic + tv).toFixed(2), oi: "1", spot: String(spot), markIv: 0.6 });
+          }
+        }
+      return { venue: "delta_india", products: () => Promise.resolve(products), tickers: (u) => Promise.resolve(u === "ETH" ? quotes : []) };
+    };
+    const pass = async (at: number, spot: number) => {
+      await snapshotOnce(t.deps, ethAt(at - MIN, spot, ["2030-04-26"]), () => at - MIN);
+      return runAutopilot(deps(at, { maxOpen: undefined }), ["delta_india"]);
+    };
+    const mine = async () => (await t.db.select().from(strategies).where(eq(strategies.userId, id)).orderBy(asc(strategies.startedAt), asc(strategies.createdAt))).filter((x) => x.autopilotPlaybookId === again.id);
+    const legsOf = async (strategyId: string) => (await t.db.select().from(strategyLegs).where(eq(strategyLegs.strategyId, strategyId)).orderBy(asc(strategyLegs.position))).map((l) => `${l.side} ${l.kind} ${l.strike} ${l.expiry} x${l.lots}`);
+    // 17 March 2030 (later than every other test of this file), in the evening window: the April month-end is 40 days out
+    const D = Date.UTC(2030, 2, 17, 16, 5, 0);
+    expect(await pass(D, 2300)).toMatchObject({ failed: 0 }); // (other traders of this file hold ETH monthly strategies too: the count is not this test's)
+    const [first] = await mine();
+    expect(await legsOf(first!.id)).toEqual(["sell put 2020 2030-04-26 x40", "sell call 2580 2030-04-26 x40"]);
+    // its take fires three days later, outside the window; on the next pass it sells again on that expiry, at 40 lots
+    const T1 = Date.UTC(2030, 2, 20, 9, 0, 0);
+    await t.db.update(strategies).set({ status: "archived", closedAt: new Date(T1), closeReason: "target" }).where(eq(strategies.id, first!.id));
+    await t.db.update(strategyLegs).set({ status: "squared_off", closedAt: new Date(T1) }).where(eq(strategyLegs.strategyId, first!.id));
+    expect(await pass(T1 + 10 * MIN, 2400)).toMatchObject({ failed: 0 });
+    expect(await mine()).toHaveLength(2);
+    const second = (await mine())[1]!;
+    expect(await legsOf(second.id)).toEqual(["sell put 2120 2030-04-26 x40", "sell call 2680 2030-04-26 x40"]);
+    const runs = (await view(me.cookie)).runs.filter((r) => r.kind === "entered");
+    const cost = (sid: string) => Number(runs.find((r) => r.strategyId === sid)!.detail.entryCost);
+    expect(cost(second.id)).toBeLessThan(0); // a credit, of 40 lots an option
+    expect(Number(second.marginEstimate ?? 0)).toBeGreaterThanOrEqual(0);
+  });
+
+  it("HC-TR-335 a size is refused by name: fewer lots than a profit ladder has parts, and any size on a saved strategy's row; the bounds are the schema's", async () => {
+    const me = await t.signUp("autopilot-size-refused@hapiecoin.test");
+    const STEPS = "evening-strangle-steps";
+    expect(autopilotPlaybookById(STEPS)!.clock!.ladder).toHaveLength(3);
+    const few = await put({ enabled: true, strategies: [{ playbookId: STEPS, exit: "own", lots: 3 }] }, me.cookie);
+    expect(few.status).toBe(400);
+    expect(JSON.stringify(await few.json())).toContain("closes in 4 parts: it needs at least 4 lots");
+    expect((await put({ enabled: true, strategies: [{ playbookId: STEPS, exit: "own", lots: 4 }] }, me.cookie)).status).toBe(200);
+    // a strategy without a ladder takes one lot
+    expect((await put({ enabled: true, strategies: [{ playbookId: "evening-strangle-close", exit: "own", lots: 1 }] }, me.cookie)).status).toBe(200);
+    const saved = await put({ enabled: true, strategies: [{ playbookId: "sv_not_mine", exit: "own", lots: 5 }] }, me.cookie);
+    expect(saved.status).toBe(400);
+    expect(JSON.stringify(await saved.json())).toContain(AUTOPILOT_SAVED_LOTS_MESSAGE);
+    for (const lots of [0, 2.5, 100_001]) expect((await put({ enabled: true, strategies: [{ playbookId: STEPS, exit: "own", lots }] }, me.cookie)).status).toBe(400);
+    // what was last saved is what the screen reads
+    expect((await view(me.cookie)).settings.strategies).toEqual([{ playbookId: "evening-strangle-close", exit: "own", lots: 1 }]);
   });
 });

@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 221 traced features on 35 screens; 221 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 224 traced features on 35 screens; 224 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -143,6 +143,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-331 | The evening strangle that sells further out after a big day | Two paper strategies, on BTC and ETH: each evening a call and a put 1 % away on the next expiry, each bought back at three times its price; after 24 hours in which the price moved more than 3 % either way they are sold 2 % away instead. They cannot be copied as saved strategies | built | unit (Vitest) |
 | HC-TR-332 | Autopilot enters it: wider after a big day, as usual otherwise | On paper the engine sells 2 % away when the spot is more than 3 % from the spot 24 hours earlier, 1 % away after a smaller move or when it has no earlier spot, and places nothing when the wider strikes have no price. Other strategies on the same pass are untouched | built | integration (API, fake venue) |
 | HC-TR-333 | The log says the move and how far out it sold | The Autopilot log line of such an entry reads the 24-hour move and, when the strikes were widened, "sold 2 % away" | built | unit (web component) |
+| HC-TR-334 | Lots per trade on a switched-on Autopilot strategy | A trader's Autopilot settings may carry the lots per trade of a built-in strategy: whole lots from 1 to 100,000. Without them the strategy trades its own size, as before | built | unit (Vitest) |
+| HC-TR-335 | Autopilot enters at the size the trader set | On paper the engine enters a built-in strategy at the trader's lots, with the figures and the margin estimate of that size; an open trade keeps its size; a saved strategy keeps the lots saved in it; a ladder is refused fewer lots than it has parts | built | integration (API, fake venue) |
+| HC-TR-336 | The size field on the Autopilot strategy row | A switched-on built-in strategy shows "Lots per trade"; a new size is saved on leaving the field or Enter and is used from the next entry; a size that is not whole lots in range is said and not saved; a saved strategy's row has no field | built | unit (web component) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 

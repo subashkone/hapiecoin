@@ -45,7 +45,17 @@ export const AUTOPILOT_KEEP_MESSAGE = "An Autopilot trade is part of its results
 export const AUTOPILOT_RUNS_RETENTION_DAYS = 90;
 
 /** One playbook the trader switched on, and how its winners are taken off. */
-export const AutopilotStrategy = z.strictObject({ playbookId: z.string().trim().min(1).max(64), exit: AutopilotExitStyle });
+/** ADR-166 (HC-TR-334): the lots per trade a trader may set for a built-in strategy; the same bounds as a saved strategy's lots. */
+export const AUTOPILOT_MIN_LOTS = 1;
+export const AUTOPILOT_MAX_LOTS = 100_000;
+/** What saving a size on a saved strategy's row answers: its lots are part of the strategy as it was saved and tested. */
+export const AUTOPILOT_SAVED_LOTS_MESSAGE = "A saved strategy trades the lots saved in it: its size is not set here";
+export const AutopilotStrategy = z.strictObject({
+  playbookId: z.string().trim().min(1).max(64),
+  exit: AutopilotExitStyle,
+  /** ADR-166: the lots per trade of a built-in strategy, on paper. Absent: the strategy's own size, as before the setting. Used from the next entry; an open trade keeps its size. */
+  lots: z.number().int().min(AUTOPILOT_MIN_LOTS).max(AUTOPILOT_MAX_LOTS).optional(),
+});
 export type AutopilotStrategy = z.infer<typeof AutopilotStrategy>;
 
 /**

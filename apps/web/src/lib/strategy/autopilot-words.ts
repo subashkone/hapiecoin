@@ -10,6 +10,9 @@ export const istClock = (hourUtc: number): string => {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 /** ADR-122: the move an entry was judged on and the side it left to sell: "BTC up 1.62 % over 24 hours: the put only". */
+/** ADR-166 (HC-TR-336): what a size other than the strategy's own means, said under the field. */
+export const lotsNote = (own: number): string => `Its own size is ${own} lots. Used from the next entry: an open trade keeps its size, and the backtest figures are not rescaled.`;
+
 export const moveWords = (asset: string, move: { pct: string; side: "put" | "call" | "both"; widenedTo?: number | undefined }, widens = false): string => {
   const pct = Number(move.pct);
   // ADR-165: a strategy that sells further out after a big day (`widens`) says how far it sold, or that it sold as usual

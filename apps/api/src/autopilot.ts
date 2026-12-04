@@ -28,6 +28,7 @@ import {
   AUTOPILOT_DTE_BANDS,
   AUTOPILOT_MAX_OPEN,
   AUTOPILOT_RUNS_RETENTION_DAYS,
+  AUTOPILOT_SAVED_LOTS_MESSAGE,
   AUTOPILOT_TARGET_PCT,
   AUTOPILOT_TRAIL_GIVE_PCT,
   type AutopilotClosedTrade,
@@ -451,12 +452,14 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
           const lookBack = p.clock?.moveSide ?? p.clock?.moveWiden;
           const spotBefore = live && p.clock && lookBack && inWindow(p.clock, nowMs) ? await spotNear(deps.db, venue, asset, live.ts - lookBack.hours * 3_600_000) : null;
           // the structure for one lot size is the same for every trader on it
-          const priced = new Map<number, { result: ProposalResult; plan: AutopilotPlan | null }>();
-          const pricedFor = (unitsPerLot: number) => {
-            let hit = priced.get(unitsPerLot);
+          // (ADR-166: and for one size, the lots a trader set for it)
+          const priced = new Map<string, { result: ProposalResult; plan: AutopilotPlan | null }>();
+          const pricedFor = (q: Playbook, unitsPerLot: number) => {
+            const key = `${unitsPerLot}:${q.lots}`;
+            let hit = priced.get(key);
             if (!hit) {
-              const result = proposalFor(p, days, { unitsPerLot, calendar, spotBefore });
-              priced.set(unitsPerLot, (hit = { result, plan: result.ok ? (isSavedId(p.id) ? savedPlanFor : p.clock ? clockPlanFor : planFor)(p, result.proposal, unitsPerLot, adapter.feeRule) : null }));
+              const result = proposalFor(q, days, { unitsPerLot, calendar, spotBefore });
+              priced.set(key, (hit = { result, plan: result.ok ? (isSavedId(q.id) ? savedPlanFor : q.clock ? clockPlanFor : planFor)(q, result.proposal, unitsPerLot, adapter.feeRule) : null }));
             }
             return hit;
           };
@@ -464,11 +467,14 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
             const wanted = t.strategies.find((x) => x.playbookId === p.id);
             if (!wanted) continue;
             const k: Key = { userId: t.userId, playbookId: p.id, venue, asset };
+            // ADR-166 (HC-TR-335): a built-in strategy is priced at the lots this trader set for it, on paper. A saved
+            // strategy keeps the lots saved in it (the live hook and its mandate size it), whatever the row holds
+            const sized: Playbook = wanted.lots !== undefined && !isSavedId(p.id) ? { ...p, lots: wanted.lots } : p;
             try {
               // the engine values a trade with the trader's own lot size on the default venue (ADR-070): so do the levels
               const [own] = venue === DEFAULT_VENUE ? await deps.db.select({ lotSizes: userSettings.lotSizes }).from(userSettings).where(eq(userSettings.userId, t.userId)).limit(1) : [];
               const unitsPerLot = Number(own?.lotSizes[asset] ?? venueLots[asset]);
-              const { result, plan } = live ? pricedFor(unitsPerLot) : { result: null, plan: null };
+              const { result, plan } = live ? pricedFor(sized, unitsPerLot) : { result: null, plan: null };
               const open = await openTrades(deps.db, k, at);
               // ADR-150 (HC-TR-312): a playbook that sells again. When the newest trade of this trader, playbook, coin
               // and EXPIRY closed by its profit take within the last `withinHours`, and that expiry is still far
@@ -496,12 +502,12 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
                   };
                   handled = true;
                   const sales = recent.filter((x) => expiryOf(x.structure) === expiry).length;
-                  const r = proposalFor(p, days, { unitsPerLot, calendar, spotBefore: null, only: { expiry, minDte } });
+                  const r = proposalFor(sized, days, { unitsPerLot, calendar, spotBefore: null, only: { expiry, minDte } });
                   if (sales >= maxPerExpiry) await said(`this expiry has been sold ${sales} times, the most for one expiry`);
                   else if (!r.ok) await said(r.reason === "noExpiry" ? "the newest snapshot has no prices for that expiry" : `${skipText(r.reason).charAt(0).toLowerCase()}${skipText(r.reason).slice(1)}`);
                   else if (r.proposal.legs.some((l) => !(Number(l.price) > 0))) await said("a leg of the structure has no price", detailOf(r.proposal, null, nowMs));
                   else {
-                    const again = clockPlanFor(p, r.proposal, unitsPerLot, adapter.feeRule);
+                    const again = clockPlanFor(sized, r.proposal, unitsPerLot, adapter.feeRule);
                     if (!again) await said("the premium collected is smaller than the fees", detailOf(r.proposal, null, nowMs));
                     else {
                       const lotSize = String(own?.lotSizes[asset] ?? venueLots[asset]);
@@ -623,6 +629,10 @@ async function noteBetterEntry(db: Db, k: Key, openId: string, fresh: PlaybookPr
   const now = detailOf(fresh, plan, nowMs);
   // the caller found `openId` holding the very structure of `fresh`: only that can be "a better entry" for it
   if (!entry || !Number.isFinite(openCost) || !betterEntry(fresh.entryCost, openCost)) return false;
+  // ADR-166: a price is compared between trades of one size. After the trader changed the size, the same strikes cost
+  // more or less in all without being a better or a worse price: nothing is noted for the trade still open
+  const [held] = await db.select({ lots: strategyLegs.lots }).from(strategyLegs).where(eq(strategyLegs.strategyId, openId)).orderBy(asc(strategyLegs.position)).limit(1);
+  if (held?.lots !== fresh.legs[0]?.lots) return false;
   const [lastNote] = await db.select({ at: autopilotRuns.at }).from(autopilotRuns).where(and(runKey(k), eq(autopilotRuns.kind, "noted"), eq(autopilotRuns.strategyId, openId))).orderBy(desc(autopilotRuns.at)).limit(1);
   if (lastNote && nowMs - lastNote.at.getTime() < COOLDOWN_MS) return false;
   await db.insert(autopilotRuns).values({ ...k, kind: "noted", reason: "A better entry than the open trade's: not taken, these strikes are held already", strategyId: openId, detail: { ...now, openEntryCost: toDecimal(openCost, 2) }, at: new Date(nowMs) });
@@ -761,6 +771,8 @@ export async function saveAutopilotSettings(db: Db, userId: string, next: Autopi
   const chosen: AutopilotSettings["strategies"] = [];
   for (const s of next.strategies) {
     if (isSavedId(s.playbookId)) {
+      // ADR-166: the lots of a saved strategy are part of it as saved, tested and approved: never set from the row
+      if (s.lots !== undefined) return { ok: false, why: AUTOPILOT_SAVED_LOTS_MESSAGE };
       // a saved strategy is entered by the clock: its own exits
       if (usable.has(s.playbookId)) chosen.push({ ...s, exit: "own" });
       continue;
@@ -770,6 +782,9 @@ export async function saveAutopilotSettings(db: Db, userId: string, next: Autopi
     if (s.exit === "own" && !p.clock) return { ok: false, why: `${p.name} takes Autopilot's profit exit: choose trail or target` };
     // ADR-163: a strategy the plan does not include is dropped, not refused, so settings held from before still save
     if (scope.ids !== null && !scope.ids.has(p.id)) continue;
+    // ADR-166: a profit ladder closes an equal part at each level and holds the last: it needs a lot for each part
+    const parts = (p.clock?.ladder?.length ?? 0) + 1;
+    if (s.lots !== undefined && s.lots < parts) return { ok: false, why: `${p.name} closes in ${parts} parts: it needs at least ${parts} lots` };
     chosen.push(p.clock ? { ...s, exit: "own" } : s);
   }
   await db.insert(autopilotSettings).values({ userId, enabled: next.enabled, strategies: chosen, updatedAt: at }).onConflictDoUpdate({ target: autopilotSettings.userId, set: { enabled: next.enabled, strategies: chosen, updatedAt: at } });
