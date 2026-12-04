@@ -63,6 +63,20 @@ print(head)
 for name, v in BOOKS:
     line(name, v)
 
+if "widen3_bb10" in B:
+    print("   -- the buy-back: a sold option bought back alone at 10 or 20 % of its own sale price")
+    print(head)
+    for n in (10, 20):
+        k = f"_bb{n}"
+        for name, base, v in (("BTC stop at triple", b("stop3"), b("stop3" + k)), ("BTC widen", b("widen3"), b("widen3" + k)), ("BTC crash trade, 100 lots", b("crash"), b("crash" + k)),
+                              ("ETH stop at triple", e("stop3"), e("stop3" + k)), ("ETH widen", e("widen3"), e("widen3" + k))):
+            line(f"{name}, buy back at {n} %  (changed on {sum(1 for x, y in zip(base, v) if abs(x - y) > 1e-9)} days, better on {sum(1 for x, y in zip(base, v) if y > x + 1e-9)})", v)
+        lean = add(b("widen3" + k), mul(0.25, b("crash" + k)), e("widen3" + k))
+        line(f"LEAN BOOK with the buy-back at {n} %", lean)
+        BOOKS.append((f"lean with the buy-back at {n} %", lean))
+        line(f"lean, buy-back at {n} % on the strangles only (not the crash trade)", add(b("widen3" + k), mul(0.25, b("crash")), e("widen3" + k)))
+    line("LEAN BOOK without a buy-back (as above)", add(b("widen3"), mul(0.25, b("crash")), e("widen3")))
+
 fr = [d for d in BW["days"] if d in set(EW["days"]) and days[0] <= d <= days[-1]]
 wk = lambda v, f: sum(x for d, x in zip(days, v) if (dt.date.fromisoformat(f) - dt.timedelta(days=6)).isoformat() <= d <= f)
 full = [f for f in fr if (dt.date.fromisoformat(f) - dt.timedelta(days=6)).isoformat() >= days[0]]

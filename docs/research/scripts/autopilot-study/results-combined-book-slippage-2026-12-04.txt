@@ -21,6 +21,23 @@
    switch: BTC switch + 0.25 crash + ETH switch                    +14.76  61%   -99.8    -97.7   -135.3   -198.6   +1757    8.8  0.148    +842    +915
    widen with the stop at double after a move: BTC + 0.25 crash + ETH  +13.90  61%   -99.8    -87.4   -121.5   -184.8   +1655    9.0  0.139    +829    +825
    yardstick: BTC stop 3x + ETH stop 3x                            +12.42  65%  -137.7   -252.7   -229.9   -269.9   +1478    5.5  0.090    +843    +635
+   -- the buy-back: a sold option bought back alone at 10 or 20 % of its own sale price
+                                                                     mean  win   worst worst 3d worst 7d drawdown   total tot/dd m/wrst  half 1  half 2
+   BTC stop at triple, buy back at 10 %  (changed on 119 days, better on 10)   +8.75  65%  -110.8   -185.7   -175.0   -194.9   +1042    5.3  0.079    +586    +456
+   BTC widen, buy back at 10 %  (changed on 119 days, better on 11)   +9.20  66%   -80.4   -111.9   -109.5   -144.9   +1095    7.6  0.114    +552    +543
+   BTC crash trade, 100 lots, buy back at 10 %  (changed on 95 days, better on 8)   +8.71  53%   -98.3   -142.1   -192.4   -216.6   +1036    4.8  0.089    +352    +684
+   ETH stop at triple, buy back at 10 %  (changed on 118 days, better on 9)   +3.10  61%   -51.5   -127.6   -117.6   -127.6    +369    2.9  0.060    +196    +173
+   ETH widen, buy back at 10 %  (changed on 118 days, better on 7)   +2.85  61%   -45.5    -93.6    -83.5    -93.6    +339    3.6  0.063    +168    +171
+   LEAN BOOK with the buy-back at 10 %                             +14.23  65%  -100.7   -155.6   -141.5   -196.1   +1693    8.6  0.141    +808    +885
+   lean, buy-back at 10 % on the strangles only (not the crash trade)  +14.20  65%  -100.7   -154.9   -138.2   -195.4   +1690    8.7  0.141    +813    +878
+   BTC stop at triple, buy back at 20 %  (changed on 119 days, better on 21)  +10.56  71%  -114.0   -131.7    -74.3   -185.2   +1257    6.8  0.093    +688    +569
+   BTC widen, buy back at 20 %  (changed on 119 days, better on 20)   +9.73  71%   -84.7   -121.0    -74.3   -159.9   +1158    7.2  0.115    +611    +547
+   BTC crash trade, 100 lots, buy back at 20 %  (changed on 95 days, better on 17)   +8.78  58%  -101.1   -133.8   -193.5   -212.5   +1045    4.9  0.087    +429    +616
+   ETH stop at triple, buy back at 20 %  (changed on 118 days, better on 11)   +1.75  61%   -54.0   -133.0   -125.6   -133.0    +208    1.6  0.032    +136     +72
+   ETH widen, buy back at 20 %  (changed on 118 days, better on 11)   +2.11  62%   -45.5    -56.3    -52.7   -107.2    +251    2.3  0.046    +170     +82
+   LEAN BOOK with the buy-back at 20 %                             +14.04  67%   -99.2   -112.4   -119.0   -147.2   +1671   11.4  0.142    +887    +783
+   lean, buy-back at 20 % on the strangles only (not the crash trade)  +14.00  68%   -97.9   -113.8   -115.7   -153.7   +1666   10.8  0.143    +873    +793
+   LEAN BOOK without a buy-back (as above)                         +14.10  64%   -99.8   -141.7   -123.2   -186.0   +1678    9.0  0.141    +868    +810
 
    -- by week: 15 weeks ending on a Friday expiry (2026-08-14 .. 2026-11-20)
                                                                       mean  win    worst drawdown   total
@@ -40,5 +57,9 @@
       + the Friday weeklies, take half                              +150.6  93%    -50.0    -50.0   +2260
    yardstick: BTC stop 3x + ETH stop 3x                             +111.8  87%   -229.9   -229.9   +1676
       + the Friday weeklies, take half                              +156.2  87%   -203.8   -203.8   +2343
-   rows: 34
+   lean with the buy-back at 10 %                                   +107.3  87%   -110.2   -110.2   +1609
+      + the Friday weeklies, take half                              +151.7  87%    -84.0    -84.0   +2276
+   lean with the buy-back at 20 %                                   +101.1  80%   -105.4   -105.4   +1516
+      + the Friday weeklies, take half                              +145.5  93%    -44.6    -44.6   +2183
+   rows: 53
 
