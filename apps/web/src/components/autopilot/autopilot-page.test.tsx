@@ -15,6 +15,7 @@ import { fmtExpiry, fmtStrike } from "@/lib/format";
 import { useUiStore } from "@/lib/store";
 import { AUTOPILOT_PLAYBOOKS as ALL, playbookBacktest, playbookCadence } from "@hapiecoin/pricing";
 import { AutopilotPage, exitTags, istClock, moveWords } from "./AutopilotPage";
+import { lotsNote } from "@/lib/strategy/autopilot-words";
 import { dayOf } from "./AutopilotResultsPanel";
 
 const EMAIL = "autopilot@example.com";
@@ -1038,5 +1039,108 @@ describe("HC-TR-267 the Autopilot screen: four views, each the full width", () =
     acc().autopilotResults = { ...results, total: { ...results.total, closed: 0, wins: 0, netUsd: "0.00" } };
     renderWithProviders(<AutopilotPage />);
     await waitFor(() => expect(screen.getByTestId("autopilot-closed-net").textContent).toBe("—"));
+  });
+});
+
+describe("HC-TR-336 the lots per trade of a switched-on strategy (ADR-166)", () => {
+  const CLOSE = "evening-strangle-close";
+  const STEPS = "evening-strangle-steps";
+  const card = (id: string) => screen.getAllByTestId("autopilot-card").find((c) => c.dataset["playbook"] === id)!;
+  const field = (id: string) => within(card(id)).getByTestId("autopilot-card-lots").querySelector("input")!;
+  const error = (id: string) => within(card(id)).queryByTestId("autopilot-card-lots-error");
+  const saved = (id: string) => acc().autopilot.settings.strategies.find((x) => x.playbookId === id);
+  const ready = async () => {
+    renderWithProviders(<AutopilotPage />);
+    await waitFor(() => expect(screen.getByTestId("autopilot-page").dataset["state"]).toBe("ready"));
+    return userEvent.setup();
+  };
+
+  it("HC-TR-336 a switched-on built-in strategy shows its size and saves a new one on leaving the field or Enter; a size that is not whole lots in range is said once the field is left and not saved; a strategy that is off has no field", async () => {
+    acc().autopilot = { settings: { enabled: true, strategies: [{ playbookId: CLOSE, exit: "own" }, { playbookId: STEPS, exit: "own", lots: 40 }] }, runs: [] };
+    const u = await ready();
+
+    // its own size until one is set, and no word about a change; a size already set shows with the note
+    expect(field(CLOSE).value).toBe("100");
+    expect(field(CLOSE).getAttribute("aria-label")).toBe("Evening strangle, half a per cent away: lots per trade");
+    expect(within(card(CLOSE)).queryByTestId("autopilot-card-lots-note")).toBeNull();
+    expect(field(STEPS).value).toBe("40");
+    expect(within(card(STEPS)).getByTestId("autopilot-card-lots-note").textContent).toBe(lotsNote(100));
+    expect(lotsNote(100)).toBe("Its own size is 100 lots. Used from the next entry: an open trade keeps its size, and the backtest figures are not rescaled.");
+    // a strategy that is off has no size to set
+    expect(card("pin-butterfly").dataset["on"]).toBe("false");
+    expect(within(card("pin-butterfly")).queryByTestId("autopilot-card-lots")).toBeNull();
+
+    // typing saves nothing and says nothing, not even with the field emptied; leaving the field saves
+    const before = puts().length;
+    await u.clear(field(CLOSE));
+    expect(error(CLOSE)).toBeNull();
+    await u.type(field(CLOSE), "20");
+    expect(puts().length).toBe(before);
+    await u.tab();
+    await waitFor(() => expect(saved(CLOSE)).toEqual({ playbookId: CLOSE, exit: "own", lots: 20 }));
+    await waitFor(() => expect(field(CLOSE).value).toBe("20"));
+    await waitFor(() => expect(within(card(CLOSE)).getByTestId("autopilot-card-lots-note").textContent).toBe(lotsNote(100)));
+    expect(saved(STEPS)).toEqual({ playbookId: STEPS, exit: "own", lots: 40 }); // the other strategy's size is kept
+    expect(puts().length).toBe(before + 1);
+
+    // not whole lots: said under the field once it is left, tied to it, and nothing saved
+    await u.clear(field(CLOSE));
+    await u.type(field(CLOSE), "2.5");
+    expect(error(CLOSE)).toBeNull();
+    await u.tab();
+    expect(error(CLOSE)!.textContent).toBe("Whole lots, 1 to 100,000");
+    expect(field(CLOSE).getAttribute("aria-describedby")).toBe(error(CLOSE)!.id);
+    expect(field(CLOSE).getAttribute("aria-invalid")).toBe("true");
+    // a ladder of three levels closes in four parts: three lots are refused in the field, with the reason
+    await u.clear(field(STEPS));
+    await u.type(field(STEPS), "3{Enter}");
+    expect(error(STEPS)!.textContent).toBe("Whole lots, 4 to 100,000: it closes in 4 parts");
+    // an empty field is not a size; typing again takes the word away
+    await u.clear(field(STEPS));
+    expect(error(STEPS)).toBeNull();
+    await u.tab();
+    expect(error(STEPS)).not.toBeNull();
+    expect(puts().length).toBe(before + 1);
+    expect(saved(CLOSE)!.lots).toBe(20);
+
+    // Enter saves as leaving the field does; the same figure again saves nothing
+    await u.type(field(STEPS), "8{Enter}");
+    await waitFor(() => expect(saved(STEPS)).toEqual({ playbookId: STEPS, exit: "own", lots: 8 }));
+    await waitFor(() => expect(field(STEPS).value).toBe("8"));
+    await u.click(field(STEPS));
+    await u.tab();
+    expect(puts().length).toBe(before + 2);
+
+    // the strategy's own size again is saved as no size, and the note goes
+    await u.clear(field(STEPS));
+    await u.type(field(STEPS), "100{Enter}");
+    await waitFor(() => expect(saved(STEPS)).toEqual({ playbookId: STEPS, exit: "own" }));
+    await waitFor(() => expect(within(card(STEPS)).queryByTestId("autopilot-card-lots-note")).toBeNull());
+  });
+
+  it("HC-TR-336 the size stays with the row when its exit style changes; switched off and on again the strategy trades its own size; a save that fails puts the field back to the saved figure", async () => {
+    acc().autopilot = { settings: { enabled: true, strategies: [{ playbookId: "pin-butterfly", exit: "trail", lots: 4 }, { playbookId: CLOSE, exit: "own", lots: 20 }] }, runs: [] };
+    const u = await ready();
+    expect(field("pin-butterfly").value).toBe("4");
+    expect(within(card("pin-butterfly")).getByTestId("autopilot-card-lots-note").textContent).toBe(lotsNote(10));
+    await u.selectOptions(within(card("pin-butterfly")).getByTestId("autopilot-card-exit"), "target");
+    await waitFor(() => expect(saved("pin-butterfly")).toEqual({ playbookId: "pin-butterfly", exit: "target", lots: 4 }));
+
+    // off: the row goes, and its size with it; on again: the strategy's own size, with no size on the row
+    await u.click(within(card(CLOSE)).getByTestId("autopilot-card-switch"));
+    await waitFor(() => expect(saved(CLOSE)).toBeUndefined());
+    await waitFor(() => expect(within(card(CLOSE)).queryByTestId("autopilot-card-lots")).toBeNull());
+    await u.click(within(card(CLOSE)).getByTestId("autopilot-card-switch"));
+    await waitFor(() => expect(saved(CLOSE)).toEqual({ playbookId: CLOSE, exit: "own" }));
+    await waitFor(() => expect(field(CLOSE).value).toBe("100"));
+
+    // the session is gone: the save is refused, the stored size stays 4 and the field shows 4 again, not the figure typed
+    const kept = new Map(mock.state.sessions);
+    mock.state.sessions.clear();
+    await u.clear(field("pin-butterfly"));
+    await u.type(field("pin-butterfly"), "6{Enter}");
+    await waitFor(() => expect(field("pin-butterfly").value).toBe("4"), { timeout: 8000 });
+    for (const [k, v] of kept) mock.state.sessions.set(k, v);
+    expect(saved("pin-butterfly")!.lots).toBe(4);
   });
 });

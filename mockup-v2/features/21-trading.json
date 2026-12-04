@@ -3274,5 +3274,41 @@
     "how": "The Autopilot log line of such an entry reads the 24-hour move and, when the strikes were widened, \"sold 2 % away\"",
     "evidence": "ADR-165 (4 Dec 2026): packages/schema/src/autopilot.ts (move.widenedTo), apps/web/src/lib/strategy/autopilot-words.ts (moveWords); test: apps/web/src/components/autopilot/autopilot-page.test.tsx HC-TR-333",
     "test": "unit (web component)"
+  },
+  {
+    "id": "HC-TR-334",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Lots per trade on a switched-on Autopilot strategy",
+    "how": "A trader's Autopilot settings may carry the lots per trade of a built-in strategy: whole lots from 1 to 100,000. Without them the strategy trades its own size, as before",
+    "evidence": "ADR-166 (4 Dec 2026): packages/schema/src/autopilot.ts (AutopilotStrategy.lots, AUTOPILOT_MIN_LOTS, AUTOPILOT_MAX_LOTS); test: packages/schema/src/autopilot.test.ts HC-TR-334",
+    "test": "unit (Vitest)"
+  },
+  {
+    "id": "HC-TR-335",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Autopilot enters at the size the trader set",
+    "how": "On paper the engine enters a built-in strategy at the trader's lots, with the figures and the margin estimate of that size; an open trade keeps its size; a saved strategy keeps the lots saved in it; a ladder is refused fewer lots than it has parts",
+    "evidence": "ADR-166 (4 Dec 2026): apps/api/src/autopilot.ts (runAutopilot, saveAutopilotSettings); test: apps/api/src/autopilot.test.ts HC-TR-335, apps/api/src/autopilot-saved.test.ts HC-TR-335",
+    "test": "integration (API, fake venue)"
+  },
+  {
+    "id": "HC-TR-336",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The size field on the Autopilot strategy row",
+    "how": "A switched-on built-in strategy shows \"Lots per trade\"; a new size is saved on leaving the field or Enter and is used from the next entry; a size that is not whole lots in range is said and not saved; a saved strategy's row has no field",
+    "evidence": "ADR-166 (4 Dec 2026): apps/web/src/components/autopilot/AutopilotPage.tsx (LotsField), apps/web/src/lib/strategy/autopilot-words.ts (lotsNote); test: apps/web/src/components/autopilot/autopilot-page.test.tsx HC-TR-336, autopilot-saved.test.tsx",
+    "test": "unit (web component)"
   }
 ]

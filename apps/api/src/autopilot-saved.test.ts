@@ -281,13 +281,20 @@ describe("HC-TR-275 the engine trades the published strategies beside the built-
       await t.db.update(plans).set({ autopilotEnabled: true, autopilotPlaybookIds: [BUILT_IN] }).where(eq(plans.id, SEED.plans.elite));
     }
 
+    // HC-TR-335 (ADR-166): a size written onto a saved strategy's row past the route (which refuses it) is ignored by the
+    // engine: the strategy trades the lots saved in it
+    const [heldRow] = await t.db.select().from(autopilotSettings).where(eq(autopilotSettings.userId, elite.id));
+    await t.db.update(autopilotSettings).set({ strategies: heldRow!.strategies.map((x) => (x.playbookId === saved.id ? { ...x, lots: 7 } : x)) }).where(eq(autopilotSettings.userId, elite.id));
     const report = await pass(W + MIN);
+    await t.db.update(autopilotSettings).set({ strategies: heldRow!.strategies }).where(eq(autopilotSettings.userId, elite.id));
+    expect(heldRow!.strategies.some((x) => x.playbookId === saved.id)).toBe(true);
     expect(report).toMatchObject({ entered: 1, failed: 0 });
     await t.db.update(plans).set({ autopilotPlaybookIds: null }).where(eq(plans.id, SEED.plans.elite));
     const trade = (await tradesOf(elite.id)).find((x) => x.autopilotPlaybookId === saved.id)!;
     expect(trade).toMatchObject({ status: "paper", tradingMode: "paper", asset: "BTC", name: "Evening strangle 1 % · Autopilot", templateName: "Evening strangle 1 %" });
     // 1 % of 83,200 away, at the listed strikes nearest: 82,400 and 84,000, on tomorrow's expiry
     expect(trade.autopilotStructure).toBe("sell:put:82400:2026-09-26,sell:call:84000:2026-09-26");
+    expect((await t.db.select().from(strategyLegs).where(eq(strategyLegs.strategyId, trade.id))).map((l) => l.lots)).toEqual([DAILY.lots, DAILY.lots]);
     const rules = await t.db.select().from(strategyRules).where(eq(strategyRules.strategyId, trade.id));
     expect(rules.map((r) => r.kind).sort()).toEqual(["leg_stop", "leg_stop", "leg_take", "leg_take", "target"]);
     expect(rules.every((r) => r.state === "armed")).toBe(true);

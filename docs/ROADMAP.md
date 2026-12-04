@@ -82,6 +82,7 @@ The server enters paper trades by itself from playbooks, with their exits armed.
 39f. ✅ (PR #139) Buy back when cheap: a rule that buys a sold option back alone at a price, in the Protect dialog and as one BTC paper strategy at 5 dollars (branch feat/leg-buyback, ADR-123, HC-TR-244 to HC-TR-246, GAPS #158); paper only
 39e. ✅ (PR #138) One side after a move: BTC and ETH daily strategies that sell only the side behind a 24-hour move of more than 1 % (branch feat/autopilot-one-side, ADR-122, HC-TR-242, HC-TR-243, GAPS #157); to be watched closely on paper (one-side-monitor.sql)
 39y. ✅ (PR #191) Wider after a big day: BTC and ETH daily paper strategies that sell 2 % away instead of 1 % after a 24-hour move of more than 3 % (branch feat/autopilot-widen-after-move, ADR-165, HC-TR-331..333, GAPS #198); thin evidence (17 and 25 evenings), the paper record is the test
+39z. 🔨 The size of an Autopilot paper trade: lots per trade set by the trader for each built-in strategy, used from the next entry (branch feat/autopilot-size, ADR-166, HC-TR-334..336, GAPS #199); a budget and a loss limit stay with item 40
 39c. ⏸ Risk-profile bundles tied to plans (the owner's idea, 22 Nov 2026): with the strategy lab for research; depends on sizing (item 40), a longer paper record and a legal check
 40. ⏸ Budget and position sizing for Autopilot · deferred by the owner (21 Nov 2026)
 41. ⏸ Telegram messages for Autopilot entries and exits · deferred by the owner (21 Nov 2026)
