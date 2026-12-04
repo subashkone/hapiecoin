@@ -128,7 +128,7 @@ def line(label, v, taken=None):
     print(f"   {label:34s} {head} | {sum(v) / n_all:+7.2f} {100 * sum(1 for x in v if x > 0) / n_all:3.0f}% {min(v):+7.1f} {-dd:+8.1f} {sum(v[:h]):+7.0f} {sum(v[h:]):+7.0f}")
 
 
-print(f"## {LABEL}{' WITH SLIPPAGE' if SLIP else ''}: {n_all} days ({trades[0][0]} .. {trades[-1][0]}), each side 1 % away, stop {MULT:g}x, entered {X.ENTRY:g} h before settlement; a level needs T of the N windows within {TOL * 100:g} %; near = within {NEAR * 100:g} % of the spot")
+print(f"## {LABEL}{' WITH SLIPPAGE' if SLIP else ''}: {n_all} days ({trades[0][0]} .. {trades[-1][0]}), each side {X.PCT * 100:g} % away, stop {MULT:g}x, entered {X.ENTRY:g} h before settlement; a level needs T of the N windows within {TOL * 100:g} %; near = within {NEAR * 100:g} % of the spot")
 print(f"   {'':34s} {'days':>4s} {'on them':>7s} {'others':>7s} | {'mean':>7s} {'win':>4s} {'worst':>7s} {'drawdown':>8s} {'half 1':>7s} {'half 2':>7s}")
 line("every evening (as built)", base)
 line("only the put, every evening", put_only)

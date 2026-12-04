@@ -1,0 +1,21 @@
+## BTC daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), entered 20 h before settlement, 100 lots x 0.001 a leg; evenings after a 3 % day: 17
+                                                           mean  win   worst worst 3d worst 7d drawdown
+   1 % away, stop at double                               +5.63  46%   -84.6   -163.6   -164.2   -169.8
+   1 % away, stop at triple                               +9.67  64%  -108.3   -179.7   -167.3   -189.7
+   0.5 % away, stop at triple                            +10.68  61%  -117.5   -230.4   -227.8   -288.7
+   1 % away, 2 % after a 3 % day, stop at triple          +9.36  64%   -73.8   -108.7   -100.0   -120.8
+
+## ETH daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), entered 20 h before settlement, 100 lots x 0.01 a leg; evenings after a 3 % day: 25
+                                                           mean  win   worst worst 3d worst 7d drawdown
+   1 % away, stop at double                               +2.49  43%   -50.8    -67.9   -103.0   -105.9
+   1 % away, stop at triple                               +3.64  59%   -50.8   -123.4   -111.6   -123.4
+   0.5 % away, stop at triple                             +5.94  63%   -52.0   -124.5    -97.1   -124.5
+   1 % away, 2 % after a 3 % day, stop at triple          +3.51  60%   -45.5    -91.4    -79.6    -91.4
+
+## Gold daily WITH SLIPPAGE: 101 days (2026-08-08 .. 2026-12-03), entered 24 h before settlement, 100 lots x 0.001 a leg; evenings after a 3 % day: 5
+                                                           mean  win   worst worst 3d worst 7d drawdown
+   1 % away, stop at double                               +0.03  39%    -2.3     -3.9     -6.7     -9.4
+   1 % away, stop at triple                               -0.03  48%    -3.3     -6.6    -12.0    -14.6
+   0.5 % away, stop at triple                             -0.15  47%    -4.0     -8.7    -16.2    -23.9
+   1 % away, 2 % after a 3 % day, stop at triple          -0.04  48%    -3.3     -6.6    -12.6    -15.3
+

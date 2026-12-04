@@ -1,0 +1,804 @@
+## ETH daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), each side 1 % away, stop 3x, entered 20 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)            118                 |   +3.64  59%   -50.8   -123.4    +209    +221
+   only the put, every evening         118                 |   +1.99  76%   -56.2   -163.7    +333     -97
+   only the call, every evening        118                 |   +1.65  76%   -67.7   -174.8    -124    +318
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         52   +2.22   +4.77 |   +0.98  25%   -40.2    -85.3     +60     +55
+     B stand aside near a level         61   +4.07   +3.19 |   +2.11  31%   -50.8   -123.4     +74    +174
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     107   +3.04   +9.54 |   +1.83  59%   -67.7   -173.6    +105    +111
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         18   +4.51   +3.49 |   +0.69  10%   -29.9    -53.3      +8     +73
+     B stand aside near a level         89   +4.47   +1.12 |   +3.37  45%   -50.8   -123.4    +189    +208
+     C stand aside at the range edge    40   +3.05   +3.95 |   +1.03  20%   -40.2    -61.2     +64     +58
+     D sell only the shielded side      53   +1.14   +5.68 |   +0.84  33%   -52.1    -84.9    +101      -2
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2   +4.22   +3.63 |   +0.07   1%    -6.2     -6.2      -6     +15
+     B stand aside near a level        114   +3.81   -0.99 |   +3.68  58%   -50.8   -123.4    +203    +231
+     C stand aside at the range edge     3   +7.77   +3.54 |   +0.20   2%    -6.2     -6.2      -6     +29
+     D sell only the shielded side      16   -2.84   +4.66 |   -0.28   9%   -52.1    -64.1      +7     -40
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         73   +3.53   +3.83 |   +2.18  36%   -40.2    -90.3    +151    +106
+     B stand aside near a level         45   +5.01   +2.80 |   +1.91  23%   -50.8   -132.4    +100    +126
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     110   +3.16  +10.31 |   +1.28  56%   -67.7   -173.6    +128     +24
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         43   +3.45   +3.75 |   +1.26  22%   -40.2    -64.0     +31    +117
+     B stand aside near a level         67   +4.94   +1.94 |   +2.81  35%   -50.8   -126.5    +191    +140
+     C stand aside at the range edge    78   +1.30   +8.22 |   +0.86  36%   -45.5   -167.9    +103      -2
+     D sell only the shielded side      75   +2.29   +6.01 |   +1.75  42%   -40.9    -95.0     +95    +111
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         21   +0.94   +4.23 |   +0.17  11%   -40.2    -40.7     +15      +5
+     B stand aside near a level         92   +5.29   -2.18 |   +4.13  48%   -50.8   -123.4    +264    +223
+     C stand aside at the range edge    45   +0.13   +5.81 |   +0.05  22%   -45.5    -94.5     +34     -29
+     D sell only the shielded side      55   +1.21   +5.77 |   +0.25  31%   -40.2    -78.2      -2     +31
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         79   +4.08   +2.77 |   +2.73  41%   -40.2    -88.2    +176    +146
+     B stand aside near a level         39   +4.78   +3.08 |   +1.58  19%   -50.8   -123.4     +75    +111
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     110   +3.16  +10.31 |   +1.76  57%   -67.7   -165.6    +140     +68
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         57   +3.78   +3.52 |   +1.83  30%   -40.2    -60.6    +134     +82
+     B stand aside near a level         58   +4.56   +2.76 |   +2.24  30%   -50.8   -123.4    +137    +127
+     C stand aside at the range edge    85   +2.41   +6.82 |   +1.74  41%   -45.5   -121.2    +180     +25
+     D sell only the shielded side      79   +3.54   +3.86 |   +2.13  43%   -40.9   -109.2    +182     +70
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         37   +2.37   +4.22 |   +0.74  20%   -40.2    -50.9     +51     +37
+     B stand aside near a level         81   +5.26   +0.12 |   +3.61  42%   -50.8   -123.4    +222    +204
+     C stand aside at the range edge    58   +1.90   +5.33 |   +0.94  30%   -45.5    -74.0     +99     +12
+     D sell only the shielded side      61   +2.42   +4.96 |   +0.97  34%   -40.2    -68.8     +57     +58
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         84   +3.35   +4.37 |   +2.38  42%   -40.2   -128.7    +176    +106
+     B stand aside near a level         36   +4.20   +3.40 |   +1.28  18%   -50.8   -123.4     +35    +116
+     C stand aside at the range edge   117   +3.97  -34.87 |   +3.94  59%   -50.8   -123.4    +209    +256
+     D sell only the shielded side     111   +3.28   +9.46 |   +2.24  58%   -67.7   -117.6    +140    +125
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         59   +3.29   +3.99 |   +1.65  30%   -40.2    -65.1    +134     +61
+     B stand aside near a level         53   +4.87   +2.65 |   +2.19  28%   -50.8   -123.4     +97    +161
+     C stand aside at the range edge    88   +2.61   +6.68 |   +1.95  43%   -45.5    -96.7    +180     +49
+     D sell only the shielded side      84   +3.71   +3.47 |   +1.95  45%   -40.9   -109.2    +190     +40
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         39   +2.13   +4.39 |   +0.70  21%   -40.2    -63.1     +58     +25
+     B stand aside near a level         74   +5.23   +0.98 |   +3.28  38%   -50.8   -123.4    +147    +240
+     C stand aside at the range edge    63   +3.09   +4.27 |   +1.65  34%   -45.5    -72.9    +159     +36
+     D sell only the shielded side      64   +2.25   +5.30 |   +0.84  35%   -40.2   -109.6     +81     +17
+   rows: 51
+
+## BTC weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 3 % away, stop 3x, entered 164 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +38.22  57%  -173.9   -525.1   +1452    +497
+   only the put, every evening          51                 |  +18.63  76%  -271.0   -513.1    +829    +121
+   only the call, every evening         51                 |  +19.59  73%  -256.0   -374.1    +623    +376
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         46  +32.03  +95.16 |  +28.89  51%  -173.9   -383.1   +1251    +222
+     B stand aside near a level         32  +34.42  +44.62 |  +21.59  31%  -173.9   -305.8   +1118     -16
+     C stand aside at the range edge    51  +38.22   +0.00 |  +38.22  57%  -173.9   -525.1   +1452    +497
+     D sell only the shielded side      50  +35.04 +197.03 |  +26.53  55%  -219.5   -602.6   +1201    +152
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         10  +39.22  +37.97 |   +7.69  10%  -124.8   -300.9    +693    -301
+     B stand aside near a level         49  +38.95  +20.20 |  +37.42  55%  -173.9   -525.1   +1452    +457
+     C stand aside at the range edge    14  +60.26  +29.87 |  +16.54  18%  -124.8   -200.9    +913     -69
+     D sell only the shielded side      35  +52.54   +6.88 |  +24.52  49%  -124.8   -288.3   +1355    -105
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          0   +0.00  +38.22 |   +0.00   0%    +0.0     -0.0      +0      +0
+     B stand aside near a level         51  +38.22   +0.00 |  +38.22  57%  -173.9   -525.1   +1452    +497
+     C stand aside at the range edge     0   +0.00  +38.22 |   +0.00   0%    +0.0     -0.0      +0      +0
+     D sell only the shielded side      13  +70.91  +27.03 |   +7.54  20%  -123.6   -185.8    +491    -107
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         45  +36.60  +50.32 |  +32.30  51%  -157.6   -383.1   +1425    +222
+     B stand aside near a level         18  +22.12  +47.00 |   +7.81  18%  -173.9   -408.6    +147    +251
+     C stand aside at the range edge    50  +42.46 -173.86 |  +41.63  57%  -157.6   -525.1   +1626    +497
+     D sell only the shielded side      49  +39.30  +11.58 |  +29.94  55%  -219.5   -602.6   +1375    +152
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         31  +28.89  +52.66 |  +17.56  33%  -157.6   -409.1    +786    +110
+     B stand aside near a level         34  +36.26  +42.14 |  +24.17  39%  -173.9   -305.8    +673    +560
+     C stand aside at the range edge    33  +40.34  +34.33 |  +26.10  37%  -157.6   -409.1   +1221    +110
+     D sell only the shielded side      42  +37.56  +41.27 |  +28.33  51%  -157.6   -355.2   +1122    +323
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         12  +51.05  +34.27 |  +12.01  14%  -154.3   -243.4    +798    -186
+     B stand aside near a level         47  +34.40  +83.07 |  +31.70  51%  -173.9   -525.1   +1232    +385
+     C stand aside at the range edge    13  +38.85  +38.00 |   +9.90  14%  -154.3   -350.9    +798    -293
+     D sell only the shielded side      38  +40.56  +31.38 |  +21.04  53%  -256.0   -337.6   +1096     -23
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         44  +31.64  +79.56 |  +27.30  49%  -157.6   -383.1   +1170    +222
+     B stand aside near a level         15  +38.93  +37.92 |  +11.45  16%  -173.9   -373.5    +417    +167
+     C stand aside at the range edge    49  +38.12  +40.55 |  +36.63  55%  -157.6   -525.1   +1371    +497
+     D sell only the shielded side      48  +34.81  +92.71 |  +24.94  53%  -219.5   -602.6   +1120    +152
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         34  +21.78  +71.10 |  +14.52  35%  -157.6   -409.1    +665     +76
+     B stand aside near a level         26  +48.79  +27.22 |  +24.87  31%  -173.9   -213.0    +765    +503
+     C stand aside at the range edge    36  +32.28  +52.47 |  +22.78  39%  -157.6   -409.1   +1086     +76
+     D sell only the shielded side      43  +36.71  +46.32 |  +27.56  53%  -157.6   -383.1   +1011    +395
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         25  +16.36  +59.24 |   +8.02  25%  -157.6   -312.0    +355     +54
+     B stand aside near a level         36  +37.77  +39.28 |  +26.66  39%  -173.9   -307.5   +1110    +250
+     C stand aside at the range edge    28  +21.93  +58.04 |  +12.04  29%  -157.6   -312.0    +564     +50
+     D sell only the shielded side      41  +35.16  +50.76 |  +20.27  51%  -165.6   -450.1    +729    +305
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         43  +25.93 +104.23 |  +21.87  47%  -157.6   -383.1    +724    +391
+     B stand aside near a level         14  +54.91  +31.90 |  +15.07  16%  -173.9   -303.5    +532    +237
+     C stand aside at the range edge    47  +30.25 +131.80 |  +27.88  51%  -157.6   -525.1    +925    +497
+     D sell only the shielded side      46  +26.63 +144.85 |  +17.92  49%  -219.5   -602.6    +674    +240
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         37  +19.43  +87.87 |  +14.10  39%  -157.6   -383.1    +474    +244
+     B stand aside near a level         23  +52.33  +26.62 |  +23.60  27%  -173.9   -213.0    +880    +323
+     C stand aside at the range edge    38  +24.42  +78.56 |  +18.19  41%  -157.6   -383.1    +683    +244
+     D sell only the shielded side      41  +27.62  +81.67 |  +20.22  47%  -157.6   -383.1    +639    +392
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         27  +19.36  +59.43 |  +10.25  29%  -157.6   -312.0    +348    +175
+     B stand aside near a level         32  +51.72  +15.47 |  +32.45  37%  -173.9   -307.5   +1343    +312
+     C stand aside at the range edge    30  +24.27  +58.15 |  +14.27  33%  -157.6   -312.0    +557    +171
+     D sell only the shielded side      40  +30.20  +67.36 |  +19.81  51%  -165.6   -450.1    +613    +397
+   rows: 51
+
+## ETH weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 4 % away, stop 3x, entered 164 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +13.32  57%   -83.9   -214.9    +672      +7
+   only the put, every evening          51                 |  +10.54  75%   -98.9   -213.5    +424    +114
+   only the call, every evening         51                 |   +2.78  73%  -113.3   -385.3    +248    -106
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         47  +14.68   -2.57 |  +13.52  53%   -83.9   -190.8    +634     +56
+     B stand aside near a level         36  +15.18   +8.86 |  +10.72  41%   -83.9   -182.5    +618     -72
+     C stand aside at the range edge    50  +13.13  +22.70 |  +12.88  55%   -83.9   -214.9    +672     -15
+     D sell only the shielded side      51  +13.32   +0.00 |  +15.41  59%   -83.9   -204.8    +716     +70
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         11   +1.95  +16.45 |   +0.42  10%   -83.9   -174.5     +20      +2
+     B stand aside near a level         48  +15.16  -16.07 |  +14.27  55%   -83.9   -214.9    +720      +7
+     C stand aside at the range edge    13  +11.80  +13.84 |   +3.01  14%   -83.9   -106.8    +152      +2
+     D sell only the shielded side      32  +15.82   +9.12 |   +5.98  43%   -95.4   -145.0    +290     +15
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2  -13.72  +14.43 |   -0.54   2%   -83.9    -83.9     +56     -84
+     B stand aside near a level         51  +13.32   +0.00 |  +13.32  57%   -83.9   -214.9    +672      +7
+     C stand aside at the range edge     2  -13.72  +14.43 |   -0.54   2%   -83.9    -83.9     +56     -84
+     D sell only the shielded side       9  -13.10  +18.98 |   -2.35  10%   -95.4   -192.6     +49    -168
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         47  +13.90   +6.59 |  +12.81  53%   -83.9   -190.8    +597     +56
+     B stand aside near a level         31  +19.40   +3.90 |  +11.79  37%   -73.4   -179.2    +614     -13
+     C stand aside at the range edge    49  +14.18   -7.71 |  +13.62  55%   -83.9   -214.9    +710     -15
+     D sell only the shielded side      50  +14.35  -38.11 |  +14.03  57%   -83.9   -204.8    +646     +70
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         24  +10.56  +15.78 |   +4.97  25%   -83.9   -117.6    +280     -26
+     B stand aside near a level         41  +13.48  +12.69 |  +10.83  47%   -83.9   -182.5    +532     +21
+     C stand aside at the range edge    25   +7.31  +19.10 |   +3.58  25%   -83.9   -130.4    +280     -97
+     D sell only the shielded side      40  +12.74  +15.46 |  +12.58  55%   -95.4   -136.0    +562     +79
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         14   -4.10  +19.91 |   -1.12  14%   -83.9   -187.6     -58      +1
+     B stand aside near a level         47  +16.61  -25.29 |  +15.31  55%   -83.9   -214.9    +746     +34
+     C stand aside at the range edge    15   -8.54  +22.43 |   -2.51  14%   -83.9   -187.6     -58     -70
+     D sell only the shielded side      32   +9.41  +19.91 |   +4.57  43%   -95.4   -160.2    +219     +14
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         46  +11.95  +25.99 |  +10.77  51%   -83.9   -190.8    +494     +56
+     B stand aside near a level         25  +14.38  +12.31 |   +7.05  29%   -73.4   -169.0    +406     -47
+     C stand aside at the range edge    48  +12.32  +29.39 |  +11.59  53%   -83.9   -214.9    +607     -15
+     D sell only the shielded side      49  +12.53  +32.73 |  +12.00  55%   -83.9   -204.8    +542     +70
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         28  +15.46  +10.72 |   +8.49  31%   -83.9   -106.8    +420     +13
+     B stand aside near a level         35  +15.54   +8.48 |  +10.66  41%   -74.8   -169.0    +495     +49
+     C stand aside at the range edge    30  +13.78  +12.66 |   +8.11  33%   -83.9   -108.4    +420      -7
+     D sell only the shielded side      43  +13.82  +10.65 |  +14.18  59%   -95.4   -136.0    +616    +107
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         21  +17.38  +10.48 |   +7.16  25%   -83.9    -83.9    +339     +26
+     B stand aside near a level         43  +15.82   -0.12 |  +13.34  49%   -74.8   -214.9    +599     +82
+     C stand aside at the range edge    23  +15.02  +11.92 |   +6.78  27%   -83.9    -95.5    +339      +7
+     D sell only the shielded side      40  +10.61  +23.17 |  +13.21  59%   -95.4   -138.4    +475    +199
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         44   +7.82  +47.94 |   +6.74  47%   -83.9   -190.8    +288     +56
+     B stand aside near a level         22  +18.52   +9.38 |   +7.99  25%   -73.4   -169.0    +516    -108
+     C stand aside at the range edge    46   +8.38  +58.75 |   +7.56  49%   -83.9   -214.9    +401     -15
+     D sell only the shielded side      47   +8.69  +67.77 |   +7.97  51%   -83.9   -204.8    +337     +70
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         30  +10.37  +17.55 |   +6.10  33%   -83.9   -109.1    +256     +55
+     B stand aside near a level         34  +16.43   +7.10 |  +10.95  39%   -74.8   -169.0    +510     +49
+     C stand aside at the range edge    32   +9.11  +20.42 |   +5.72  35%   -83.9   -109.1    +256     +35
+     D sell only the shielded side      42   +7.51  +40.47 |   +7.67  53%   -99.7   -136.0    +360     +31
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         22  +15.16  +11.93 |   +6.54  27%   -83.9    -83.9    +307     +26
+     B stand aside near a level         41  +15.06   +6.22 |  +12.10  45%   -74.8   -214.9    +536     +82
+     C stand aside at the range edge    24  +13.08  +13.53 |   +6.16  29%   -83.9    -95.5    +307      +7
+     D sell only the shielded side      39   +6.69  +34.88 |  +10.86  57%   -95.4   -138.4    +337    +217
+   rows: 51
+
+## ETH daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), each side 1 % away, stop 2x, entered 20 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)            118                 |   +2.49  43%   -50.8   -105.9    +130    +164
+   only the put, every evening         118                 |   +0.34  63%   -50.6   -179.2    +197    -157
+   only the call, every evening        118                 |   +2.15  70%   -67.7   -118.6     -67    +321
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         52   +2.42   +2.55 |   +1.07  19%   -34.0    -87.8    +114     +12
+     B stand aside near a level         61   +0.29   +4.85 |   +0.15  18%   -50.8   -110.4     +14      +4
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     107   +2.02   +7.09 |   +1.36  50%   -67.7   -168.7    +129     +32
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         18   +6.47   +1.78 |   +0.99  10%   -14.1    -24.2     +40     +76
+     B stand aside near a level         89   +2.07   +3.80 |   +1.56  30%   -50.8    -95.6     +81    +103
+     C stand aside at the range edge    40   +4.68   +1.37 |   +1.59  16%   -14.1    -32.7     +67    +120
+     D sell only the shielded side      53   +2.97   +2.10 |   +0.89  29%   -22.0    -57.0     +88     +17
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2   -4.14   +2.61 |   -0.07   1%    -9.0     -9.0      -9      +1
+     B stand aside near a level        114   +2.62   -1.13 |   +2.53  42%   -50.8   -106.7    +127    +172
+     C stand aside at the range edge     3   +2.19   +2.50 |   +0.06   2%    -9.0     -9.0      -9     +16
+     D sell only the shielded side      16   +1.93   +2.58 |   +0.04   9%   -23.2    -23.6      +4      +1
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         73   +2.13   +3.07 |   +1.32  25%   -34.0    -75.9    +135     +21
+     B stand aside near a level         45   +1.56   +3.07 |   +0.60  14%   -50.8    -75.1     +19     +51
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     110   +2.11   +7.80 |   +0.09  42%   -67.7   -196.7     +61     -50
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         43   +2.76   +2.34 |   +1.01  17%   -14.5    -41.8     +96     +23
+     B stand aside near a level         67   +2.41   +2.60 |   +1.37  23%   -50.8    -90.6     +65     +96
+     C stand aside at the range edge    78   +1.28   +4.86 |   +0.84  27%   -40.2   -102.2    +103      -4
+     D sell only the shielded side      75   +2.25   +2.91 |   +1.31  35%   -24.0    -62.8    +147      +7
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         21   +3.10   +2.36 |   +0.55  10%   -14.5    -17.8     +57      +8
+     B stand aside near a level         92   +2.99   +0.74 |   +2.33  35%   -50.8   -107.2    +146    +129
+     C stand aside at the range edge    45   +2.06   +2.76 |   +0.79  18%   -33.7    -42.6    +108     -15
+     D sell only the shielded side      55   +2.63   +2.37 |   +0.83  29%   -22.0    -41.6     +74     +24
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         79   +2.75   +1.97 |   +1.84  29%   -34.0    -66.8    +160     +58
+     B stand aside near a level         39   +1.21   +3.12 |   +0.40  12%   -50.8    -71.8     +13     +34
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     110   +2.11   +7.80 |   +0.57  42%   -67.7   -180.7     +72      -6
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         57   +2.94   +2.08 |   +1.42  23%   -14.5    -36.0    +134     +33
+     B stand aside near a level         58   +1.45   +3.50 |   +0.71  19%   -50.8   -102.8     +10     +74
+     C stand aside at the range edge    85   +1.77   +4.36 |   +1.27  30%   -40.2    -98.6    +128     +22
+     D sell only the shielded side      79   +2.84   +1.79 |   +1.40  34%   -24.0    -72.5    +158      +6
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         37   +3.13   +2.20 |   +0.98  16%   -14.5    -25.0     +89     +27
+     B stand aside near a level         81   +2.52   +2.42 |   +1.73  28%   -50.8   -107.2    +102    +102
+     C stand aside at the range edge    58   +2.51   +2.47 |   +1.24  23%   -33.7    -37.6    +136     +10
+     D sell only the shielded side      61   +2.69   +2.28 |   +1.38  29%   -22.0    -34.1     +95     +68
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         84   +2.20   +3.21 |   +1.57  31%   -40.2   -105.9    +160     +25
+     B stand aside near a level         36   +2.00   +2.71 |   +0.61  12%   -50.8    -71.8     +25     +47
+     C stand aside at the range edge   117   +2.66  -17.09 |   +2.64  43%   -50.8   -105.9    +130    +181
+     D sell only the shielded side     111   +2.23   +6.58 |   +1.05  43%   -67.7   -123.8     +72     +51
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         59   +2.75   +2.23 |   +1.38  23%   -14.5    -41.0    +134     +28
+     B stand aside near a level         53   +2.14   +2.78 |   +0.96  19%   -50.8    -83.8     +22     +91
+     C stand aside at the range edge    88   +1.90   +4.22 |   +1.42  31%   -40.2    -81.5    +128     +40
+     D sell only the shielded side      84   +2.63   +2.16 |   +1.02  35%   -25.4    -73.6    +143     -22
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         39   +3.10   +2.19 |   +1.02  17%   -14.5    -25.0     +96     +25
+     B stand aside near a level         74   +2.62   +2.28 |   +1.64  25%   -50.8    -96.0     +80    +114
+     C stand aside at the range edge    63   +2.71   +2.25 |   +1.45  25%   -33.7    -37.6    +144     +27
+     D sell only the shielded side      64   +2.73   +2.21 |   +1.37  30%   -25.4    -52.1    +120     +41
+   rows: 51
+
+## BTC weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 3 % away, stop 2x, entered 164 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +25.72  43%  -274.1   -315.0    +692    +620
+   only the put, every evening          51                 |  +12.28  67%  -271.0   -303.0    +290    +337
+   only the call, every evening         51                 |  +13.44  63%  -172.9   -464.1    +402    +283
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         46  +14.98 +124.54 |  +13.52  37%  -274.1   -315.0    +399    +291
+     B stand aside near a level         32  +35.63   +9.04 |  +22.36  27%  -173.9   -207.9    +939    +201
+     C stand aside at the range edge    51  +25.72   +0.00 |  +25.72  43%  -274.1   -315.0    +692    +620
+     D sell only the shielded side      50  +22.30 +197.03 |  +14.04  41%  -274.1   -330.1    +441    +275
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         10   +7.44  +30.18 |   +1.46   4%   -41.3   -180.6    +132     -57
+     B stand aside near a level         49  +25.54  +30.23 |  +24.54  41%  -274.1   -315.0    +692    +560
+     C stand aside at the range edge    14  +13.45  +30.37 |   +3.69   8%   -41.3   -204.8    +110     +78
+     D sell only the shielded side      35  +31.58  +12.91 |  +12.21  37%  -134.3   -211.0    +553     +70
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          0   +0.00  +25.72 |   +0.00   0%    +0.0     -0.0      +0      +0
+     B stand aside near a level         51  +25.72   +0.00 |  +25.72  43%  -274.1   -315.0    +692    +620
+     C stand aside at the range edge     0   +0.00  +25.72 |   +0.00   0%    +0.0     -0.0      +0      +0
+     D sell only the shielded side      13  +10.96  +30.77 |   -0.83  14%  -134.3   -320.9    +141    -183
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         45  +19.18  +74.80 |  +16.92  37%  -274.1   -315.0    +572    +291
+     B stand aside near a level         18  +45.79  +14.78 |  +16.16  16%  -173.9   -241.3    +463    +361
+     C stand aside at the range edge    50  +29.72 -173.86 |  +29.13  43%  -274.1   -315.0    +866    +620
+     D sell only the shielded side      49  +26.30  +11.58 |  +17.44  41%  -274.1   -330.1    +615    +275
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         31   +5.09  +57.70 |   +3.10  24%  -274.1   -638.0    -141    +299
+     B stand aside near a level         34  +30.90  +15.37 |  +20.60  29%  -274.1   -315.0    +452    +599
+     C stand aside at the range edge    33  +17.98  +39.93 |  +11.63  27%  -274.1   -431.6    +294    +299
+     D sell only the shielded side      42  +21.16  +47.03 |  +13.11  39%  -274.1   -384.6    +195    +474
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         12   +2.63  +32.83 |   +0.62   6%  -171.3   -296.3    +171    -140
+     B stand aside near a level         47  +25.97  +22.86 |  +23.93  39%  -274.1   -315.0    +713    +508
+     C stand aside at the range edge    13   +1.34  +34.07 |   +0.34   6%  -171.3   -310.4    +171    -154
+     D sell only the shielded side      38  +18.73  +46.18 |  +12.67  41%  -171.3   -323.6    +627     +19
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         44  +13.82 +100.54 |  +11.92  35%  -274.1   -315.0    +317    +291
+     B stand aside near a level         15  +62.33  +10.47 |  +18.33  14%  -173.9   -173.9    +658    +277
+     C stand aside at the range edge    49  +25.12  +40.55 |  +24.13  41%  -274.1   -315.0    +611    +620
+     D sell only the shielded side      48  +21.54  +92.71 |  +12.45  39%  -274.1   -330.1    +360    +275
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         34   +4.46  +68.26 |   +2.97  27%  -274.1   -634.5    -187    +339
+     B stand aside near a level         26  +46.16   +4.47 |  +23.53  22%  -173.9   -173.9    +701    +499
+     C stand aside at the range edge    36  +15.92  +49.26 |  +11.24  31%  -274.1   -315.0    +234    +339
+     D sell only the shielded side      43  +18.89  +62.46 |  +13.81  43%  -274.1   -415.5    +159    +546
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         25   -7.25  +57.43 |   -3.56  20%  -274.1   -557.1    -340    +158
+     B stand aside near a level         36  +20.34  +38.65 |  +14.36  27%  -274.1   -345.5    +484    +248
+     C stand aside at the range edge    28   +4.19  +51.94 |   +2.30  24%  -274.1   -375.3    -131    +248
+     D sell only the shielded side      41  +14.87  +70.21 |   +9.17  43%  -274.1   -482.4     +77    +391
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         43  +13.30  +92.49 |  +11.22  35%  -274.1   -315.0    +112    +460
+     B stand aside near a level         14  +57.50  +13.70 |  +15.78  10%  -173.9   -173.9    +532    +273
+     C stand aside at the range edge    47  +21.82  +71.59 |  +20.11  39%  -274.1   -315.0    +405    +620
+     D sell only the shielded side      46  +18.01  +96.68 |  +10.15  37%  -274.1   -330.1    +154    +363
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         37   +4.91  +80.74 |   +3.56  29%  -274.1   -518.0    -214    +396
+     B stand aside near a level         23  +39.88  +14.09 |  +17.99  16%  -173.9   -173.9    +575    +342
+     C stand aside at the range edge    38  +10.28  +70.88 |   +7.66  31%  -274.1   -315.0      -5    +396
+     D sell only the shielded side      41  +14.80  +70.50 |   +9.68  37%  -274.1   -415.5     -50    +543
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         27   +2.27  +52.11 |   +1.20  24%  -274.1   -489.6    -106    +167
+     B stand aside near a level         32  +25.63  +25.88 |  +16.08  24%  -274.1   -384.8    +476    +344
+     C stand aside at the range edge    30  +12.00  +45.33 |   +7.06  27%  -274.1   -315.0    +103    +257
+     D sell only the shielded side      40  +15.43  +63.15 |  +13.43  45%  -274.1   -482.4    +202    +482
+   rows: 51
+
+## ETH weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 4 % away, stop 2x, entered 164 h before settlement; a level needs T of the N windows within 0.3 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |   +0.73  45%  -109.2   -183.7     +79     -41
+   only the put, every evening          51                 |   +5.37  63%   -94.1   -180.9    +193     +81
+   only the call, every evening         51                 |   -4.64  55%  -131.0   -464.2    -114    -122
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         47   +2.05  -14.73 |   +1.89  43%  -109.2   -196.0     +93      +3
+     B stand aside near a level         36   -2.47   +8.40 |   -1.74  29%  -109.2   -152.8     +45    -134
+     C stand aside at the range edge    50   +1.26  -25.67 |   +1.23  45%  -109.2   -183.7     +79     -16
+     D sell only the shielded side      51   +0.73   +0.00 |   +0.84  47%  -109.2   -247.9     +75     -32
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         11  +11.88   -2.34 |   +2.56  14%   -70.0    -70.1    +111     +20
+     B stand aside near a level         48   -0.12  +14.37 |   -0.11  41%  -109.2   -187.7     +36     -41
+     C stand aside at the range edge    13   +4.74   -0.64 |   +1.21  16%  -109.2   -139.2     +42     +20
+     D sell only the shielded side      32   +5.17   -6.74 |   +4.15  41%   -92.6   -124.9    +229     -17
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2  +28.60   -0.41 |   +1.12   4%    +0.0     -0.0     +56      +1
+     B stand aside near a level         51   +0.73   +0.00 |   +0.73  45%  -109.2   -183.7     +79     -41
+     C stand aside at the range edge     2  +28.60   -0.41 |   +1.12   4%    +0.0     -0.0     +56      +1
+     D sell only the shielded side       9   -0.79   +1.06 |   +0.55  12%   -92.6    -92.6     +49     -20
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         47   +2.28  -17.47 |   +2.10  43%  -109.2   -196.0    +104      +3
+     B stand aside near a level         31   -2.47   +5.70 |   -1.50  24%  -109.2   -180.9    +102    -179
+     C stand aside at the range edge    49   +2.06  -31.89 |   +1.98  45%  -109.2   -183.7    +117     -16
+     D sell only the shielded side      50   +1.51  -38.11 |   +0.40  45%  -109.2   -247.9     +53     -32
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         24   +6.82   -4.68 |   +3.21  25%  -109.2   -147.0    +114     +50
+     B stand aside near a level         41   +1.20   -1.17 |   +0.96  37%  -109.2   -180.0     +68     -19
+     C stand aside at the range edge    25   +5.48   -3.84 |   +2.69  25%  -109.2   -147.0    +114     +23
+     D sell only the shielded side      40   +5.64  -17.12 |   +6.54  49%  -109.2   -142.8    +253     +81
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         14   +9.28   -2.50 |   +2.55  16%   -70.0    -81.9     +48     +82
+     B stand aside near a level         47   +0.17   +7.28 |   +0.16  43%  -109.2   -175.9     +47     -39
+     C stand aside at the range edge    15   +6.89   -1.83 |   +2.03  16%   -70.0    -81.9     +48     +56
+     D sell only the shielded side      32   +3.99   -4.76 |   +6.45  39%   -70.0   -175.4    +200    +129
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         46   +3.65  -26.10 |   +3.29  43%  -109.2   -196.0    +165      +3
+     B stand aside near a level         25   -4.75   +6.00 |   -2.33  20%   -60.6   -129.5      +2    -121
+     C stand aside at the range edge    48   +3.37  -41.47 |   +3.17  45%  -109.2   -183.7    +177     -16
+     D sell only the shielded side      49   +2.78  -49.36 |   +1.59  45%  -109.2   -247.9    +113     -32
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         28   +8.70   -8.97 |   +4.78  31%  -109.2   -142.8    +176     +68
+     B stand aside near a level         35   -4.96  +13.18 |   -3.40  27%  -109.2   -208.7     -55    -118
+     C stand aside at the range edge    30   +8.94  -11.00 |   +5.26  33%  -109.2   -142.8    +176     +92
+     D sell only the shielded side      43   +6.34  -29.40 |   +7.72  55%  -109.2   -118.2    +307     +87
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         21  +10.42   -6.05 |   +4.29  24%  -109.2   -186.9    +132     +87
+     B stand aside near a level         43   -1.52  +12.81 |   -1.28  37%  -109.2   -175.9     +11     -76
+     C stand aside at the range edge    23  +10.59   -7.36 |   +4.77  25%  -109.2   -186.9    +132    +111
+     D sell only the shielded side      40   +5.62  -17.05 |   +7.61  51%  -109.2   -189.8    +231    +157
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         44   +1.67   -5.19 |   +1.44  41%  -109.2   -196.0     +71      +3
+     B stand aside near a level         22   -0.46   +1.64 |   -0.20  18%   -60.6   -129.5    +104    -115
+     C stand aside at the range edge    46   +1.47   -6.05 |   +1.32  43%  -109.2   -183.7     +83     -16
+     D sell only the shielded side      47   +0.89   -1.14 |   -0.26  43%  -109.2   -247.9     +19     -32
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         30   +3.40   -3.09 |   +2.00  29%  -109.2   -151.0     +49     +53
+     B stand aside near a level         34   -4.88  +11.95 |   -3.25  27%  -109.2   -200.5     -47    -118
+     C stand aside at the range edge    32   +3.96   -4.71 |   +2.48  31%  -109.2   -151.0     +49     +77
+     D sell only the shielded side      42   +3.23  -10.95 |   +1.44  45%  -109.2   -151.0     +89     -15
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         22   +5.28   -2.72 |   +2.28  22%  -109.2   -195.2     +29     +87
+     B stand aside near a level         41   -1.39   +9.44 |   -1.12  37%  -109.2   -167.7     +19     -76
+     C stand aside at the range edge    24   +5.86   -3.83 |   +2.76  24%  -109.2   -195.2     +29    +111
+     D sell only the shielded side      39   +2.97   -6.54 |   +5.40  47%  -109.2   -222.7    +100    +175
+   rows: 51
+
+## ETH daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), each side 1 % away, stop 3x, entered 20 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)            118                 |   +3.64  59%   -50.8   -123.4    +209    +221
+   only the put, every evening         118                 |   +1.99  76%   -56.2   -163.7    +333     -97
+   only the call, every evening        118                 |   +1.65  76%   -67.7   -174.8    -124    +318
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         52   +2.22   +4.77 |   +0.98  25%   -40.2    -85.3     +60     +55
+     B stand aside near a level         61   +4.07   +3.19 |   +2.11  31%   -50.8   -123.4     +74    +174
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     107   +3.04   +9.54 |   +1.83  59%   -67.7   -173.6    +105    +111
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         25   +1.45   +4.24 |   +0.31  13%   -40.2    -58.6     +28      +9
+     B stand aside near a level         83   +5.28   -0.25 |   +3.72  42%   -50.8   -123.4    +187    +252
+     C stand aside at the range edge    65   +3.27   +4.10 |   +1.80  34%   -40.2   -131.9    +137     +75
+     D sell only the shielded side      65   +2.04   +5.61 |   +0.93  40%   -50.6    -94.2    +127     -17
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          9   -1.51   +4.07 |   -0.12   4%   -40.2    -40.2     -14      +1
+     B stand aside near a level        103   +4.27   -0.63 |   +3.72  53%   -50.8   -123.8    +212    +228
+     C stand aside at the range edge    16   +6.23   +3.24 |   +0.84  10%   -40.2    -40.2     +37     +62
+     D sell only the shielded side      35   +0.06   +5.15 |   +0.19  21%   -40.2    -54.0     +39     -17
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         73   +3.53   +3.83 |   +2.18  36%   -40.2    -90.3    +151    +106
+     B stand aside near a level         45   +5.01   +2.80 |   +1.91  23%   -50.8   -132.4    +100    +126
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     110   +3.16  +10.31 |   +1.28  56%   -67.7   -173.6    +128     +24
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         50   +3.04   +4.08 |   +1.29  25%   -40.2    -80.5     +33    +119
+     B stand aside near a level         61   +5.48   +1.68 |   +2.83  32%   -50.8   -132.4    +176    +159
+     C stand aside at the range edge    86   +1.78   +8.64 |   +1.30  41%   -45.5   -150.7     +95     +58
+     D sell only the shielded side      86   +2.60   +6.46 |   +1.66  48%   -50.6   -107.9    +170     +26
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         38   +1.80   +4.52 |   +0.58  19%   -40.2    -84.4      -3     +71
+     B stand aside near a level         75   +4.81   +1.62 |   +3.05  36%   -50.8   -132.4    +178    +182
+     C stand aside at the range edge    62   +1.92   +5.56 |   +1.01  31%   -45.5   -115.4     +75     +43
+     D sell only the shielded side      64   +2.52   +4.98 |   +0.64  35%   -50.6   -133.8     +33     +43
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         79   +4.08   +2.77 |   +2.73  41%   -40.2    -88.2    +176    +146
+     B stand aside near a level         39   +4.78   +3.08 |   +1.58  19%   -50.8   -123.4     +75    +111
+     C stand aside at the range edge   116   +4.13  -24.72 |   +4.06  59%   -50.8   -123.4    +209    +271
+     D sell only the shielded side     110   +3.16  +10.31 |   +1.76  57%   -67.7   -165.6    +140     +68
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         65   +4.97   +2.02 |   +2.74  36%   -40.2    -79.0    +155    +168
+     B stand aside near a level         53   +4.65   +2.82 |   +2.09  27%   -50.8   -123.4    +123    +124
+     C stand aside at the range edge    92   +3.15   +5.39 |   +2.46  46%   -45.5   -122.5    +177    +113
+     D sell only the shielded side      90   +3.27   +4.86 |   +2.36  50%   -50.6   -116.9    +227     +52
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         49   +3.31   +3.88 |   +1.37  26%   -40.2    -63.6     +54    +108
+     B stand aside near a level         67   +4.42   +2.62 |   +2.51  32%   -50.8   -123.4    +167    +129
+     C stand aside at the range edge    68   +1.98   +5.91 |   +1.14  34%   -45.5   -138.6     +86     +49
+     D sell only the shielded side      70   +3.53   +3.81 |   +1.57  39%   -50.6   -115.5    +113     +73
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         84   +3.35   +4.37 |   +2.38  42%   -40.2   -128.7    +176    +106
+     B stand aside near a level         36   +4.20   +3.40 |   +1.28  18%   -50.8   -123.4     +35    +116
+     C stand aside at the range edge   117   +3.97  -34.87 |   +3.94  59%   -50.8   -123.4    +209    +256
+     D sell only the shielded side     111   +3.28   +9.46 |   +2.24  58%   -67.7   -117.6    +140    +125
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         71   +3.71   +3.55 |   +2.23  37%   -40.2    -96.5    +155    +108
+     B stand aside near a level         46   +6.01   +2.13 |   +2.34  25%   -50.8   -123.4     +83    +193
+     C stand aside at the range edge    95   +3.13   +5.75 |   +2.52  47%   -45.5   -114.7    +177    +121
+     D sell only the shielded side      92   +3.21   +5.16 |   +2.23  50%   -40.9   -131.6    +227     +36
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         53   +3.79   +3.52 |   +1.70  28%   -40.2    -65.1    +114     +87
+     B stand aside near a level         61   +4.36   +2.88 |   +2.25  30%   -50.8   -123.4    +107    +159
+     C stand aside at the range edge    74   +2.84   +4.99 |   +1.78  38%   -45.5    -96.8    +146     +64
+     D sell only the shielded side      74   +3.37   +4.10 |   +1.63  41%   -50.6   -148.7    +153     +39
+   rows: 51
+
+## BTC weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 3 % away, stop 3x, entered 164 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +38.22  57%  -173.9   -525.1   +1452    +497
+   only the put, every evening          51                 |  +18.63  76%  -271.0   -513.1    +829    +121
+   only the call, every evening         51                 |  +19.59  73%  -256.0   -374.1    +623    +376
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         46  +32.03  +95.16 |  +28.89  51%  -173.9   -383.1   +1251    +222
+     B stand aside near a level         32  +34.42  +44.62 |  +21.59  31%  -173.9   -305.8   +1118     -16
+     C stand aside at the range edge    51  +38.22   +0.00 |  +38.22  57%  -173.9   -525.1   +1452    +497
+     D sell only the shielded side      50  +35.04 +197.03 |  +26.53  55%  -219.5   -602.6   +1201    +152
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         21  +31.06  +43.22 |  +12.79  24%  -154.3   -290.4    +617     +35
+     B stand aside near a level         42  +37.11  +43.39 |  +30.56  45%  -173.9   -305.8   +1283    +275
+     C stand aside at the range edge    27  +48.62  +26.51 |  +25.74  33%  -154.3   -290.4   +1184    +129
+     D sell only the shielded side      41  +39.45  +33.16 |  +16.29  51%  -256.0   -381.6    +701    +129
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2  +49.44  +37.76 |   +1.94   2%   -61.3    -61.3    +160     -61
+     B stand aside near a level         48  +37.88  +43.66 |  +35.65  53%  -173.9   -430.6   +1386    +432
+     C stand aside at the range edge     3   -2.89  +40.79 |   -0.17   2%  -107.5   -168.9    +160    -169
+     D sell only the shielded side      28  +36.59  +40.20 |   +6.00  37%  -172.9   -392.0    +612    -306
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         45  +36.60  +50.32 |  +32.30  51%  -157.6   -383.1   +1425    +222
+     B stand aside near a level         18  +22.12  +47.00 |   +7.81  18%  -173.9   -408.6    +147    +251
+     C stand aside at the range edge    50  +42.46 -173.86 |  +41.63  57%  -157.6   -525.1   +1626    +497
+     D sell only the shielded side      49  +39.30  +11.58 |  +29.94  55%  -219.5   -602.6   +1375    +152
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         33  +32.02  +49.57 |  +20.72  37%  -157.6   -387.2    +911    +146
+     B stand aside near a level         25  +35.41  +40.91 |  +17.36  27%  -173.9   -305.8    +400    +486
+     C stand aside at the range edge    37  +46.06  +17.47 |  +33.42  45%  -157.6   -355.2   +1390    +315
+     D sell only the shielded side      44  +34.91  +59.01 |  +26.50  53%  -169.6   -454.6    +982    +369
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         21  +35.18  +40.34 |  +14.49  24%  -157.6   -283.8    +693     +46
+     B stand aside near a level         34  +32.53  +49.58 |  +21.69  37%  -173.9   -305.8    +673    +433
+     C stand aside at the range edge    23  +31.96  +43.35 |  +14.41  25%  -157.6   -391.3    +693     +42
+     D sell only the shielded side      42  +37.35  +42.27 |  +22.81  53%  -169.6   -458.4   +1028    +135
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         44  +31.64  +79.56 |  +27.30  49%  -157.6   -383.1   +1170    +222
+     B stand aside near a level         15  +38.93  +37.92 |  +11.45  16%  -173.9   -373.5    +417    +167
+     C stand aside at the range edge    49  +38.12  +40.55 |  +36.63  55%  -157.6   -525.1   +1371    +497
+     D sell only the shielded side      48  +34.81  +92.71 |  +24.94  53%  -219.5   -602.6   +1120    +152
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         36  +25.24  +69.36 |  +17.82  39%  -157.6   -387.2    +833     +76
+     B stand aside near a level         20  +47.36  +32.32 |  +18.57  24%  -173.9   -196.0    +514    +433
+     C stand aside at the range edge    39  +38.45  +37.47 |  +29.40  45%  -157.6   -383.1   +1255    +245
+     D sell only the shielded side      44  +33.95  +65.05 |  +24.82  53%  -169.6   -383.1    +871    +395
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         31  +23.15  +61.58 |  +14.07  33%  -157.6   -383.1    +562    +155
+     B stand aside near a level         23  +40.66  +36.21 |  +18.34  25%  -173.9   -196.0    +639    +296
+     C stand aside at the range edge    34  +27.14  +60.37 |  +18.09  37%  -157.6   -383.1    +771    +151
+     D sell only the shielded side      42  +32.30  +65.81 |  +20.44  51%  -169.6   -383.1    +684    +358
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         43  +25.93 +104.23 |  +21.87  47%  -157.6   -383.1    +724    +391
+     B stand aside near a level         14  +54.91  +31.90 |  +15.07  16%  -173.9   -303.5    +532    +237
+     C stand aside at the range edge    47  +30.25 +131.80 |  +27.88  51%  -157.6   -525.1    +925    +497
+     D sell only the shielded side      46  +26.63 +144.85 |  +17.92  49%  -219.5   -602.6    +674    +240
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         38  +22.21  +85.00 |  +16.55  41%  -157.6   -383.1    +600    +244
+     B stand aside near a level         18  +53.49  +29.88 |  +18.88  22%  -173.9   -196.0    +629    +334
+     C stand aside at the range edge    39  +27.00  +74.67 |  +20.65  43%  -157.6   -383.1    +808    +244
+     D sell only the shielded side      42  +24.94 +100.16 |  +18.13  47%  -169.6   -383.1    +532    +392
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         34  +18.55  +77.55 |  +12.37  37%  -157.6   -383.1    +372    +259
+     B stand aside near a level         22  +50.52  +28.88 |  +21.79  25%  -173.9   -196.0    +754    +357
+     C stand aside at the range edge    36  +20.34  +81.13 |  +14.36  39%  -157.6   -383.1    +581    +151
+     D sell only the shielded side      41  +27.40  +82.57 |  +14.50  47%  -169.6   -383.1    +418    +322
+   rows: 51
+
+## ETH weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 4 % away, stop 3x, entered 164 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +13.32  57%   -83.9   -214.9    +672      +7
+   only the put, every evening          51                 |  +10.54  75%   -98.9   -213.5    +424    +114
+   only the call, every evening         51                 |   +2.78  73%  -113.3   -385.3    +248    -106
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         47  +14.68   -2.57 |  +13.52  53%   -83.9   -190.8    +634     +56
+     B stand aside near a level         36  +15.18   +8.86 |  +10.72  41%   -83.9   -182.5    +618     -72
+     C stand aside at the range edge    50  +13.13  +22.70 |  +12.88  55%   -83.9   -214.9    +672     -15
+     D sell only the shielded side      51  +13.32   +0.00 |  +15.41  59%   -83.9   -204.8    +716     +70
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         21   +9.94  +15.69 |   +4.09  24%   -83.9   -139.8    +199     +10
+     B stand aside near a level         47  +16.24  -20.98 |  +14.97  55%   -83.9   -179.2    +720     +43
+     C stand aside at the range edge    25  +19.23   +7.65 |   +9.42  31%   -83.9   -106.8    +434     +46
+     D sell only the shielded side      40  +14.58   +8.76 |   +8.11  51%   -95.4   -138.2    +431     -17
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          6   +5.35  +14.39 |   +0.63   6%   -83.9   -118.7    +100     -68
+     B stand aside near a level         50  +12.72  +43.21 |  +12.48  55%   -83.9   -214.9    +629      +7
+     C stand aside at the range edge     6   +5.35  +14.39 |   +0.63   6%   -83.9   -118.7    +100     -68
+     D sell only the shielded side      20   +5.68  +18.25 |   +0.64  24%   -95.4   -149.0    +170    -137
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         47  +13.90   +6.59 |  +12.81  53%   -83.9   -190.8    +597     +56
+     B stand aside near a level         31  +19.40   +3.90 |  +11.79  37%   -73.4   -179.2    +614     -13
+     C stand aside at the range edge    49  +14.18   -7.71 |  +13.62  55%   -83.9   -214.9    +710     -15
+     D sell only the shielded side      50  +14.35  -38.11 |  +14.03  57%   -83.9   -204.8    +646     +70
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         33   +8.99  +21.27 |   +5.82  35%   -83.9   -141.5    +341     -44
+     B stand aside near a level         38  +17.63   +0.72 |  +13.14  45%   -74.8   -179.2    +602     +68
+     C stand aside at the range edge    35  +11.72  +16.82 |   +8.05  39%   -83.9   -141.5    +454     -44
+     D sell only the shielded side      42  +14.42   +8.21 |   +8.93  49%   -95.4   -171.7    +550     -95
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         22  +12.12  +14.24 |   +5.23  25%   -83.9   -117.6    +222     +45
+     B stand aside near a level         40  +18.42   -5.22 |  +14.45  47%   -74.8   -179.2    +669     +68
+     C stand aside at the range edge    23   +8.52  +17.27 |   +3.84  25%   -83.9   -117.6    +222     -26
+     D sell only the shielded side      39  +10.81  +21.47 |  +10.60  53%   -95.4   -171.7    +458     +83
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         46  +11.95  +25.99 |  +10.77  51%   -83.9   -190.8    +494     +56
+     B stand aside near a level         25  +14.38  +12.31 |   +7.05  29%   -73.4   -169.0    +406     -47
+     C stand aside at the range edge    48  +12.32  +29.39 |  +11.59  53%   -83.9   -214.9    +607     -15
+     D sell only the shielded side      49  +12.53  +32.73 |  +12.00  55%   -83.9   -204.8    +542     +70
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         36  +12.09  +16.29 |   +8.53  41%   -83.9   -108.1    +429      +6
+     B stand aside near a level         33  +16.89   +6.78 |  +10.93  39%   -74.8   -169.0    +509     +49
+     C stand aside at the range edge    36  +12.09  +16.29 |   +8.53  41%   -83.9   -108.1    +429      +6
+     D sell only the shielded side      43  +13.82  +10.65 |  +10.18  53%   -95.4   -171.7    +545     -26
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         26  +17.28   +9.20 |   +8.81  31%   -83.9    -83.9    +379     +70
+     B stand aside near a level         38  +18.58   -2.06 |  +13.85  45%   -74.8   -169.0    +669     +37
+     C stand aside at the range edge    27  +14.02  +12.53 |   +7.42  31%   -83.9   -108.4    +379      -0
+     D sell only the shielded side      41  +11.33  +21.48 |  +13.01  57%   -95.4   -171.7    +515    +148
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         44   +7.82  +47.94 |   +6.74  47%   -83.9   -190.8    +288     +56
+     B stand aside near a level         22  +18.52   +9.38 |   +7.99  25%   -73.4   -169.0    +516    -108
+     C stand aside at the range edge    46   +8.38  +58.75 |   +7.56  49%   -83.9   -214.9    +401     -15
+     D sell only the shielded side      47   +8.69  +67.77 |   +7.97  51%   -83.9   -204.8    +337     +70
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         38   +6.04  +34.61 |   +4.50  41%   -83.9   -181.5    +255     -25
+     B stand aside near a level         32  +17.88   +5.64 |  +11.22  37%   -74.8   -169.0    +523     +49
+     C stand aside at the range edge    38   +6.04  +34.61 |   +4.50  41%   -83.9   -181.5    +255     -25
+     D sell only the shielded side      42   +7.51  +40.47 |   +4.47  47%   -95.4   -181.5    +304     -76
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         27  +15.47  +10.90 |   +8.19  33%   -83.9    -83.9    +347     +70
+     B stand aside near a level         36  +17.86   +2.42 |  +12.61  41%   -74.8   -169.0    +606     +37
+     C stand aside at the range edge    28  +12.40  +14.45 |   +6.81  33%   -83.9   -108.4    +347      -0
+     D sell only the shielded side      40   +7.52  +34.40 |  +10.66  55%   -95.4   -171.7    +377    +166
+   rows: 51
+
+## ETH daily WITH SLIPPAGE: 118 days (2026-08-08 .. 2026-12-03), each side 1 % away, stop 2x, entered 20 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)            118                 |   +2.49  43%   -50.8   -105.9    +130    +164
+   only the put, every evening         118                 |   +0.34  63%   -50.6   -179.2    +197    -157
+   only the call, every evening        118                 |   +2.15  70%   -67.7   -118.6     -67    +321
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         52   +2.42   +2.55 |   +1.07  19%   -34.0    -87.8    +114     +12
+     B stand aside near a level         61   +0.29   +4.85 |   +0.15  18%   -50.8   -110.4     +14      +4
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     107   +2.02   +7.09 |   +1.36  50%   -67.7   -168.7    +129     +32
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         25   +5.61   +1.65 |   +1.19  13%   -14.1    -24.2     +60     +80
+     B stand aside near a level         83   +2.08   +3.46 |   +1.47  27%   -50.8    -96.3     +78     +95
+     C stand aside at the range edge    65   +3.13   +1.70 |   +1.73  25%   -40.2    -70.7    +147     +57
+     D sell only the shielded side      65   +1.81   +3.33 |   +0.98  35%   -50.6    -75.2    +113      +2
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          9   +2.83   +2.46 |   +0.22   4%   -14.1    -23.2     -17     +43
+     B stand aside near a level        103   +2.13   +4.97 |   +1.86  36%   -50.8   -122.9    +124     +95
+     C stand aside at the range edge    16   +5.73   +1.98 |   +0.78   8%   -14.1    -19.3     +18     +74
+     D sell only the shielded side      35   +2.53   +2.48 |   +0.36  19%   -22.0    -46.4      +8     +35
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         73   +2.13   +3.07 |   +1.32  25%   -34.0    -75.9    +135     +21
+     B stand aside near a level         45   +1.56   +3.07 |   +0.60  14%   -50.8    -75.1     +19     +51
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     110   +2.11   +7.80 |   +0.09  42%   -67.7   -196.7     +61     -50
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         50   +2.79   +2.28 |   +1.18  19%   -14.5    -45.5    +111     +28
+     B stand aside near a level         61   +2.55   +2.43 |   +1.32  21%   -50.8    -90.6     +54    +102
+     C stand aside at the range edge    86   +1.54   +5.04 |   +1.13  30%   -40.2    -99.9    +102     +31
+     D sell only the shielded side      86   +1.66   +4.73 |   +1.17  39%   -50.6    -83.6    +171     -33
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         38   +3.37   +2.08 |   +1.08  16%   -14.5    -42.4     +58     +70
+     B stand aside near a level         75   +2.37   +2.70 |   +1.51  25%   -50.8    -97.4     +67    +111
+     C stand aside at the range edge    62   +2.15   +2.87 |   +1.13  24%   -40.2    -70.7    +113     +20
+     D sell only the shielded side      64   +1.81   +3.30 |   +0.75  30%   -50.6    -76.9     +83      +5
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         79   +2.75   +1.97 |   +1.84  29%   -34.0    -66.8    +160     +58
+     B stand aside near a level         39   +1.21   +3.12 |   +0.40  12%   -50.8    -71.8     +13     +34
+     C stand aside at the range edge   116   +2.74  -11.69 |   +2.69  43%   -50.8   -105.9    +130    +187
+     D sell only the shielded side     110   +2.11   +7.80 |   +0.57  42%   -67.7   -180.7     +72      -6
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         65   +3.51   +1.24 |   +1.93  26%   -14.5    -31.9    +156     +72
+     B stand aside near a level         53   +1.32   +3.45 |   +0.59  17%   -50.8   -102.8     +12     +58
+     C stand aside at the range edge    92   +1.99   +4.27 |   +1.55  32%   -40.2    -97.8    +132     +51
+     D sell only the shielded side      90   +2.29   +3.15 |   +1.14  37%   -50.6    -84.1    +152     -17
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         49   +3.93   +1.47 |   +1.63  21%   -14.5    -38.0    +107     +86
+     B stand aside near a level         67   +2.52   +2.46 |   +1.43  22%   -50.8    -97.4     +67    +102
+     C stand aside at the range edge    68   +2.43   +2.57 |   +1.40  26%   -40.2    -75.5    +123     +42
+     D sell only the shielded side      70   +1.66   +3.71 |   +1.14  31%   -50.6    -76.9     +90     +44
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         84   +2.20   +3.21 |   +1.57  31%   -40.2   -105.9    +160     +25
+     B stand aside near a level         36   +2.00   +2.71 |   +0.61  12%   -50.8    -71.8     +25     +47
+     C stand aside at the range edge   117   +2.66  -17.09 |   +2.64  43%   -50.8   -105.9    +130    +181
+     D sell only the shielded side     111   +2.23   +6.58 |   +1.05  43%   -67.7   -123.8     +72     +51
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         71   +2.41   +2.61 |   +1.45  27%   -40.2    -75.5    +156     +15
+     B stand aside near a level         46   +3.23   +2.02 |   +1.26  17%   -50.8    -71.8     +24    +124
+     C stand aside at the range edge    95   +2.10   +4.13 |   +1.69  34%   -40.2    -81.7    +132     +68
+     D sell only the shielded side      92   +2.35   +3.00 |   +1.01  36%   -40.2    -98.6    +152     -32
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         53   +3.68   +1.52 |   +1.65  22%   -14.5    -34.2    +115     +81
+     B stand aside near a level         61   +2.73   +2.24 |   +1.41  20%   -50.8    -92.2     +59    +107
+     C stand aside at the range edge    74   +2.53   +2.42 |   +1.59  29%   -40.2    -72.0    +131     +57
+     D sell only the shielded side      74   +1.80   +3.66 |   +0.88  31%   -50.6    -95.9     +78     +25
+   rows: 51
+
+## BTC weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 3 % away, stop 2x, entered 164 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |  +25.72  43%  -274.1   -315.0    +692    +620
+   only the put, every evening          51                 |  +12.28  67%  -271.0   -303.0    +290    +337
+   only the call, every evening         51                 |  +13.44  63%  -172.9   -464.1    +402    +283
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         46  +14.98 +124.54 |  +13.52  37%  -274.1   -315.0    +399    +291
+     B stand aside near a level         32  +35.63   +9.04 |  +22.36  27%  -173.9   -207.9    +939    +201
+     C stand aside at the range edge    51  +25.72   +0.00 |  +25.72  43%  -274.1   -315.0    +692    +620
+     D sell only the shielded side      50  +22.30 +197.03 |  +14.04  41%  -274.1   -330.1    +441    +275
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         21  +22.25  +28.16 |   +9.16  18%   -94.5   -226.2    +247    +220
+     B stand aside near a level         42  +32.23   -4.65 |  +26.55  37%  -274.1   -315.0    +879    +475
+     C stand aside at the range edge    27  +32.41  +18.20 |  +17.16  24%   -94.5   -226.2    +496    +379
+     D sell only the shielded side      41  +22.35  +39.57 |   +8.11  39%  -140.5   -244.2    +206    +207
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          2  -34.33  +28.18 |   -1.35   0%   -41.3    -68.7     -27     -41
+     B stand aside near a level         48  +28.51  -18.87 |  +26.83  41%  -274.1   -315.0    +814    +555
+     C stand aside at the range edge     3  -27.59  +29.06 |   -1.62   0%   -41.3    -82.8     -27     -55
+     D sell only the shielded side      28  +18.96  +33.96 |   -0.92  27%  -172.9   -378.4    +194    -241
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         45  +19.18  +74.80 |  +16.92  37%  -274.1   -315.0    +572    +291
+     B stand aside near a level         18  +45.79  +14.78 |  +16.16  16%  -173.9   -241.3    +463    +361
+     C stand aside at the range edge    50  +29.72 -173.86 |  +29.13  43%  -274.1   -315.0    +866    +620
+     D sell only the shielded side      49  +26.30  +11.58 |  +17.44  41%  -274.1   -330.1    +615    +275
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         33   +9.66  +55.17 |   +6.25  27%  -274.1   -521.5     -16    +335
+     B stand aside near a level         25  +46.46   +5.79 |  +22.77  22%  -173.9   -173.9    +649    +513
+     C stand aside at the range edge    37  +24.04  +30.19 |  +17.44  33%  -274.1   -335.7    +385    +504
+     D sell only the shielded side      44  +19.24  +66.47 |  +11.28  41%  -274.1   -524.4     +55    +520
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         21   +8.56  +37.74 |   +3.53  20%  -274.1   -460.8      +7    +173
+     B stand aside near a level         34  +27.77  +21.64 |  +18.51  27%  -274.1   -315.0    +452    +492
+     C stand aside at the range edge    23  +11.72  +37.23 |   +5.29  22%  -274.1   -474.9      +7    +263
+     D sell only the shielded side      42  +21.22  +46.76 |  +13.38  45%  -274.1   -339.5    +462    +221
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         44  +13.82 +100.54 |  +11.92  35%  -274.1   -315.0    +317    +291
+     B stand aside near a level         15  +62.33  +10.47 |  +18.33  14%  -173.9   -173.9    +658    +277
+     C stand aside at the range edge    49  +25.12  +40.55 |  +24.13  41%  -274.1   -315.0    +611    +620
+     D sell only the shielded side      48  +21.54  +92.71 |  +12.45  39%  -274.1   -330.1    +360    +275
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         36   +6.74  +71.30 |   +4.75  29%  -274.1   -543.5     -96    +339
+     B stand aside near a level         20  +55.28   +6.66 |  +21.68  18%  -173.9   -173.9    +645    +460
+     C stand aside at the range edge    39  +21.37  +39.89 |  +16.34  35%  -274.1   -315.0    +325    +508
+     D sell only the shielded side      44  +18.28  +72.50 |  +11.07  41%  -274.1   -423.4     +19    +546
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         31   +7.34  +54.22 |   +4.46  27%  -274.1   -518.0     -32    +259
+     B stand aside near a level         23  +51.27   +4.74 |  +23.12  20%  -173.9   -173.9    +770    +409
+     C stand aside at the range edge    34  +15.48  +46.22 |  +10.32  31%  -274.1   -315.0    +177    +349
+     D sell only the shielded side      42  +14.33  +78.89 |  +11.98  43%  -274.1   -415.5    +167    +444
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         43  +13.30  +92.49 |  +11.22  35%  -274.1   -315.0    +112    +460
+     B stand aside near a level         14  +57.50  +13.70 |  +15.78  10%  -173.9   -173.9    +532    +273
+     C stand aside at the range edge    47  +21.82  +71.59 |  +20.11  39%  -274.1   -315.0    +405    +620
+     D sell only the shielded side      46  +18.01  +96.68 |  +10.15  37%  -274.1   -330.1    +154    +363
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         38   +8.07  +77.33 |   +6.01  31%  -274.1   -518.0     -89    +396
+     B stand aside near a level         18  +44.81  +15.32 |  +15.81  12%  -173.9   -173.9    +519    +287
+     C stand aside at the range edge    39  +13.22  +66.36 |  +10.11  33%  -274.1   -315.0    +120    +396
+     D sell only the shielded side      42  +14.27  +79.20 |   +9.10  37%  -274.1   -415.5     -79    +543
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         34   +5.66  +65.86 |   +3.77  29%  -274.1   -518.0     -58    +251
+     B stand aside near a level         22  +49.75   +7.50 |  +21.46  18%  -173.9   -173.9    +645    +450
+     C stand aside at the range edge    36  +10.76  +61.65 |   +7.59  31%  -274.1   -315.0    +150    +237
+     D sell only the shielded side      41  +14.86  +70.25 |   +9.24  39%  -274.1   -415.5     +64    +407
+   rows: 51
+
+## ETH weekly (Friday) WITH SLIPPAGE: 51 days (2025-12-05 .. 2026-11-20), each side 4 % away, stop 2x, entered 164 h before settlement; a level needs T of the N windows within 0.5 %; near = within 0.3 % of the spot
+                                      days on them  others |    mean  win   worst drawdown  half 1  half 2
+   every evening (as built)             51                 |   +0.73  45%  -109.2   -183.7     +79     -41
+   only the put, every evening          51                 |   +5.37  63%   -94.1   -180.9    +193     +81
+   only the call, every evening         51                 |   -4.64  55%  -131.0   -464.2    -114    -122
+   -- last 5 days, touched by at least 1
+     A trade only when shielded         47   +2.05  -14.73 |   +1.89  43%  -109.2   -196.0     +93      +3
+     B stand aside near a level         36   -2.47   +8.40 |   -1.74  29%  -109.2   -152.8     +45    -134
+     C stand aside at the range edge    50   +1.26  -25.67 |   +1.23  45%  -109.2   -183.7     +79     -16
+     D sell only the shielded side      51   +0.73   +0.00 |   +0.84  47%  -109.2   -247.9     +75     -32
+   -- last 5 days, touched by at least 2
+     A trade only when shielded         21  +18.72  -11.86 |   +7.71  29%   -70.0    -78.6    +290    +103
+     B stand aside near a level         47   -0.20  +11.67 |   -0.18  39%  -109.2   -187.7     +36     -45
+     C stand aside at the range edge    25  +11.99  -10.10 |   +5.88  33%  -109.2   -135.1    +160    +140
+     D sell only the shielded side      40   +4.88  -14.35 |   +7.37  51%   -92.6   -144.9    +355     +21
+   -- last 5 days, touched by at least 3
+     A trade only when shielded          6  +20.58   -1.92 |   +2.42  10%   -28.1    -28.1    +100     +24
+     B stand aside near a level         50   -0.12  +43.21 |   -0.12  43%  -109.2   -183.7     +35     -41
+     C stand aside at the range edge     6  +20.58   -1.92 |   +2.42  10%   -28.1    -28.1    +100     +24
+     D sell only the shielded side      20   -7.47   +6.02 |   +0.72  24%   -92.6   -150.4    +133     -96
+   -- last 10 days, touched by at least 1
+     A trade only when shielded         47   +2.28  -17.47 |   +2.10  43%  -109.2   -196.0    +104      +3
+     B stand aside near a level         31   -2.47   +5.70 |   -1.50  24%  -109.2   -180.9    +102    -179
+     C stand aside at the range edge    49   +2.06  -31.89 |   +1.98  45%  -109.2   -183.7    +117     -16
+     D sell only the shielded side      50   +1.51  -38.11 |   +0.40  45%  -109.2   -247.9     +53     -32
+   -- last 10 days, touched by at least 2
+     A trade only when shielded         33  +10.83  -17.79 |   +7.01  39%  -109.2   -142.8    +222    +135
+     B stand aside near a level         38   +2.16   -3.44 |   +1.61  33%  -109.2   -129.7    +138     -56
+     C stand aside at the range edge    35   +8.34  -15.92 |   +5.73  39%  -109.2   -147.6    +157    +135
+     D sell only the shielded side      42   +5.17  -20.01 |   +5.55  47%  -109.2   -172.2    +273     +10
+   -- last 10 days, touched by at least 3
+     A trade only when shielded         22   +6.02   -3.28 |   +2.60  25%  -109.2   -151.0     +15    +118
+     B stand aside near a level         40   +0.63   +1.08 |   +0.50  35%  -109.2   -129.7     +81     -56
+     C stand aside at the range edge    23   +4.60   -2.45 |   +2.08  25%  -109.2   -151.0     +15     +91
+     D sell only the shielded side      39   +5.20  -13.81 |   +6.16  49%  -109.2   -174.4    +214    +101
+   -- last 20 days, touched by at least 1
+     A trade only when shielded         46   +3.65  -26.10 |   +3.29  43%  -109.2   -196.0    +165      +3
+     B stand aside near a level         25   -4.75   +6.00 |   -2.33  20%   -60.6   -129.5      +2    -121
+     C stand aside at the range edge    48   +3.37  -41.47 |   +3.17  45%  -109.2   -183.7    +177     -16
+     D sell only the shielded side      49   +2.78  -49.36 |   +1.59  45%  -109.2   -247.9    +113     -32
+   -- last 20 days, touched by at least 2
+     A trade only when shielded         36  +10.05  -21.63 |   +7.09  41%  -109.2   -147.6    +217    +145
+     B stand aside near a level         33   -4.85  +10.96 |   -3.14  25%  -109.2   -195.1     -42    -118
+     C stand aside at the range edge    36  +10.05  -21.63 |   +7.09  41%  -109.2   -147.6    +217    +145
+     D sell only the shielded side      43   +6.34  -29.40 |   +6.00  49%  -109.2   -147.6    +268     +37
+   -- last 20 days, touched by at least 3
+     A trade only when shielded         26  +11.32  -10.28 |   +5.77  31%  -109.2   -146.9    +172    +122
+     B stand aside near a level         38   -0.76   +5.10 |   -0.57  33%  -109.2   -129.7     +81    -110
+     C stand aside at the range edge    27   +9.92   -9.60 |   +5.25  31%  -109.2   -146.9    +172     +96
+     D sell only the shielded side      41   +6.46  -22.76 |   +7.77  53%  -109.2   -149.8    +271    +125
+   -- last 30 days, touched by at least 1
+     A trade only when shielded         44   +1.67   -5.19 |   +1.44  41%  -109.2   -196.0     +71      +3
+     B stand aside near a level         22   -0.46   +1.64 |   -0.20  18%   -60.6   -129.5    +104    -115
+     C stand aside at the range edge    46   +1.47   -6.05 |   +1.32  43%  -109.2   -183.7     +83     -16
+     D sell only the shielded side      47   +0.89   -1.14 |   -0.26  43%  -109.2   -247.9     +19     -32
+   -- last 30 days, touched by at least 2
+     A trade only when shielded         38   +4.80  -11.18 |   +3.58  39%  -109.2   -151.0     +95     +87
+     B stand aside near a level         32   -4.76   +9.97 |   -2.98  25%  -109.2   -194.4     -34    -118
+     C stand aside at the range edge    38   +4.80  -11.18 |   +3.58  39%  -109.2   -151.0     +95     +87
+     D sell only the shielded side      42   +3.23  -10.95 |   +0.81  41%  -109.2   -151.0     +79     -38
+   -- last 30 days, touched by at least 3
+     A trade only when shielded         27   +7.10   -6.43 |   +3.76  29%  -109.2   -155.1     +69    +122
+     B stand aside near a level         36   -0.58   +3.88 |   -0.41  33%  -109.2   -129.7     +89    -110
+     C stand aside at the range edge    28   +5.89   -5.55 |   +3.23  29%  -109.2   -155.1     +69     +96
+     D sell only the shielded side      40   +3.89  -10.77 |   +5.56  49%  -109.2   -182.6    +140    +144
+   rows: 51
+

@@ -23,7 +23,7 @@ const ts = (c) => `to_char(${c} at time zone 'utc', ${TS})`;
 const QUERY = `
 select s.asset as coin, s.name, s.venue, s.status, s.autopilot_playbook_id as playbook,
        ${ts("s.closed_at")} as closed_at, s.autopilot_structure as structure, ${ts("s.started_at")} as started_at,
-       s.close_reason, s.realized_pnl as realized_pnl_usd,
+       s.close_reason, s.realized_pnl as realized_pnl_usd, s.margin_estimate as margin_estimate_usd,
        coalesce((select json_agg(json_build_object(
            'kind', l.kind, 'lots', l.lots, 'side', l.side, 'expiry', l.expiry, 'status', l.status, 'strike', l.strike,
            'symbol', l.symbol, 'closed_at', ${ts("l.closed_at")}, 'opened_at', ${ts("l.opened_at")},

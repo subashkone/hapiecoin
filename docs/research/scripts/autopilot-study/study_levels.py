@@ -165,7 +165,7 @@ print(f"## {LABEL}{' WITH SLIPPAGE' if SLIP else ''}: {len(days)} days ({min(day
 head = f"{'mean':>7s} {'win':>4s} {'worst':>7s} {'half 1':>7s} {'half 2':>7s}"
 print(f"   {'':30s} {'':3s} {'':5s} {'':6s} {'':5s} {'':5s} | {'stop at triple':36s} | {'stop at double':36s} | held to settlement")
 print(f"   {'':30s} {'n':>3s} {'dist%':>5s} {'prem':>6s} {'touch':>5s} {'settl':>5s} | {head} | {head} | {head}")
-line("1 % away, every day", [(e, d[2]) for e, d in days.items()])
+line(f"{X.PCT * 100:g} % away, every day", [(e, d[2]) for e, d in days.items()])
 for n in NS:
     for touches in TS:
         lev, prem, one = [], [], []
@@ -196,5 +196,5 @@ for n in NS:
         print(f"   -- last {n} days, touched by at least {touches}: traded {len(lev)}, no level on a side {nolevel}, no priced strike beyond {nostrike}")
         line("  by the levels", lev)
         line("  by premium, same days", prem)
-        line("  1 % away, same days", one)
+        line(f"  {X.PCT * 100:g} % away, same days", one)
 print(f"   rows: {count}\n")
