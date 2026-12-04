@@ -1,16 +1,16 @@
-# Graph Report - HapieCoin-btc-wings  (2026-12-03)
+# Graph Report - HapieCoin-btc-wings  (2026-12-04)
 
 ## Corpus Check
-- 1278 files · ~3,253,812 words
+- 1278 files · ~3,260,028 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 11444 nodes · 26021 edges · 420 communities (345 shown, 52 thin omitted)
+- 11457 nodes · 26039 edges · 413 communities (338 shown, 52 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 282 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1c6d075`
+- Built from commit: `c88f9fb2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,7 @@
 - buildspec.js
 - mockup-clone/core.js
 - mockup-v2/core.js
-- 30-auth-legal.js
+- autopilot-catalogue.ts
 - e-journal.js
 - mockup-clone/assemble.js
 - mockup-v2/assemble.js
@@ -77,7 +77,7 @@
 - mock-builds.md
 - testing.md
 - workflow.md
-- init
+- recalc
 - api/referrals.ts
 - fmtInr
 - schema.ts
@@ -86,12 +86,12 @@
 - e2e/fixtures.ts
 - src/server.ts
 - exit-attention.test.ts
-- TradeFlow.tsx
+- day-pnl.ts
 - iv-snapshot.ts
 - delta/normalize.ts
 - protocol.ts
 - PubSub
-- lib/store.ts
+- strategy/legs.ts
 - gateway/package.json
 - ThemeProvider.tsx
 - pricing/src/playbooks.ts
@@ -103,12 +103,12 @@
 - tokens.ts
 - ui/src/index.ts
 - src/billing.ts
-- fmtMoney
-- primitives.ts
 - repairs.ts
+- primitives.ts
+- RepairIdeas.tsx
 - GatewayServer
-- RuleDialog.tsx
-- security.test.ts
+- fmtMoney
+- main.ts
 - venues/package.json
 - src/templates.ts
 - src/payments.ts
@@ -116,7 +116,7 @@
 - pricing/package.json
 - JournalPanel.tsx
 - src/store.ts
-- EmailsAdmin.tsx
+- UsersAdmin.tsx
 - tasks
 - api/package.json
 - DerivativesPage.tsx
@@ -125,11 +125,11 @@
 - api/src/autopilot.ts
 - api/src/autopilot-saved.ts
 - compilerOptions
-- ScenariosPanel.tsx
+- heatDraw.ts
 - clock-sim.ts
 - chain-eod-history.ts
 - compilerOptions
-- AutopilotPage.tsx
+- mailer.ts
 - schema/src/analytics.ts
 - NetPositionsPanel.tsx
 - mock-api.ts
@@ -153,7 +153,7 @@
 - package.json
 - DensityProvider.tsx
 - ReconnectingSocket
-- mock-backtest.ts
+- fixtures/chain.ts
 - FakeWebSocket
 - scripts
 - compilerOptions
@@ -179,7 +179,7 @@
 - venues/tsconfig.build.json
 - api/tsconfig.json
 - gateway/tsconfig.json
-- newId
+- entitlements.ts
 - compilerOptions
 - schema/tsconfig.json
 - exports
@@ -188,7 +188,7 @@
 - pricing/tsconfig.json
 - feed.ts
 - scripts/client.ts
-- entitlements.ts
+- PositionTicket.tsx
 - schemas.ts
 - proxy.ts
 - Phase 1 engineering brief (read fully before writing code)
@@ -230,14 +230,14 @@
 - TraderPage.tsx
 - Chart.tsx
 - ingest/src/jobs.ts
-- AutopilotResultsPanel.tsx
-- UsersAdmin.tsx
+- AutopilotPage.tsx
+- api/admin.ts
 - 5b · Payoff chart preview (`/payoff-preview`)
 - ingest/src/config.ts
-- ReplayPanel.tsx
+- UserDrawer.tsx
 - gateway/src/error-sink.ts
 - okx.ts
-- autopilot-catalogue.ts
+- MailCapture
 - validation.test.ts
 - Assistant and product tour · design note (Phase 4 item 5a)
 - deribit/normalize.ts
@@ -261,7 +261,7 @@
 - Adjustment workbench · design (approved 09 Sep 2026)
 - api/banners.ts
 - src/errors.ts
-- 2. Open review gaps (127 of 197)
+- 2. Open review gaps (128 of 198)
 - Scheduler
 - 5.4a · Options, Sentiment, ETF placeholder (this PR)
 - strategy-wizard.md
@@ -271,7 +271,7 @@
 - dependencies
 - 5.2 · Shell, Markets Hub, Futures overview (PR #22)
 - 5.5 · Terminal (this PR)
-- Workspace.tsx
+- useUiStore
 - report.ts
 - 5.4b · Whales (this PR)
 - schema/src/autopilot-mandate.ts
@@ -285,10 +285,10 @@
 - Live Autopilot: exchange terms, regulation and tax (25 November 2026)
 - src/alerts.ts
 - gen-guide.js
-- FakeSocket
+- alerts.test.tsx
 - schema/src/autopilot.ts
 - Hero-or-zero, 0DTE strategies and expiry-day evidence (equities and crypto daily options)
-- HapieCoin go-live readiness (13 September 2026)
+- PlansBar.tsx
 - CoinPage.tsx
 - real-servers.ts
 - getServerUser
@@ -296,7 +296,7 @@
 - tour.ts
 - gateway.ts
 - 2. Proposal
-- shell.test.tsx
+- AppHeader.tsx
 - Alerts (Phase 5 item 2, ADR-052)
 - Competitor notes: Sensibull and Opstra (11 Sep 2026)
 - Platform assessment and roadmap (10 Sep 2026)
@@ -304,7 +304,7 @@
 - 6. Runbook: the private copy on one server (ADR-151, 26 Nov 2026)
 - Shared chrome extras (Phase 5 item 3, ADR-053)
 - src/public-page.ts
-- fixtures/chain.ts
+- HapieCoin roadmap (kept current; last edit 22 Nov 2026 (section H added) · feature freeze at main 933dcdc, ADR-090: open items live in docs/BACKLOG.md; go-live status in docs/GO-LIVE-READINESS.md)
 - RedisPipelineLike
 - sw.js
 - deribit/rest.ts
@@ -314,17 +314,17 @@
 - schema/src/proposals.ts
 - d-lists.js
 - sw.test.ts
-- plan-autopilot.test.tsx
+- PlansAdmin.tsx
 - options-screener.md
 - Every feature, in detail
 - live-confirm-2fa.md
 - sweep.ts
-- useUiStore
-- main.ts
+- ScreenerPanel.tsx
+- api/src/index.ts
 - bits.tsx
 - Every feature, in detail
 - Every feature, in detail
-- AutopilotPage
+- pane-follow.test.tsx
 - Providers.tsx
 - HapieCoin operations guide
 - AutopilotStrategiesAdmin.tsx
@@ -337,10 +337,10 @@
 - Every feature, in detail
 - Every feature, in detail
 - Adjustment workbench
-- strategy/autopilot.ts
+- 03-core.js
 - Subscription, billing and referrals
 - schema/src/index.ts
-- PublicHeader.tsx
+- autopilot-backtest.test.tsx
 - Part C (control): does a simple short-horizon mean-reversion rule on BTC work?
 - FakeWebSocket
 - api/src/env-file.ts
@@ -350,7 +350,7 @@
 - backup.sh
 - sim.py
 - Backtest: your daily-expiry BTC structures on 90 days of exchange history, with real fees (6 November 2026)
-- api/autopilot-saved.ts
+- AutopilotApprovalDialog.tsx
 - When the paper trades made money: entry time, exit time and profit target (3 to 6 November 2026)
 - trend.py
 - Strategy playbooks: entry, management and exit rules on the templates we already have (27 September 2026)
@@ -362,8 +362,6 @@
 - meanrev.py
 - out_hero.md
 - Empirical verification on Delta Exchange data: trend following, hero-or-zero, mean reversion (8 November 2026)
-- autopilot-page.test.tsx
-- rules.test.tsx
 - splice.py
 - DeadWorker
 - HapieCoin backlog (feature freeze, 13 September 2026)
@@ -389,34 +387,29 @@
 - study.py
 - study_monthly.py
 - Alerts
-- api/client.ts
+- fmtDate
 - Daily-expiry BTC structures: what earned, at which hour, and whether a ladder helps (21 November 2026)
 - study_premium.py
 - autopilot-mandate.test.tsx
-- AuthScreen.tsx
 - desk.spec.ts
 - screener.test.tsx
 - restore.sh
 - study_weekly.py
 - Part B: did buying cheap out-of-the-money BTC daily options on expiry day ("hero or zero") pay, and what did the seller face?
-- dialogs.test.tsx
 - research-role.sh
 - Desk tabs · Scenarios, Vol, Structure (Phase 5 item 1, ADR-045)
-- api/autopilot.ts
 - builder.test.tsx
 - fetch_monthly.py
 - fetch_weekly.py
 - autopilot-saved.test.tsx
 - @playwright/test
 - playwright.smoke.config.ts
-- autopilot/page.tsx
 - The backtest in the app, checked against the research figures (26 November 2026)
-- drizzle-kit
 
 ## God Nodes (most connected - your core abstractions)
 1. `useUiStore` - 200 edges
-2. `HapieCoin · decision log (ADR)` - 165 edges
-3. `2. Open review gaps (127 of 197)` - 97 edges
+2. `HapieCoin · decision log (ADR)` - 166 edges
+3. `2. Open review gaps (128 of 198)` - 98 edges
 4. `fmtMoney()` - 95 edges
 5. `drizzle-orm` - 89 edges
 6. `fmtDate()` - 78 edges
@@ -430,21 +423,21 @@
   apps/gateway/src/test-support/fixtures.ts → packages/venues/src/delta/normalize.ts
 - `deribitFixtureInstruments()` --indirect_call--> `toDeribitInstrument()`  [INFERRED]
   apps/gateway/src/test-support/fixtures.ts → packages/venues/src/deribit/normalize.ts
+- `render()` --indirect_call--> `fmtK()`  [INFERRED]
+  mockup-v2/src-trd/d-lists.js → apps/web/src/lib/payoff-preview.ts
 - `saved()` --indirect_call--> `n()`  [INFERRED]
   apps/web/src/components/admin/autopilot-approval.test.tsx → apps/web/src/lib/adjust/repairs.ts
 - `saved()` --indirect_call--> `n()`  [INFERRED]
   apps/web/src/components/admin/autopilot-backtest.test.tsx → apps/web/src/lib/adjust/repairs.ts
-- `saved()` --indirect_call--> `n()`  [INFERRED]
-  apps/web/src/components/admin/autopilot-strategies.test.tsx → apps/web/src/lib/adjust/repairs.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (420 total, 52 thin omitted)
+## Communities (413 total, 52 thin omitted)
 
 ### Community 0 - "b-core.js"
 Cohesion: 0.06
-Nodes (46): activeLegs(), bindBuilder(), bindTemplates(), brokerName(), brokerOf(), brokerShort(), createStrategy(), currentPrice() (+38 more)
+Nodes (45): activeLegs(), bindBuilder(), bindTemplates(), brokerName(), brokerOf(), brokerShort(), createStrategy(), currentPrice() (+37 more)
 
 ### Community 1 - "routes-report2.md"
 Cohesion: 0.04
@@ -464,7 +457,7 @@ Nodes (21): AV_ICON, avatarSvg(), basePrice, chg24(), curExpiry(), expLabel(), f
 
 ### Community 5 - "PayoffPreview.tsx"
 Cohesion: 0.12
-Nodes (31): PayoffChartFrame, Layers, LEGEND, PayoffPreview(), ADR-0037, clamp(), computePreview(), dayLabel() (+23 more)
+Nodes (31): Layers, LEGEND, PayoffPreview(), ADR-0037, clamp(), computePreview(), dayLabel(), DEFAULT_DAY (+23 more)
 
 ### Community 6 - "60-palette.js"
 Cohesion: 0.16
@@ -494,9 +487,9 @@ Nodes (6): close(), closeAll(), confirm(), open(), set(), toggle()
 Cohesion: 0.21
 Nodes (6): close(), closeAll(), confirm(), open(), set(), toggle()
 
-### Community 13 - "30-auth-legal.js"
-Cohesion: 0.30
-Nodes (12): card(), bindOtp(), bindRules(), checkEmail(), finishLogin(), init(), renderAuth(), renderTicker() (+4 more)
+### Community 13 - "autopilot-catalogue.ts"
+Cohesion: 0.13
+Nodes (22): AutopilotCatalogue, build(), BUILT_IN_CATALOGUE, catalogueOf(), PlanSays, card(), DAILY, ADR-0141 (+14 more)
 
 ### Community 14 - "e-journal.js"
 Cohesion: 0.28
@@ -520,7 +513,7 @@ Nodes (4): AL_CHANNELS, AL_KINDS, alCurrent(), alRowHtml()
 
 ### Community 19 - "HapieCoin · decision log (ADR)"
 Cohesion: 0.01
-Nodes (165): ADR-001 · Product name and reference (2026-09-07), ADR-002 · Two mocks kept side by side (2026-09-06), ADR-003 · Design system: Obsidian Desk, dark-first (2026-09-06), ADR-004 · Stack (2026-09-04, confirmed 2026-09-07), ADR-005 · Monorepo with independently deployable apps (2026-09-07), ADR-006 · Chain driven by the exchange instrument list (2026-09-07), ADR-007 · Traceability as the definition of done (2026-09-07), ADR-008 · Knowledge graph for project memory (2026-09-07) (+157 more)
+Nodes (166): ADR-001 · Product name and reference (2026-09-07), ADR-002 · Two mocks kept side by side (2026-09-06), ADR-003 · Design system: Obsidian Desk, dark-first (2026-09-06), ADR-004 · Stack (2026-09-04, confirmed 2026-09-07), ADR-005 · Monorepo with independently deployable apps (2026-09-07), ADR-006 · Chain driven by the exchange instrument list (2026-09-07), ADR-007 · Traceability as the definition of done (2026-09-07), ADR-008 · Knowledge graph for project memory (2026-09-07) (+158 more)
 
 ### Community 20 - "chunks-report.md"
 Cohesion: 0.20
@@ -531,8 +524,8 @@ Cohesion: 0.20
 Nodes (8): areaNames, areas, counts, featDir, features, fs, path, screens
 
 ### Community 22 - "strategy.ts"
-Cohesion: 0.17
-Nodes (31): calendarFor(), analyze(), assertPrice(), breakevens(), calendarOf(), carryOf(), curveExtremes(), defaultPriceRange() (+23 more)
+Cohesion: 0.16
+Nodes (32): calendarFor(), analyze(), assertPrice(), breakevens(), calendarOf(), carryOf(), curveExtremes(), defaultPriceRange() (+24 more)
 
 ### Community 23 - "features-v2.js"
 Cohesion: 0.20
@@ -599,8 +592,8 @@ Cohesion: 0.50
 Nodes (3): files, fs, path
 
 ### Community 40 - "guide/README.md"
-Cohesion: 0.08
-Nodes (20): Paper trading, live trading, rules and accounts, Screens, Try it, What it does, HapieCoin feature guide, How this guide is kept true, Run the app on your machine, Run the feature tests yourself (+12 more)
+Cohesion: 0.09
+Nodes (18): 1. Verdict, 2. What was verified today, and how, 3. Defects found on this pass, 4. What stays unverified until launch, 5. Risks in the frozen build, by severity, 6. Launch checklist, 7. Where the numbers come from, HapieCoin go-live readiness (13 September 2026) (+10 more)
 
 ### Community 44 - "bybit.ts"
 Cohesion: 0.07
@@ -650,21 +643,21 @@ Nodes (3): Product identity, Rule: HapieCoin is the product, CoinGreeks is the c
 Cohesion: 0.40
 Nodes (4): Step 0: restate, Step 1: understand, Step 2: decide, Step 3: write the plan
 
-### Community 69 - "init"
-Cohesion: 0.36
-Nodes (8): applyDensity(), registerPalette(), init(), moveOrToggle(), PANELS, placePanels(), show(), tickPanels()
+### Community 69 - "recalc"
+Cohesion: 0.33
+Nodes (9): applyDensity(), recalc(), registerPalette(), init(), moveOrToggle(), PANELS, placePanels(), show() (+1 more)
 
 ### Community 72 - "api/referrals.ts"
-Cohesion: 0.14
-Nodes (16): metadata, ADR-0031, copy(), REFERRALS_PAGE, ReferralsPage(), ShareDialog(), SortKey, ADR-0031 (+8 more)
+Cohesion: 0.10
+Nodes (29): metadata, EarningsChart(), StatusBadge(), ADR-0031, ADR-0031, copy(), REFERRALS_PAGE, ReferralsPage() (+21 more)
 
 ### Community 73 - "fmtInr"
-Cohesion: 0.07
-Nodes (44): metadata, Page(), ADR-0140, EarningsChart(), StatusBadge(), ADR-0031, DiffPanel(), LimitsList() (+36 more)
+Cohesion: 0.13
+Nodes (21): metadata, Page(), ADR-0140, DiffPanel(), LimitsList(), LimitsMatrix(), PlanCard(), SubscriptionPage() (+13 more)
 
 ### Community 74 - "schema.ts"
 Cohesion: 0.02
-Nodes (164): CALL, draft(), json(), PUT, ADR-0068, ANALYTICS_KEY_PREFIX, AnalyticsReader, MemoryAnalyticsReader (+156 more)
+Nodes (168): CALL, draft(), json(), PUT, ADR-0068, CALL, PUT, T0 (+160 more)
 
 ### Community 75 - "venues/src/index.ts"
 Cohesion: 0.03
@@ -683,32 +676,32 @@ Cohesion: 0.09
 Nodes (27): FrameEncoder, jsonEncoder, ConnState, GatewayServerOptions, LOCAL_HOSTS, ADR-0062, ADR-0071, ADR-0081 (+19 more)
 
 ### Community 79 - "exit-attention.test.ts"
-Cohesion: 0.04
-Nodes (86): writeAudit(), cents(), dropNeverSent(), errorText(), hasIncompleteEntry(), LIVE_ENTRY_GRACE_MS, liveEntryHook(), liveOrderKey() (+78 more)
+Cohesion: 0.03
+Nodes (109): writeAudit(), cents(), dropNeverSent(), errorText(), hasIncompleteEntry(), LIVE_ENTRY_GRACE_MS, liveEntryHook(), liveOrderKey() (+101 more)
 
-### Community 80 - "TradeFlow.tsx"
-Cohesion: 0.04
-Nodes (83): AdjustConfirmDialog(), HOLD_MS, ADR-0044, ADR-0084, SaveDraftDialog(), SaveDraftDialogProps, ADR-0059, BatchLiveDialog() (+75 more)
+### Community 80 - "day-pnl.ts"
+Cohesion: 0.06
+Nodes (38): decimalOf(), evaluateAlerts(), EvaluationReport, latestFront(), strategyPnlFromMarks(), ADR-0057, ADR-0065, AlertRow (+30 more)
 
 ### Community 81 - "iv-snapshot.ts"
-Cohesion: 0.02
-Nodes (131): AlertRow, alertSubject(), CHANNELS, fireAlert(), FireOptions, fmtNum(), ADR-0052, ADR-0057 (+123 more)
+Cohesion: 0.03
+Nodes (95): liveDay(), backfillEodFromMarks(), clearEodMemo(), dayOf(), EOD_BACKFILL_DAYS, EOD_ROWS_RETENTION_DAYS, eodDaysCached(), EodInsert (+87 more)
 
 ### Community 82 - "delta/normalize.ts"
 Cohesion: 0.07
 Nodes (58): canonDecimal(), compareDecimal(), DecimalFormatError, decimalToNumber(), expandExponent(), cell(), compactToQuote(), contractTypeToKind() (+50 more)
 
 ### Community 83 - "protocol.ts"
-Cohesion: 0.13
-Nodes (27): AnalyzeOptions, AnalyzeResult, ScenarioOptions, ValuationOptions, Leg, isResponse(), Pending, PricingClient (+19 more)
+Cohesion: 0.12
+Nodes (28): AnalyzeOptions, AnalyzeResult, ScenarioOptions, ValuationOptions, Leg, OptionKind, isResponse(), Pending (+20 more)
 
 ### Community 84 - "PubSub"
 Cohesion: 0.09
 Nodes (11): PONG, SPOT, RedisLike, RedisPubSub, RedisPubSubOptions, { FakeRedis }, SPOT, toError() (+3 more)
 
-### Community 85 - "lib/store.ts"
-Cohesion: 0.04
-Nodes (87): BuilderPanel(), moneyness(), NEW_STRATEGY_LEGS, PriceCell(), ADR-0022, FutureDialog(), ShareLanding(), ADR-0069 (+79 more)
+### Community 85 - "strategy/legs.ts"
+Cohesion: 0.05
+Nodes (70): ANALYSIS_TABS, AnalysisPane(), PANELS, StrategyInfo(), ADR-0026, ADR-0105, ShareDialog(), BuilderPanel() (+62 more)
 
 ### Community 86 - "gateway/package.json"
 Cohesion: 0.06
@@ -720,7 +713,7 @@ Nodes (26): window(), Toaster(), ToasterProps, applyTheme(), isTheme(), readStor
 
 ### Community 88 - "pricing/src/playbooks.ts"
 Cohesion: 0.02
-Nodes (145): ADR-0118, ADR-0125, ADR-0129, ADR-0130, ADR-0132, ADR-0133, ADR-0136, ADR-0154 (+137 more)
+Nodes (150): ADR-0118, ADR-0125, ADR-0129, ADR-0130, ADR-0132, ADR-0133, ADR-0136, ADR-0154 (+142 more)
 
 ### Community 89 - "ui/package.json"
 Cohesion: 0.06
@@ -735,8 +728,8 @@ Cohesion: 0.11
 Nodes (34): Checkbox(), CheckboxProps, Dialog, DialogBody(), DialogClose, DialogContent(), DialogContentProps, dialogContentVariants (+26 more)
 
 ### Community 92 - "api/src/config.ts"
-Cohesion: 0.03
-Nodes (64): AutopilotDeps, AUTOPILOT_TESTNET_HOSTS, autopilotLiveOf(), Base64Key32, ConfigError, loadConfig(), LoadConfigOptions, NodeEnv (+56 more)
+Cohesion: 0.04
+Nodes (51): AUTOPILOT_TESTNET_HOSTS, autopilotLiveOf(), Base64Key32, ConfigError, loadConfig(), LoadConfigOptions, NodeEnv, RawEnv (+43 more)
 
 ### Community 93 - "devDependencies"
 Cohesion: 0.13
@@ -754,37 +747,37 @@ Nodes (26): Field(), FieldControlProps, FieldProps, controlVariants, Input(), In
 Cohesion: 0.05
 Nodes (54): AdminUserDetail, AdminUsersQuery, AdminUsersSort, AdminUsersStatus, AdminUserSubscription, AuditEntry, BulkPlanBody, BulkPlanResult (+46 more)
 
-### Community 97 - "fmtMoney"
-Cohesion: 0.03
-Nodes (102): ANALYSIS_TABS, PANELS, PaneSourceBar(), StrategyInfo(), ADR-0026, ADR-0105, AXES, AXIS_LABEL (+94 more)
+### Community 97 - "repairs.ts"
+Cohesion: 0.16
+Nodes (40): newPickId(), OptionKind, setLotsAfter(), beyond(), blank(), capIdea(), collides(), cp() (+32 more)
 
 ### Community 98 - "primitives.ts"
 Cohesion: 0.07
 Nodes (42): IvHistory, IvPoint, IvRank, ivRankLabel(), ivRankOf(), MarkHistory, MarkPoint, RealisedVol (+34 more)
 
-### Community 99 - "repairs.ts"
-Cohesion: 0.05
-Nodes (90): be(), better(), ceiling(), dlt(), figureKey(), FiguresByKind, floor(), IdeaCard() (+82 more)
+### Community 99 - "RepairIdeas.tsx"
+Cohesion: 0.07
+Nodes (44): useDraftFigures(), be(), better(), ceiling(), dlt(), figureKey(), FiguresByKind, floor() (+36 more)
 
 ### Community 100 - "GatewayServer"
 Cohesion: 0.17
 Nodes (4): GatewayServer, isThenable(), Subscription, boot()
 
-### Community 101 - "RuleDialog.tsx"
-Cohesion: 0.07
-Nodes (50): Draft, draftOf(), FIRED_LABELS, giveBackOf(), giveBackText(), LEG_TAKE_DEFAULT, LEG_TAKE_DEFAULT_PCT, LegDraft (+42 more)
+### Community 101 - "fmtMoney"
+Cohesion: 0.05
+Nodes (71): generateMetadata(), AdjustChangeBox(), ADR-0058, BeforeAfterStrip(), figure(), Tone, ADR-0044, ADR-0058 (+63 more)
 
-### Community 102 - "security.test.ts"
-Cohesion: 0.06
-Nodes (41): SinkStats, CreateLoggerOptions, ERROR_LEVEL, isSecretKey(), REDACTED, scrub(), scrubPath(), SECRET_KEY_RE (+33 more)
+### Community 102 - "main.ts"
+Cohesion: 0.02
+Nodes (89): ANALYTICS_KEY_PREFIX, AnalyticsReader, RedisAnalyticsReader, RedisGetLike, ADR-0038, captureFromLog(), ErrorSink, SinkStats (+81 more)
 
 ### Community 103 - "venues/package.json"
 Cohesion: 0.07
 Nodes (29): default, development, types, dependencies, @hapiecoin/schema, zod, description, devDependencies (+21 more)
 
 ### Community 104 - "src/templates.ts"
-Cohesion: 0.07
-Nodes (34): tpl(), PlaybookProposal, B, C, ChainStrike, F, isTemplateName(), MaterialisedLeg (+26 more)
+Cohesion: 0.06
+Nodes (36): BacktestLeg, tpl(), PlaybookProposal, playbookTemplate(), B, C, ChainStrike, F (+28 more)
 
 ### Community 105 - "src/payments.ts"
 Cohesion: 0.06
@@ -799,16 +792,16 @@ Cohesion: 0.08
 Nodes (24): description, devDependencies, @hapiecoin/config, exports, ./worker, files, @hapiecoin/config, main (+16 more)
 
 ### Community 108 - "JournalPanel.tsx"
-Cohesion: 0.06
-Nodes (56): ShareDialog(), ChainPickerProps, book, leg(), mine(), seed(), strat(), dm() (+48 more)
+Cohesion: 0.09
+Nodes (39): book, leg(), mine(), seed(), strat(), dm(), dmy(), JournalPanel() (+31 more)
 
 ### Community 109 - "src/store.ts"
 Cohesion: 0.08
 Nodes (16): sumSeries(), buildOverview(), latest(), read(), env(), oi(), KEY_PREFIX, MemoryStore (+8 more)
 
-### Community 110 - "EmailsAdmin.tsx"
-Cohesion: 0.10
-Nodes (33): metadata, CAMPAIGN_COLUMNS, CampaignDetailView(), Compose(), EmailsAdmin(), fmtDateTime(), History(), RECIPIENT_COLUMNS (+25 more)
+### Community 110 - "UsersAdmin.tsx"
+Cohesion: 0.08
+Nodes (42): metadata, metadata, CAMPAIGN_COLUMNS, CampaignDetailView(), Compose(), EmailsAdmin(), fmtDateTime(), History() (+34 more)
 
 ### Community 111 - "tasks"
 Cohesion: 0.08
@@ -832,19 +825,19 @@ Nodes (48): AccountLabel, API_KEY_MASKED_RE, ApiKeyMasked, Avatar, Broker, Broke
 
 ### Community 116 - "api/src/autopilot.ts"
 Cohesion: 0.02
-Nodes (148): AUTOPILOT_ASSETS, AUTOPILOT_MAX_MARK_AGE_MS, AUTOPILOT_NAME_SUFFIX, AUTOPILOT_RUNS_SHOWN, AUTOPILOT_TRADES_SHOWN, AutopilotReport, autopilotResults(), betterEntry() (+140 more)
+Nodes (159): AUTOPILOT_ASSETS, AUTOPILOT_MAX_MARK_AGE_MS, AUTOPILOT_NAME_SUFFIX, AUTOPILOT_RUNS_SHOWN, AUTOPILOT_TRADES_SHOWN, AutopilotDeps, AutopilotReport, autopilotResults() (+151 more)
 
 ### Community 117 - "api/src/autopilot-saved.ts"
-Cohesion: 0.03
-Nodes (97): liveOpenIds(), MandateAudit, MandateResult, readBack(), Row, signMandate(), Step, stepMandate() (+89 more)
+Cohesion: 0.05
+Nodes (82): audienceOk(), carrySwitches(), createSaved(), deleteSaved(), duplicateSaved(), listSaved(), lossLimitedFor(), mayUseSaved() (+74 more)
 
 ### Community 118 - "compilerOptions"
 Cohesion: 0.09
 Nodes (21): compilerOptions, declaration, declarationMap, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, lib (+13 more)
 
-### Community 119 - "ScenariosPanel.tsx"
-Cohesion: 0.06
-Nodes (55): drawHeat(), HeatFrame, hslTokenToRgb(), Rgb, sampleGrid(), colors, HeatCanvas(), Mode (+47 more)
+### Community 119 - "heatDraw.ts"
+Cohesion: 0.33
+Nodes (7): drawHeat(), HeatFrame, hslTokenToRgb(), Rgb, sampleGrid(), colors, HeatCanvas()
 
 ### Community 120 - "clock-sim.ts"
 Cohesion: 0.12
@@ -858,21 +851,21 @@ Nodes (47): backfillEodHistory(), CandleSource, closesAtHour(), closesOf(), dayM
 Cohesion: 0.09
 Nodes (21): compilerOptions, declaration, declarationMap, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, lib (+13 more)
 
-### Community 123 - "AutopilotPage.tsx"
-Cohesion: 0.06
-Nodes (30): ASSETS, CADENCE, CapitalLine(), Coin, DOT, KIND, KIND_SHAPE, NEAR_LEG_STOP (+22 more)
+### Community 123 - "mailer.ts"
+Cohesion: 0.13
+Nodes (17): AlertMail, createMailer(), INVITE_SUBJECT, inviteBody(), InviteMail, OTP_SUBJECT, otpBody(), OtpMail (+9 more)
 
 ### Community 124 - "schema/src/analytics.ts"
 Cohesion: 0.04
 Nodes (48): ANALYTICS_VENUE_LABELS, ANALYTICS_VENUES, AnalyticsDataset, AnalyticsVenue, CycleData, CyclePoint, FearGreedData, FundingData (+40 more)
 
 ### Community 125 - "NetPositionsPanel.tsx"
-Cohesion: 0.12
-Nodes (24): ASSET_FILTERS, NetPositionsPanel(), positionLabel(), ADR-0026, acc(), CALL, closedStrat(), connect() (+16 more)
+Cohesion: 0.07
+Nodes (34): ASSET_FILTERS, NetPositionsPanel(), positionLabel(), ADR-0026, OverlapNotice(), ADR-0059, driftTitle(), ReconcileDialog() (+26 more)
 
 ### Community 126 - "mock-api.ts"
 Cohesion: 0.03
-Nodes (74): expiriesOf(), Account, createMockApi(), GLOBAL_BROKER, isLiveWord(), MockBanner, MockCommission, MockSubscription (+66 more)
+Nodes (92): expiriesOf(), Account, createMockApi(), GLOBAL_BROKER, isLiveWord(), MockBanner, MockCommission, MockSubscription (+84 more)
 
 ### Community 127 - "IndicatorPages.tsx"
 Cohesion: 0.07
@@ -880,11 +873,11 @@ Nodes (35): metadata, metadata, metadata, metadata, Gauge(), BalancePage(), CYCL
 
 ### Community 128 - "pricing/src/backtest.ts"
 Cohesion: 0.06
-Nodes (58): atmIndexOf(), atmIvOf(), BacktestConditions, BacktestCoverage, BacktestExits, BacktestFold, BacktestLeg, BacktestOptions (+50 more)
+Nodes (57): atmIndexOf(), atmIvOf(), BacktestConditions, BacktestCoverage, BacktestExits, BacktestFold, BacktestOptions, BacktestResult (+49 more)
 
 ### Community 129 - "helpers.tsx"
-Cohesion: 0.05
-Nodes (45): ADR-0030, DAILY, FIGURES, open(), saved(), ADR-0141, ADR-0142, WINGS (+37 more)
+Cohesion: 0.03
+Nodes (57): metadata, ADR-0030, DAILY, FIGURES, open(), saved(), ADR-0141, ADR-0142 (+49 more)
 
 ### Community 130 - "devDependencies"
 Cohesion: 0.11
@@ -899,12 +892,12 @@ Cohesion: 0.11
 Nodes (19): EmptyState(), EmptyStateProps, Kbd(), KbdProps, Stat(), StatProps, statValueVariants, Switch() (+11 more)
 
 ### Community 133 - "landing.ts"
-Cohesion: 0.12
-Nodes (24): LandingPage(), metadata, ADR-0140, Footer(), ADR-0140, HomePage(), ADR-0140, ADR-0107 (+16 more)
+Cohesion: 0.10
+Nodes (25): LandingPage(), metadata, ADR-0140, metadata, Footer(), ADR-0140, HomePage(), ADR-0140 (+17 more)
 
 ### Community 134 - "lib/format.ts"
 Cohesion: 0.05
-Nodes (103): ADR-0058, WorkbenchChain(), WorkbenchChainProps, GreeksPanel(), MEANING, GreeksStrip(), strikesOf(), ChainCellState (+95 more)
+Nodes (106): PositionTicket(), ADR-0058, WorkbenchChain(), WorkbenchChainProps, GreeksPanel(), MEANING, GreeksStrip(), strikesOf() (+98 more)
 
 ### Community 135 - "MarketFeed"
 Cohesion: 0.08
@@ -919,8 +912,8 @@ Cohesion: 0.11
 Nodes (14): args, buildManifest, first, firstLoad, later, limitKb, nextDir, onDemand (+6 more)
 
 ### Community 138 - "AlertsDialog.tsx"
-Cohesion: 0.08
-Nodes (38): AlertForm(), AlertRow(), KINDS, OPS, stateVariant(), ADR-0052, ADR-0057, AlertReadings (+30 more)
+Cohesion: 0.06
+Nodes (57): AlertForm(), AlertRow(), KINDS, OPS, stateVariant(), TelegramConnect(), ADR-0052, ADR-0057 (+49 more)
 
 ### Community 139 - "venues/src/test-support/fixtures.ts"
 Cohesion: 0.08
@@ -950,9 +943,9 @@ Nodes (15): description, engines, node, eslint, typescript, vitest, @vitest/cove
 Cohesion: 0.22
 Nodes (12): applyDensity(), Density, DENSITY_STORAGE_KEY, DensityContext, DensityContextValue, DensityProvider(), DensityProviderProps, isDensity() (+4 more)
 
-### Community 147 - "mock-backtest.ts"
+### Community 147 - "fixtures/chain.ts"
 Cohesion: 0.09
-Nodes (32): daysBetween(), RECORDED_TODAY, recordedExpiry(), ShiftedExpiries, shiftExpiries(), shiftIso(), RECORDED, ADR-0096 (+24 more)
+Nodes (31): rows, TOPIC, ADR-0071, daysBetween(), RECORDED_TODAY, recordedExpiry(), ShiftedExpiries, shiftExpiries() (+23 more)
 
 ### Community 148 - "FakeWebSocket"
 Cohesion: 0.12
@@ -1023,8 +1016,8 @@ Cohesion: 0.20
 Nodes (9): compilerOptions, noEmit, outDir, rootDir, exclude, extends, include, ./tsconfig.json (+1 more)
 
 ### Community 167 - "CouponsAdmin.tsx"
-Cohesion: 0.16
-Nodes (19): metadata, COLUMNS, CouponDialog(), CouponsAdmin(), discountText(), emptyForm(), expired(), Form (+11 more)
+Cohesion: 0.15
+Nodes (21): metadata, AssignUsers(), COLUMNS, CouponDialog(), CouponsAdmin(), discountText(), emptyForm(), expired() (+13 more)
 
 ### Community 168 - "ui/tsconfig.json"
 Cohesion: 0.20
@@ -1046,9 +1039,9 @@ Nodes (8): compilerOptions, noEmit, rootDir, types, extends, include, @hapiecoin
 Cohesion: 0.22
 Nodes (8): compilerOptions, noEmit, rootDir, types, extends, include, @hapiecoin/config/tsconfig/node-app.json, $schema
 
-### Community 173 - "newId"
+### Community 173 - "entitlements.ts"
 Cohesion: 0.04
-Nodes (91): adminRow(), compare(), days(), inviteUser(), listUsers(), matchesStatus(), money(), PlanRow (+83 more)
+Nodes (75): adminRow(), compare(), days(), listUsers(), matchesStatus(), money(), PlanRow, SubRow (+67 more)
 
 ### Community 174 - "compilerOptions"
 Cohesion: 0.22
@@ -1082,13 +1075,13 @@ Nodes (21): Coalescer, CoalescerOptions, SpotTick, make(), ADR-0071, mergeDelta(
 Cohesion: 0.40
 Nodes (5): Health, HTTP_URL, main(), RUN_MS, stamp()
 
-### Community 182 - "entitlements.ts"
-Cohesion: 0.07
-Nodes (30): BOTH, json(), planOf(), savePlan(), STRIKES, T0, ADR-0163, view() (+22 more)
+### Community 182 - "PositionTicket.tsx"
+Cohesion: 0.12
+Nodes (17): EFFECT_CLS, EffectPill(), shortEffect(), ADR-0044, ADR-0058, ADR-0059, ADR-0095, AdjustDraft (+9 more)
 
 ### Community 183 - "schemas.ts"
-Cohesion: 0.13
-Nodes (16): bannerFor(), BannerView, PlanBanner(), PlanBannerView(), ADR-0107, usePlan(), BrokerList, ConnectCredentialBody (+8 more)
+Cohesion: 0.18
+Nodes (10): BrokerList, ConnectCredentialBody, CredentialResponse, ExpiryMap, GatewayHealth, ProfileUpdate, TradingEnvLoose, ADR-0067 (+2 more)
 
 ### Community 184 - "proxy.ts"
 Cohesion: 0.47
@@ -1103,8 +1096,8 @@ Cohesion: 0.40
 Nodes (4): exclude, extends, ./tsconfig.json, $schema
 
 ### Community 187 - "saved-form.ts"
-Cohesion: 0.08
-Nodes (44): AutopilotStrategyDialog(), ADR-0141, ADR-0142, ADR-0143, useCreateSavedStrategy(), useUpdateSavedStrategy(), dayShift(), drop() (+36 more)
+Cohesion: 0.07
+Nodes (48): AutopilotStrategyDialog(), NamedUsers(), ADR-0141, ADR-0142, ADR-0143, useCreateSavedStrategy(), useUpdateSavedStrategy(), dayShift() (+40 more)
 
 ### Community 203 - "liquidations.ts"
 Cohesion: 0.06
@@ -1159,8 +1152,8 @@ Cohesion: 0.05
 Nodes (19): nextConfig, staticHeaders, ADR-0064, ADR-0096, metadata, metadata, metadata, metadata (+11 more)
 
 ### Community 217 - "AuthForms.tsx"
-Cohesion: 0.11
-Nodes (27): AuthFormsProps, Errors, ForgotForm(), LoginForm(), OtpLoginForm(), OtpVerifyForm(), Providers(), ResetPasswordForm() (+19 more)
+Cohesion: 0.06
+Nodes (47): metadata, SsoPage(), AuthFormsProps, Errors, ForgotForm(), LoginForm(), OtpLoginForm(), OtpVerifyForm() (+39 more)
 
 ### Community 218 - "MarketPages.tsx"
 Cohesion: 0.09
@@ -1168,7 +1161,7 @@ Nodes (24): metadata, generateMetadata(), metadata, parseCompare(), coinHref(), 
 
 ### Community 219 - "pricing/src/index.ts"
 Cohesion: 0.13
-Nodes (34): ACT_365, daysToExpiryOf(), settlementMsOf(), NOW, ADR-0066, yearFractionOf(), expectedMove(), gammaExposure() (+26 more)
+Nodes (33): ACT_365, daysToExpiryOf(), settlementMsOf(), NOW, ADR-0066, yearFractionOf(), expectedMove(), gammaExposure() (+25 more)
 
 ### Community 220 - "Checkout, coupons, payment history and invoices · design (Phase 4 item 2, 08 Sep 2026, ADR-034)"
 Cohesion: 0.06
@@ -1176,27 +1169,27 @@ Nodes (34): 10. Confusion check, 10. Confusion check, 10. Confusion check, 1. Jo
 
 ### Community 221 - "routes/strategies.ts"
 Cohesion: 0.02
-Nodes (199): decimalOf(), evaluateAlerts(), EvaluationReport, latestFront(), strategyPnlFromMarks(), ADR-0057, ADR-0065, Entered (+191 more)
+Nodes (166): live(), mindfulFor(), fillWatermarks, strategyAdjustments, venueFills, reconcilePending(), ReconcileResult, startReconciler() (+158 more)
 
 ### Community 222 - "Phase 3 · Paper and live trading · plan and design pass · 2026-09-08"
 Cohesion: 0.11
 Nodes (18): 1. Job, 2. Items and order (one PR each), 3. Data model (item 1), 4. API (item 1), 5. Web (item 1), 6. Numbers, 7. Safety (both items), 8. Traceability and tests (+10 more)
 
 ### Community 223 - "api/billing.ts"
-Cohesion: 0.07
-Nodes (47): metadata, metadata, metadata, ADMIN_NAV, AdminHeader(), AdminShell(), BulkBar(), Rail() (+39 more)
+Cohesion: 0.10
+Nodes (33): metadata, metadata, ADMIN_NAV, AdminHeader(), AdminShell(), BulkBar(), Rail(), MenuItemDialog() (+25 more)
 
 ### Community 224 - "3. Eight ways to use AI, ranked by profit per unit of effort"
 Cohesion: 0.22
 Nodes (9): 3.1 Opportunity radar (no LLM) · highest value, lowest risk, 3.2 Expected-value scoring of templates (no LLM), 3.3 Natural-language alerts and rules (small LLM use), 3.4 Journal coach (LLM over the trader's own record) · highest retention value, 3.5 Strategy advisor with tools (LLM + our own engines), 3.6 Assistant upgrade: retrieval over the guide (LLM), 3.7 Volatility regime model (statistics, later ML), 3.8 Risk guardian (no LLM) (+1 more)
 
 ### Community 225 - "venue.ts"
-Cohesion: 0.03
-Nodes (112): sketchLegs(), TemplateSketch, templateSketchGeometry(), ADR-0027, ADR-0059, ADR-0069, ADR-0072, clock() (+104 more)
+Cohesion: 0.02
+Nodes (156): LadderPanel(), PILL, CLOSED_LAYERS, LAYER_LABELS, PayoffPanel(), Tile(), ZOOMS, sketchLegs() (+148 more)
 
 ### Community 226 - "model.ts"
-Cohesion: 0.04
-Nodes (106): AdjustChangeBox(), ADR-0058, AdjustWorkbench(), ADR-0044, ADR-0052, ADR-0058, useWide(), DraftMarket (+98 more)
+Cohesion: 0.10
+Nodes (46): addsZeroDte(), afterLegs(), cashflow(), ChangeSummary, combinedExpiries(), dec(), EffectKind, effects() (+38 more)
 
 ### Community 227 - "TraderPage.tsx"
 Cohesion: 0.11
@@ -1210,13 +1203,13 @@ Nodes (15): Chart(), ChartProps, ChartSeries, ChartSpec, colorFor(), Extent, fin
 Cohesion: 0.12
 Nodes (38): createApp(), StreamState, StreamVenue, at(), buildCycle(), buildFearGreed(), buildFunding(), buildLiquidations() (+30 more)
 
-### Community 230 - "AutopilotResultsPanel.tsx"
-Cohesion: 0.12
-Nodes (27): RESULTS, ADR-0111, ADR-0139, zero, AutopilotResultsPanel(), byDay(), chip(), count() (+19 more)
+### Community 230 - "AutopilotPage.tsx"
+Cohesion: 0.03
+Nodes (107): metadata, auto(), CALL, MARK, rows, rule(), strat(), ADR-0109 (+99 more)
 
-### Community 231 - "UsersAdmin.tsx"
-Cohesion: 0.11
-Nodes (29): metadata, NamedUsers(), AssignUsers(), InviteUserDialog(), SetPlanDialog(), ADR-0032, initials(), UserDrawer() (+21 more)
+### Community 231 - "api/admin.ts"
+Cohesion: 0.15
+Nodes (17): InviteUserDialog(), SetPlanDialog(), ADR-0032, ADR-0032, ADR-0086, adminFetchers(), adminKeys, DEFAULT_USERS_QUERY (+9 more)
 
 ### Community 232 - "5b · Payoff chart preview (`/payoff-preview`)"
 Cohesion: 0.14
@@ -1226,9 +1219,9 @@ Nodes (13): 10. Confusion check, 1. Job, 2. Layout, 3. Hierarchy, 4. States, 5. 
 Cohesion: 0.08
 Nodes (21): env, { FakeRedis, FakeWs }, ConfigError, IngestEnv, loadConfig(), LOG_LEVELS, LogLevel, Symbols (+13 more)
 
-### Community 234 - "ReplayPanel.tsx"
-Cohesion: 0.18
-Nodes (16): ADR-0079, clock(), legsThen(), markToMarket(), ReplayPanel(), Resolution, ADR-0079, f (+8 more)
+### Community 234 - "UserDrawer.tsx"
+Cohesion: 0.17
+Nodes (13): fmtDateTime(), History(), initials(), noteOf(), Profile(), Referrals(), Subscription(), Tab (+5 more)
 
 ### Community 235 - "gateway/src/error-sink.ts"
 Cohesion: 0.10
@@ -1238,13 +1231,9 @@ Nodes (27): ADR-0062, captureFromLog(), createErrorSink(), cutParams(), describe
 Cohesion: 0.14
 Nodes (15): envelope(), Funding, FundingHist, LiqDetail, LiqRow, num, Oi, OkxAdapter (+7 more)
 
-### Community 237 - "autopilot-catalogue.ts"
-Cohesion: 0.21
-Nodes (10): AutopilotCatalogue, build(), BUILT_IN_CATALOGUE, catalogueOf(), PlanSays, DAILY, ADR-0141, ADR-0142 (+2 more)
-
 ### Community 238 - "validation.test.ts"
 Cohesion: 0.12
-Nodes (33): black76Greeks(), black76Price(), Greeks, impliedVol(), ImpliedVolOptions, intrinsicValue(), rawVega(), validInputs() (+25 more)
+Nodes (32): black76Greeks(), black76Price(), Greeks, impliedVol(), ImpliedVolOptions, intrinsicValue(), rawVega(), validInputs() (+24 more)
 
 ### Community 239 - "Assistant and product tour · design note (Phase 4 item 5a)"
 Cohesion: 0.17
@@ -1263,12 +1252,12 @@ Cohesion: 0.26
 Nodes (21): coinIndex(), COINS, envelope(), mockAnalyticsSnapshots(), mockCycle(), mockFunding(), mockLiquidations(), mockLongShort() (+13 more)
 
 ### Community 243 - "columns.ts"
-Cohesion: 0.11
-Nodes (31): COLUMN_GROUPS, COLUMN_IDS, COLUMN_PX, columnById(), ColumnGroup, ColumnId, COLUMNS, DEFAULT_ORDER (+23 more)
+Cohesion: 0.06
+Nodes (53): rows, tableProps(), TOPIC, ChainHeader(), ChainHeaderProps, Track(), ChainColumn, COLUMN_GROUPS (+45 more)
 
 ### Community 244 - "shortcuts.ts"
-Cohesion: 0.12
-Nodes (25): metadata, groupsOf(), ShortcutsDialog(), ADR-0053, dialogOpen(), ShortcutsDispatcher(), WorkspaceLoader, DEFAULT_SHORTCUTS (+17 more)
+Cohesion: 0.15
+Nodes (23): groupsOf(), ShortcutsDialog(), ADR-0053, dialogOpen(), ShortcutsDispatcher(), DEFAULT_SHORTCUTS, findRegistered(), isTypingTarget() (+15 more)
 
 ### Community 245 - "Market Analytics · data-source research (Phase 5 item 5)"
 Cohesion: 0.12
@@ -1312,23 +1301,23 @@ Nodes (5): JsonHttp, JsonHttpErrors, JsonHttpOptions, retryAfterMs(), snippet()
 
 ### Community 258 - "shared.ts"
 Cohesion: 0.03
-Nodes (205): assertRoleChangeAllowed(), toAlert(), AuthOptions, bearerMatches(), createApp(), Health, METRICS_CONTENT_TYPE, ADR-0062 (+197 more)
+Nodes (243): assertRoleChangeAllowed(), inviteUser(), setPlan(), toAlert(), AuthOptions, bearerMatches(), createApp(), Health (+235 more)
 
 ### Community 259 - "Adjustment workbench · design (approved 09 Sep 2026)"
 Cohesion: 0.20
 Nodes (9): 1. Problem, 2. Decisions taken with the user (chronological), 3. Architecture (ADR-044), 4. PR plan, 5. Presentation pass (ADR-058, 11 Sep 2026), 6. Edge cases (11 Sep 2026, kept current with the tests), 6a. Repair ideas (ADR-094, 20 Sep 2026), 7. Traceability (+1 more)
 
 ### Community 260 - "api/banners.ts"
-Cohesion: 0.11
-Nodes (32): ADR-0033, BannerDialog(), BannersAdmin(), COLUMNS, emptyForm(), Form, formOf(), fromLocalInput() (+24 more)
+Cohesion: 0.09
+Nodes (41): metadata, ADR-0033, BannerDialog(), BannersAdmin(), COLUMNS, emptyForm(), Form, formOf() (+33 more)
 
 ### Community 261 - "src/errors.ts"
 Cohesion: 0.07
 Nodes (27): BINANCE_STALE_MS, BINANCE_STREAM_URL, BinanceSpotClient, BinanceSpotClientOptions, BinanceSpotEvents, binanceStreamName(), buildBinanceStreamUrl(), parseMiniTicker() (+19 more)
 
-### Community 262 - "2. Open review gaps (127 of 197)"
+### Community 262 - "2. Open review gaps (128 of 198)"
 Cohesion: 0.02
-Nodes (97): 2. Open review gaps (127 of 197), A saved strategy's card said its figures were entered by hand when they were a backtest run in the app, A stop on one sold option alone ends "loss limited" for live, Accounts, Admin, After an exit that kept a bought leg, Analytics, API (+89 more)
+Nodes (98): 2. Open review gaps (128 of 198), A saved strategy's card said its figures were entered by hand when they were a backtest run in the app, A stop on one sold option alone ends "loss limited" for live, Accounts, Admin, After an exit that kept a bought leg, Analytics, API (+90 more)
 
 ### Community 263 - "Scheduler"
 Cohesion: 0.08
@@ -1362,9 +1351,9 @@ Nodes (8): 5.2 · Shell, Markets Hub, Futures overview (PR #22), Hierarchy, Inte
 Cohesion: 0.25
 Nodes (8): 5.5 · Terminal (this PR), Data, Interaction, Job, Layout, Numbers, States, Tests
 
-### Community 273 - "Workspace.tsx"
-Cohesion: 0.09
-Nodes (25): AdjustDiscardDialog(), DiscardQuestion(), ADR-0058, AnalysisPane(), clampSplit(), LEFT_TABS, PANELS, readSplit() (+17 more)
+### Community 273 - "useUiStore"
+Cohesion: 0.03
+Nodes (142): metadata, AdjustDiscardDialog(), DiscardQuestion(), ADR-0058, AlertsBell(), AlertsDialog(), PaneSourceBar(), TickerItem() (+134 more)
 
 ### Community 274 - "report.ts"
 Cohesion: 0.13
@@ -1379,16 +1368,16 @@ Cohesion: 0.11
 Nodes (21): Mandate, MANDATE_CONFIRM_MESSAGE, MANDATE_ENDED_BY_TRADER, MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, MANDATE_MAX_OPEN, MANDATE_PAUSED_BY_TRADER, MANDATE_REFUSALS (+13 more)
 
 ### Community 277 - "Every feature, in detail"
-Cohesion: 0.06
-Nodes (36): Desk · Confirm Adjustment Order (dialog) · `/desk`, Desk · Live tab · `/desk`, Desk · Live Trades panel · `/desk`, Desk · Paper / Live tabs · `/desk`, Desk · Paper Trades panel · `/desk`, Desk · Partial Exit (dialog) · `/desk`, Desk · Select Trading Mode (dialog) · `/desk`, Desk · Square Off Position (dialog) · `/desk` (+28 more)
+Cohesion: 0.05
+Nodes (40): Desk · Confirm Adjustment Order (dialog) · `/desk`, Desk · Live tab · `/desk`, Desk · Live Trades panel · `/desk`, Desk · Paper / Live tabs · `/desk`, Desk · Paper Trades panel · `/desk`, Desk · Partial Exit (dialog) · `/desk`, Desk · Select Trading Mode (dialog) · `/desk`, Desk · Square Off Position (dialog) · `/desk` (+32 more)
 
 ### Community 278 - "Options premium-selling and volatility strategies: the variance risk premium in equities and in crypto (BTC/ETH)"
 Cohesion: 0.05
 Nodes (37): Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Gaps (+29 more)
 
 ### Community 279 - "queries.ts"
-Cohesion: 0.09
-Nodes (45): mandateBlock(), MandateDialog(), ADR-0147, ADR-0149, whole(), ApiSettingsDialog(), nextLabel(), ADR-0068 (+37 more)
+Cohesion: 0.07
+Nodes (61): ApiSettingsDialog(), nextLabel(), ADR-0068, ADR-0086, CurrencyDialog(), currencyNote(), ADR-0056, BrokerForm() (+53 more)
 
 ### Community 280 - "coingecko.ts"
 Cohesion: 0.19
@@ -1414,9 +1403,9 @@ Nodes (24): Alert, ALERT_CHANNELS, ALERT_KIND_LABELS, ALERT_KIND_UNITS, ALERT_KI
 Cohesion: 0.17
 Nodes (9): all, dup, fs, have, mapped, pages, path, t (+1 more)
 
-### Community 290 - "FakeSocket"
-Cohesion: 0.07
-Nodes (16): DEFAULT_EXPIRIES, firstLiveDefault(), Harness(), mine(), opened, rowsFor(), seed(), ADR-0052 (+8 more)
+### Community 290 - "alerts.test.tsx"
+Cohesion: 0.18
+Nodes (9): DEFAULT_EXPIRIES, firstLiveDefault(), Harness(), mine(), opened, rowsFor(), seed(), ADR-0052 (+1 more)
 
 ### Community 291 - "schema/src/autopilot.ts"
 Cohesion: 0.05
@@ -1426,9 +1415,9 @@ Nodes (46): AUTOPILOT_BETTER_ENTRY_PCT, AUTOPILOT_CHOSEN_EXIT_STYLES, AUTOPILOT_
 Cohesion: 0.06
 Nodes (31): Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Gaps, Gaps (+23 more)
 
-### Community 293 - "HapieCoin go-live readiness (13 September 2026)"
-Cohesion: 0.25
-Nodes (8): 1. Verdict, 2. What was verified today, and how, 3. Defects found on this pass, 4. What stays unverified until launch, 5. Risks in the frozen build, by severity, 6. Launch checklist, 7. Where the numbers come from, HapieCoin go-live readiness (13 September 2026)
+### Community 293 - "PlansBar.tsx"
+Cohesion: 0.21
+Nodes (11): DraftMarket, PlanFigures, PlanRow(), PlansBar(), RowKind, ADR-0044, ADR-0058, ADR-0094 (+3 more)
 
 ### Community 294 - "CoinPage.tsx"
 Cohesion: 0.09
@@ -1443,12 +1432,12 @@ Cohesion: 0.19
 Nodes (17): Layout(), Layout(), Layout(), ADR-0107, DeskLayout(), ADR-0107, Layout(), Layout() (+9 more)
 
 ### Community 297 - "GatewayClient"
-Cohesion: 0.14
-Nodes (3): GatewayClient, GatewayProviderProps, RenderWithProvidersOptions
+Cohesion: 0.07
+Nodes (18): ConnectionStatus, GatewayClient, GatewayClientOptions, GatewayEvents, ADR-0071, WebSocketFactory, WebSocketLike, GatewayProviderProps (+10 more)
 
 ### Community 298 - "tour.ts"
-Cohesion: 0.21
-Nodes (17): Box, anchors(), rect(), Tour(), TourOverlay(), ADR-0036, WorkspaceTab, findTourTarget() (+9 more)
+Cohesion: 0.23
+Nodes (16): Box, anchors(), rect(), Tour(), TourOverlay(), ADR-0036, findTourTarget(), markTourDone() (+8 more)
 
 ### Community 299 - "gateway.ts"
 Cohesion: 0.07
@@ -1458,9 +1447,9 @@ Nodes (45): DeltaProduct, DeltaTicker, fixturesDir, toInstrument(), toQuote(), t
 Cohesion: 0.17
 Nodes (11): 0. What the user reported, 1. Facts about the current build (verified 11 Sep), 2.1 Pre-filled strategy name, 2.2 Overlapping contracts across strategies, 2.3.1 Stop and target rules: what fires, what is sent, real scenarios (brainstorm, 11 Sep), 2.3 Strategy stop loss (the collapse), 2.4 Expiry and lifecycle on the Paper and Live tabs, 2.5 What this needs from the user (+3 more)
 
-### Community 301 - "shell.test.tsx"
-Cohesion: 0.13
-Nodes (13): metadata, ADR-0082, Logo(), LogoMark(), LogoProps, Menu(), MenuItem(), MenuItemProps (+5 more)
+### Community 301 - "AppHeader.tsx"
+Cohesion: 0.07
+Nodes (31): metadata, ADR-0082, metadata, AuthForms(), authHref(), AuthScreen(), AuthScreenProps, PARENT_TAB (+23 more)
 
 ### Community 302 - "Alerts (Phase 5 item 2, ADR-052)"
 Cohesion: 0.22
@@ -1475,8 +1464,8 @@ Cohesion: 0.22
 Nodes (8): 1. Are the strategies well tested and cross-checked with the industry?, 2. More strategies, futures, futures + options, trending?, 3. Will the app support other markets (NSE India, USA, forex)?, 4. Multi-currency and multi-lingual?, 5. Mobile, Android, iOS?, 6. Scalable, performant, best UX, secure?, 7. Order of work, Platform assessment and roadmap (10 Sep 2026)
 
 ### Community 305 - "workbench.test.tsx"
-Cohesion: 0.11
-Nodes (15): mine(), paperTradeFromBuilder(), rows, rows2, TOPIC, TOPIC2, ADR-0044, ADR-0052 (+7 more)
+Cohesion: 0.10
+Nodes (16): lotStep(), mine(), paperTradeFromBuilder(), rows, rows2, TOPIC, TOPIC2, ADR-0044 (+8 more)
 
 ### Community 306 - "6. Runbook: the private copy on one server (ADR-151, 26 Nov 2026)"
 Cohesion: 0.13
@@ -1490,13 +1479,9 @@ Nodes (6): 1. Job, 2. Header stats (`components/header/HeaderStats.tsx`), 3. Por
 Cohesion: 0.09
 Nodes (27): DEFAULT_PUBLIC_PAGE, Handle, HANDLE_RE, mergeDays(), monthsOf(), PublicPageSettings, PublicTraderAccount, publicTraderFrom() (+19 more)
 
-### Community 309 - "fixtures/chain.ts"
-Cohesion: 0.13
-Nodes (20): rows, TOPIC, ADR-0056, rows, TOPIC, ADR-0071, FakeGateway, FakeGatewayOptions (+12 more)
-
-### Community 310 - "RedisPipelineLike"
-Cohesion: 0.14
-Nodes (3): RedisLike, RedisPipelineLike, FakeRedis
+### Community 309 - "HapieCoin roadmap (kept current; last edit 22 Nov 2026 (section H added) · feature freeze at main 933dcdc, ADR-090: open items live in docs/BACKLOG.md; go-live status in docs/GO-LIVE-READINESS.md)"
+Cohesion: 0.18
+Nodes (10): A. Trade lifecycle (ADR-059; docs/design/trade-lifecycle.md; mockup trade-lifecycle-v1.html), B. From the competitor research (docs/research/competitors-sensibull-opstra.md), C. Go-live and business, D. Strategy catalogue (ADR-060; docs/research/platform-roadmap-2026-09.md §1–2; runs beside A), Done this week, E. Platform (ADR-060; docs/research/platform-roadmap-2026-09.md §3–5; after C13), F. Hardening (docs/research/platform-roadmap-2026-09.md §6; with C13), G. After launch (research done, not scheduled; ADR-090) (+2 more)
 
 ### Community 311 - "sw.js"
 Cohesion: 0.29
@@ -1507,24 +1492,24 @@ Cohesion: 0.07
 Nodes (30): formatIssues(), RawBookSummary, RawBookSummaryResponse, RawGreeks, RawHeartbeatParams, RawIndexNotification, RawIndexPriceResponse, RawInstrument (+22 more)
 
 ### Community 314 - "Every feature, in detail"
-Cohesion: 0.06
-Nodes (32): Every feature, in detail, Screens, Settings · API Settings / Mindful trading / Lot Size · `/desk`, Settings · Mindful trading, Settings · Security · Passkeys · `/desk`, Shared chrome · API Settings dialog · `/desk`, Shared chrome · App header (default) · `/plans`, Shared chrome · App header (desk) · `/desk` (+24 more)
+Cohesion: 0.07
+Nodes (28): Every feature, in detail, Settings · API Settings / Mindful trading / Lot Size · `/desk`, Settings · Mindful trading, Settings · Security · Passkeys · `/desk`, Shared chrome · API Settings dialog · `/desk`, Shared chrome · App header (default) · `/plans`, Shared chrome · App header (desk) · `/desk`, Shared chrome · Banner flyers · `/desk` (+20 more)
 
 ### Community 316 - "schema/src/proposals.ts"
 Cohesion: 0.14
 Nodes (16): PlaybookStatus, projectProposalFigures(), Proposal, ProposalFigures, ProposalLeg, ProposalMarkBody, ProposalMarkStatus, Proposals (+8 more)
 
 ### Community 317 - "d-lists.js"
-Cohesion: 0.17
-Nodes (18): fmtK(), bindList(), bindLive(), bindPaper(), filterRows(), legChip(), legRow(), liveRows() (+10 more)
+Cohesion: 0.18
+Nodes (17): bindList(), bindLive(), bindPaper(), filterRows(), legChip(), legRow(), liveRows(), ordersHtml() (+9 more)
 
 ### Community 318 - "sw.test.ts"
 Cohesion: 0.25
 Nodes (5): FakeReq, Handler, Seam, source, ADR-0082
 
-### Community 319 - "plan-autopilot.test.tsx"
-Cohesion: 0.06
-Nodes (27): ALL, DAILY, edit(), FIGURES, item(), MONTHLY_ETH, rowOf(), saved() (+19 more)
+### Community 319 - "PlansAdmin.tsx"
+Cohesion: 0.05
+Nodes (40): metadata, ALL, DAILY, edit(), FIGURES, item(), MONTHLY_ETH, rowOf() (+32 more)
 
 ### Community 321 - "Every feature, in detail"
 Cohesion: 0.07
@@ -1534,13 +1519,13 @@ Nodes (27): Analysis pane · `/desk`, API · market history, Column Settings · 
 Cohesion: 0.12
 Nodes (24): BacktestStats, EodDay, EodRow, applyAxis(), pick(), PLATEAU_KEEP_SHARE, plateauOf(), SWEEP_AXES (+16 more)
 
-### Community 324 - "useUiStore"
-Cohesion: 0.03
-Nodes (128): AlertsBell(), AlertsDialog(), IvRankPanel(), pct(), RvIvPanel(), stateOf(), ADR-0056, ivPct() (+120 more)
+### Community 324 - "ScreenerPanel.tsx"
+Cohesion: 0.05
+Nodes (72): Mode, MODES, ScenariosPanel(), compact(), DEFAULT_LOTS, PcrTile(), ratio(), StructurePanel() (+64 more)
 
-### Community 325 - "main.ts"
-Cohesion: 0.02
-Nodes (113): API_VERSION, AuthDeps, createAuth(), findReferralCode(), generateReferralCode(), OTP_EXPIRY_SEC, OTP_LENGTH, SESSION_TTL_SEC (+105 more)
+### Community 325 - "api/src/index.ts"
+Cohesion: 0.03
+Nodes (78): API_VERSION, AuthDeps, createAuth(), findReferralCode(), generateReferralCode(), OTP_EXPIRY_SEC, OTP_LENGTH, SESSION_TTL_SEC (+70 more)
 
 ### Community 326 - "bits.tsx"
 Cohesion: 0.06
@@ -1554,13 +1539,13 @@ Nodes (18): Auth · Sign in · `/auth`, Auth · Two-factor code · `/auth?tab=to
 Cohesion: 0.11
 Nodes (18): Coin analytics · `/analytics/coin/:symbol`, Derivatives · `/analytics/derivatives`, ETF · `/analytics/etf`, Every feature, in detail, Futures Markets Screener · `/analytics/markets`, Futures overview · `/analytics/overview`, Liquidations · `/analytics/liquidations`, Market Analytics (+10 more)
 
-### Community 329 - "AutopilotPage"
-Cohesion: 0.20
-Nodes (20): AutopilotPage(), chip(), exitWords(), isToday(), days(), exitTags(), hasWings(), istClock() (+12 more)
+### Community 329 - "pane-follow.test.tsx"
+Cohesion: 0.29
+Nodes (9): acc(), CALL, closedStrat(), connect(), liveStrat(), mine(), strat(), ADR-0026 (+1 more)
 
 ### Community 330 - "Providers.tsx"
-Cohesion: 0.08
-Nodes (28): AuthPage(), first(), generateMetadata(), SearchParams, TABS, metadata, RootLayout(), ADR-0080 (+20 more)
+Cohesion: 0.11
+Nodes (21): AuthPage(), first(), generateMetadata(), SearchParams, TABS, metadata, RootLayout(), ADR-0080 (+13 more)
 
 ### Community 331 - "HapieCoin operations guide"
 Cohesion: 0.12
@@ -1568,11 +1553,11 @@ Nodes (15): 1. What exists, 2. Who holds what, 3. Three places, one direction, 4
 
 ### Community 332 - "AutopilotStrategiesAdmin.tsx"
 Cohesion: 0.09
-Nodes (35): metadata, DAILY, dialog(), open(), rowOf(), saved(), ADR-0144, AutopilotBacktestDialog() (+27 more)
+Nodes (37): AutopilotBacktestDialog(), legsOf(), periodOf(), pricesOf(), reasonOf(), RunView(), signedUsd(), tone() (+29 more)
 
 ### Community 333 - "assistant.ts"
-Cohesion: 0.18
-Nodes (16): Assistant(), Explainer(), Msg, readPos(), ADR-0036, Answer, answerFor(), ANSWERS (+8 more)
+Cohesion: 0.15
+Nodes (18): Assistant(), ASSISTANT_POS_KEY, Explainer(), Msg, readPos(), SUPPORT_EMAIL, ADR-0036, Answer (+10 more)
 
 ### Community 334 - "Every feature, in detail"
 Cohesion: 0.10
@@ -1587,8 +1572,8 @@ Cohesion: 0.15
 Nodes (12): Desk · Add Futures Contract (dialog) · `/desk`, Desk · Builder · `/desk`, Desk · Save dialog · `/desk`, Desk · Select Option from Chain (modal) · `/desk`, Desk · Strategy panel (Builder) · `/desk`, Desk · Strategy panel (Templates) · `/desk`, Desk · Strategy panel (Wizard), Every feature, in detail (+4 more)
 
 ### Community 337 - "analysis.test.tsx"
-Cohesion: 0.18
-Nodes (14): ctxCalls, rows, TOPIC, ADR-0028, FALLBACK, PayoffChart(), token(), useCanvasColors() (+6 more)
+Cohesion: 0.17
+Nodes (15): ctxCalls, rows, TOPIC, ADR-0028, FALLBACK, PayoffChart(), PayoffChartFrame, token() (+7 more)
 
 ### Community 338 - "Every feature, in detail"
 Cohesion: 0.18
@@ -1606,9 +1591,9 @@ Nodes (9): Desk · Journal panel · `/desk`, Every feature, in detail, Journal, 
 Cohesion: 0.20
 Nodes (9): Adjustment workbench, Desk · Adjustment workbench · `/desk`, Every feature, in detail, Screens, Trading · Adjustment workbench · chain, Trading · Adjustment workbench · Review, Trading · cards · Details · workbench, Try it (+1 more)
 
-### Community 342 - "strategy/autopilot.ts"
-Cohesion: 0.13
-Nodes (14): autopilotLevels, capitalInUse(), capitalUnbounded(), HEALTH_LABELS, latestRun(), ADR-0109, ADR-0112, tradeHealth (+6 more)
+### Community 342 - "03-core.js"
+Cohesion: 0.31
+Nodes (6): add(), clear(), ext(), panel(), strip(), toggle()
 
 ### Community 343 - "Subscription, billing and referrals"
 Cohesion: 0.25
@@ -1618,9 +1603,9 @@ Nodes (7): Every feature, in detail, Invite friends · `/invite`, My plan · `/p
 Cohesion: 0.09
 Nodes (22): ApiError, ApiErrorCode, Paginated, ClientErrorAck, ClientErrorBody, ADR-0081, AdminCommissionDetail, AdminCommissionRow (+14 more)
 
-### Community 345 - "PublicHeader.tsx"
-Cohesion: 0.18
-Nodes (8): metadata, metadata, generateMetadata(), NAV, PublicHeader(), ADR-0140, ThemeToggle(), useMounted()
+### Community 345 - "autopilot-backtest.test.tsx"
+Cohesion: 0.32
+Nodes (6): DAILY, dialog(), open(), rowOf(), saved(), ADR-0144
 
 ### Community 346 - "Part C (control): does a simple short-horizon mean-reversion rule on BTC work?"
 Cohesion: 0.40
@@ -1631,8 +1616,8 @@ Cohesion: 0.70
 Nodes (3): loadRepoEnv(), repoRootEnvPath(), cleanups
 
 ### Community 349 - "trading-live.test.tsx"
-Cohesion: 0.13
-Nodes (9): acc(), CALL, connect(), mine(), rows, TOPIC, ADR-0025, ADR-0044 (+1 more)
+Cohesion: 0.12
+Nodes (10): setMindfulTickMsForTests(), acc(), CALL, connect(), mine(), rows, TOPIC, ADR-0025 (+2 more)
 
 ### Community 350 - "Overall verdicts and caveats"
 Cohesion: 0.40
@@ -1650,9 +1635,9 @@ Nodes (5): payoff_max(), Backtest the user's daily-expiry BTC structures on Delt
 Cohesion: 0.22
 Nodes (9): 1. Data and method, 2. The structures, 3. Results over all entry hours (90 days, 100 lots, net of fees), 4. Entry hour, 5. Exit hour and where the peak was, 6. Your own structures, 7. Are these strategies worth it, 8. Repeating or extending (+1 more)
 
-### Community 355 - "api/autopilot-saved.ts"
-Cohesion: 0.08
-Nodes (33): dialog(), FIGURES, GOOD, NAKED, open(), rowOf(), saved(), TRADES (+25 more)
+### Community 355 - "AutopilotApprovalDialog.tsx"
+Cohesion: 0.11
+Nodes (24): dialog(), FIGURES, GOOD, NAKED, open(), rowOf(), saved(), TRADES (+16 more)
 
 ### Community 356 - "When the paper trades made money: entry time, exit time and profit target (3 to 6 November 2026)"
 Cohesion: 0.22
@@ -1694,14 +1679,6 @@ Nodes (5): Buyer, 100 lots (0.1 BTC), net of fees, hold to settlement, By month,
 Cohesion: 0.17
 Nodes (11): Cited Findings, Cited Findings, Empirical verification on Delta Exchange data: trend following, hero-or-zero, mean reversion (8 November 2026), Gaps, Gaps, Inferences, Inferences, Part A: does time-series momentum / trend following work on BTC and ETH in this data? (+3 more)
 
-### Community 368 - "autopilot-page.test.tsx"
-Cohesion: 0.18
-Nodes (7): auto(), CALL, MARK, rows, rule(), strat(), ADR-0109
-
-### Community 369 - "rules.test.tsx"
-Cohesion: 0.17
-Nodes (9): fromLocalInput(), acc(), CALL, mine(), PUT, rows, TOPIC, ADR-0059 (+1 more)
-
 ### Community 370 - "splice.py"
 Cohesion: 0.60
 Nodes (4): anomalies(), load(), Splice global (api.delta.exchange) history before the India launch with India…, splice()
@@ -1715,8 +1692,8 @@ Cohesion: 0.67
 Nodes (3): candles(), load(), Download Delta India 5-minute MARK candles for BTC daily options around the…
 
 ### Community 390 - "PaperPanel.tsx"
-Cohesion: 0.03
-Nodes (147): TemplatesPanel(), NONE, PortfolioBar(), ADR-0053, ADR-0109, CardFigures(), returnOnCapital(), ADR-0044 (+139 more)
+Cohesion: 0.02
+Nodes (191): AdjustConfirmDialog(), HOLD_MS, ADR-0044, ADR-0084, AdjustWorkbench(), ADR-0044, ADR-0052, ADR-0058 (+183 more)
 
 ### Community 391 - "test-release.sh"
 Cohesion: 0.60
@@ -1742,9 +1719,9 @@ Nodes (9): fee(), intrinsic(), pick(), Sold strangles on the monthly (last Frida
 Cohesion: 0.29
 Nodes (6): Alerts, Every feature, in detail, Screens, Shared chrome · Alerts center · `/desk`, Try it, What it does
 
-### Community 397 - "api/client.ts"
-Cohesion: 0.05
-Nodes (46): TelegramConnect(), clock(), tone(), ADR-0073, VerifiedPnlBlock(), backtestFetchers(), backtestKeys, BacktestParams (+38 more)
+### Community 397 - "fmtDate"
+Cohesion: 0.03
+Nodes (110): AXES, AXIS_LABEL, BacktestPanel(), dayBack(), EXIT_LABEL, isAxis(), IV_BANDS, IvBand (+102 more)
 
 ### Community 398 - "Daily-expiry BTC structures: what earned, at which hour, and whether a ladder helps (21 November 2026)"
 Cohesion: 0.18
@@ -1755,12 +1732,8 @@ Cohesion: 0.24
 Nodes (6): fee(), intrinsic(), Which strikes to sell: a sold strangle whose call and put are each priced…, 16 for a cache of XAUT (its options settle at 16:00 UTC, 21:30 IST), 12 for BTC…, settle_hour(), trade()
 
 ### Community 400 - "autopilot-mandate.test.tsx"
-Cohesion: 0.06
-Nodes (38): acc(), APPROVED, cardOf(), FIGURES, held(), lineOf(), publish(), switchOn() (+30 more)
-
-### Community 401 - "AuthScreen.tsx"
-Cohesion: 0.26
-Nodes (7): metadata, authHref(), AuthScreen(), AuthScreenProps, PARENT_TAB, DeltaSignIn(), AUTH_FEATURES
+Cohesion: 0.05
+Nodes (48): acc(), APPROVED, cardOf(), FIGURES, held(), lineOf(), publish(), switchOn() (+40 more)
 
 ### Community 402 - "desk.spec.ts"
 Cohesion: 0.22
@@ -1782,17 +1755,9 @@ Nodes (5): fee(), intrinsic(), Sold strangles on BTC weekly (Friday) and monthly
 Cohesion: 0.40
 Nodes (5): Cited Findings, Gaps, Inferences, Part B: did buying cheap out-of-the-money BTC daily options on expiry day ("hero or zero") pay, and what did the seller face?, Takeaway
 
-### Community 407 - "dialogs.test.tsx"
-Cohesion: 0.08
-Nodes (38): CurrencyDialog(), currencyNote(), ADR-0056, BrokerForm(), DeleteConfirm(), EMPTY, ExchangeManagementDialog(), FormState (+30 more)
-
 ### Community 409 - "Desk tabs · Scenarios, Vol, Structure (Phase 5 item 1, ADR-045)"
 Cohesion: 0.33
 Nodes (5): Desk tabs · Scenarios, Vol, Structure (Phase 5 item 1, ADR-045), Scenarios (HC-WS-088..093), Structure (HC-WS-098..100), Tests, Vol (HC-WS-094..097)
-
-### Community 410 - "api/autopilot.ts"
-Cohesion: 0.22
-Nodes (7): AUTOPILOT_POLL_MS, autopilotKeys, f, ADR-0108, ADR-0109, ADR-0111, useSaveAutopilot()
 
 ### Community 411 - "builder.test.tsx"
 Cohesion: 0.32
@@ -1823,23 +1788,23 @@ Cohesion: 0.29
 Nodes (6): How it was run, The answer, The backtest in the app, checked against the research figures (26 November 2026), What still differs, and why, What the check found and changed, What this does and does not show
 
 ## Knowledge Gaps
-- **4740 isolated node(s):** `{ spawnSync }`, `{ readInput, deny }`, `input`, `cmd`, `rules` (+4735 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5760 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4749 isolated node(s):** `{ spawnSync }`, `{ readInput, deny }`, `input`, `cmd`, `rules` (+4744 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5769 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `registerBillingRoutes()` connect `shared.ts` to `shell.test.tsx`, `newId`, `entitlements.ts`?**
+- **Why does `registerBillingRoutes()` connect `shared.ts` to `AppHeader.tsx`, `entitlements.ts`?**
   _High betweenness centrality (0.236) - this node is a cross-community bridge._
-- **Why does `MenuItem()` connect `shell.test.tsx` to `shared.ts`, `useUiStore`, `EmailsAdmin.tsx`, `api/billing.ts`?**
+- **Why does `MenuItem()` connect `AppHeader.tsx` to `shared.ts`, `UsersAdmin.tsx`?**
   _High betweenness centrality (0.236) - this node is a cross-community bridge._
 - **Why does `isNonNegativeDecimal()` connect `primitives.ts` to `src/billing.ts`, `shared.ts`, `src/accounts.ts`, `src/strategies.ts`?**
   _High betweenness centrality (0.214) - this node is a cross-community bridge._
 - **What connects `{ spawnSync }`, `{ readInput, deny }`, `input` to the rest of the system?**
-  _4740 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _4749 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `b-core.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06345848757271286 - nodes in this community are weakly interconnected._
 - **Should `routes-report2.md` be split into smaller, more focused modules?**
   _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
 - **Should `20-landing.js` be split into smaller, more focused modules?**

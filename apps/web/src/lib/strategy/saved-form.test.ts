@@ -3,7 +3,7 @@
 import { AUTOPILOT_PLAYBOOKS, playbookTemplate } from "@hapiecoin/pricing";
 import { type SavedStrategy, savedPlaybookOf } from "@hapiecoin/schema";
 import { describe, expect, it } from "vitest";
-import { FROM_HOURS, LEG_PRESETS, type SavedForm, TREND_COPY_NOTES, emptySavedForm, istClock, istWeekday, sameDefinition, SAVED_NAME_MAX, savedBacktestOf, savedDefinitionOf, SELL_AGAIN_NO_COPY, savedFormFromBuiltIn, savedFormOf, trendCopyNotes, utcWeekday } from "./saved-form";
+import { FROM_HOURS, LEG_PRESETS, type SavedForm, TREND_COPY_NOTES, emptySavedForm, istClock, istWeekday, sameDefinition, SAVED_NAME_MAX, savedBacktestOf, savedDefinitionOf, SELL_AGAIN_NO_COPY, WIDEN_NO_COPY, savedFormFromBuiltIn, savedFormOf, trendCopyNotes, utcWeekday } from "./saved-form";
 
 const form = (over: Partial<SavedForm> = {}): SavedForm => ({ ...emptySavedForm(), name: "Evening strangle", summary: "Sell both sides.", ...over });
 const defOf = (f: SavedForm) => {
@@ -146,7 +146,8 @@ describe("HC-TR-278 a saved strategy back into the form", () => {
 
 describe("HC-TR-280 a built-in strategy as a draft of the admin's own", () => {
   // (ADR-150: the one that sells an expiry again cannot be said by a saved strategy, and is refused below)
-  const clockOnes = AUTOPILOT_PLAYBOOKS.filter((p) => p.clock && !p.clock.sellAgain);
+  // (ADR-165: nor can the two that sell further out after a big day)
+  const clockOnes = AUTOPILOT_PLAYBOOKS.filter((p) => p.clock && !p.clock.sellAgain && !p.clock.moveWiden);
   const trendOnes = AUTOPILOT_PLAYBOOKS.filter((p) => !p.clock);
 
   it("HC-TR-311 the strategy that sells the same expiry again cannot be copied as a saved one: a copy without that would be another strategy under its name", () => {
@@ -154,6 +155,13 @@ describe("HC-TR-280 a built-in strategy as a draft of the admin's own", () => {
     expect(again.map((p) => p.id)).toEqual(["eth-monthly-strangle-12pct-near-take-35-sell-again"]);
     expect(savedFormFromBuiltIn(again[0]!)).toEqual({ ok: false, why: SELL_AGAIN_NO_COPY });
     expect(SELL_AGAIN_NO_COPY).toContain("a saved strategy cannot do yet");
+  });
+
+  it("HC-TR-331 the strategies that sell further out after a big day cannot be copied as saved ones: a copy would sell 1 % away every evening under their name", () => {
+    const widen = AUTOPILOT_PLAYBOOKS.filter((p) => p.clock?.moveWiden);
+    expect(widen.map((p) => p.id)).toEqual(["evening-strangle-widen", "eth-evening-strangle-widen"]);
+    for (const p of widen) expect(savedFormFromBuiltIn(p)).toEqual({ ok: false, why: WIDEN_NO_COPY });
+    expect(WIDEN_NO_COPY).toContain("a saved strategy cannot do yet");
   });
 
   it("HC-TR-280 every built-in strategy entered by the clock can be copied, and the copy is the same strategy: the same entry, legs, conditions and exits", () => {

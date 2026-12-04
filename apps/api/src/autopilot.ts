@@ -136,6 +136,7 @@ const SKIP_TEXT: Record<ProposalSkip, string> = {
   noExpiry: "No listed expiry is far enough out for this playbook",
   noFit: "The structure does not fit the listed strikes, or a leg has no price",
   noMove: "No spot price from 24 hours ago to judge the move on",
+  noWide: "After a large move over 24 hours it sells further out, and those strikes are not listed or have no price: no trade this evening",
 };
 export const skipText = (reason: ProposalSkip): string => SKIP_TEXT[reason];
 const errorText = (e: unknown): string => (e instanceof Error ? `${e.message}${e.cause instanceof Error ? `: ${e.cause.message}` : ""}` : String(e));
@@ -326,7 +327,7 @@ function detailOf(proposal: PlaybookProposal, plan: AutopilotPlan | null, nowMs:
     maxLoss: money(proposal.maxLoss),
     capital: money(Math.abs(proposal.maxLoss)),
     legs: proposal.legs.map((l) => ({ side: l.side, kind: l.kind, strike: l.strike, price: l.price })),
-    ...(proposal.move ? { move: { pct: toDecimal(proposal.move.movePct, 2), side: proposal.move.side } } : {}),
+    ...(proposal.move ? { move: { pct: toDecimal(proposal.move.movePct, 2), side: proposal.move.side, ...(proposal.move.widenedTo === undefined ? {} : { widenedTo: proposal.move.widenedTo }) } } : {}),
     ...(plan ? { fees: toDecimal(plan.fees, 2), ...(plan.targetUsd === null ? {} : { targetUsd: toDecimal(plan.targetUsd, 2) }), stopUsd: plan.stopUsd === null ? null : toDecimal(plan.stopUsd, 2), ...(plan.legStop === null ? {} : { legStop: plan.legStop }), ...(plan.trailRestPct === null ? {} : { trailRestPct: plan.trailRestPct }), ...(plan.ladder === null ? {} : { ladder: [...plan.ladder] }), ...(plan.lock === null ? {} : { lock: { at: toDecimal(plan.lock.atUsd, 2), floor: toDecimal(plan.lock.floorUsd, 2) } }), ...(plan.takeTrailPct === null ? {} : { takeTrailPct: plan.takeTrailPct }), ...(plan.legBuyBackAt === null ? {} : { legBuyBackAt: toDecimal(plan.legBuyBackAt, 2) }), ...(plan.legBuyBackShare === null ? {} : { legBuyBackShare: plan.legBuyBackShare }), ...(plan.exitHourUtc === null ? {} : { exitAt: new Date(nextHourUtc(nowMs, plan.exitHourUtc)).toISOString() }) } : {}),
     ...(exit ? { exit } : {}),
   };
@@ -446,7 +447,9 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
         for (const p of playbooks) {
           if (!p.assets.includes(asset) || (p.clock && !p.clock.venues.includes(venue))) continue;
           // ADR-122: the spot of the look-back before this snapshot, read only while the entry window is open
-          const spotBefore = live && p.clock?.moveSide && inWindow(p.clock, nowMs) ? await spotNear(deps.db, venue, asset, live.ts - p.clock.moveSide.hours * 3_600_000) : null;
+          // ADR-165: the same read for a playbook that sells further out after a big day
+          const lookBack = p.clock?.moveSide ?? p.clock?.moveWiden;
+          const spotBefore = live && p.clock && lookBack && inWindow(p.clock, nowMs) ? await spotNear(deps.db, venue, asset, live.ts - lookBack.hours * 3_600_000) : null;
           // the structure for one lot size is the same for every trader on it
           const priced = new Map<number, { result: ProposalResult; plan: AutopilotPlan | null }>();
           const pricedFor = (unitsPerLot: number) => {

@@ -10,9 +10,11 @@ export const istClock = (hourUtc: number): string => {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 /** ADR-122: the move an entry was judged on and the side it left to sell: "BTC up 1.62 % over 24 hours: the put only". */
-export const moveWords = (asset: string, move: { pct: string; side: "put" | "call" | "both" }): string => {
+export const moveWords = (asset: string, move: { pct: string; side: "put" | "call" | "both"; widenedTo?: number | undefined }, widens = false): string => {
   const pct = Number(move.pct);
-  return `${asset} ${pct < 0 ? "down" : "up"} ${Math.abs(pct).toFixed(2)} % over 24 hours: ${move.side === "both" ? "both sides" : `the ${move.side} only`}`;
+  // ADR-165: a strategy that sells further out after a big day (`widens`) says how far it sold, or that it sold as usual
+  const sold = move.widenedTo !== undefined ? `sold ${move.widenedTo} % away` : widens ? "the usual strikes" : move.side === "both" ? "both sides" : `the ${move.side} only`;
+  return `${asset} ${pct < 0 ? "down" : "up"} ${Math.abs(pct).toFixed(2)} % over 24 hours: ${sold}`;
 };
 /** A timed exit whose hour is not after the entry window's first hour is the next day's (HC-TR-263; the engine takes the next occurrence of the hour): a Friday entry at 9:30 PM closed at 5:30 PM is closed on Saturday. */
 export const nextDay = (c: { fromHourUtc: number; exitHourUtc?: number | undefined }): boolean => c.exitHourUtc !== undefined && c.exitHourUtc <= c.fromHourUtc;

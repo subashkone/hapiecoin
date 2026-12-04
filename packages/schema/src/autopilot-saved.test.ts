@@ -76,6 +76,8 @@ describe("HC-TR-269 the settings of a saved strategy", () => {
     expect(ok({ ...daily, conditions: { ivRank: { min: 30, max: 70, lookbackDays: 90 } } })).toBe(true);
     expect(ok({ ...daily, conditions: { sma: { days: 1, side: "above" } } })).toBe(false);
     expect(ok({ ...daily, moveSide: { hours: 24, pct: 2 } })).toBe(true);
+    // HC-TR-331 (ADR-165): a saved strategy cannot say "further out after a big day", so that rule can never go live
+    expect(ok({ ...daily, moveWiden: { hours: 24, pct: 3, sold: 2 } })).toBe(false);
     // a premium and a buy-back price are money of one coin
     expect(ok({ ...daily, assets: ["BTC", "ETH"] })).toBe(true);
     expect(ok({ ...daily, assets: ["BTC", "ETH"], exits: { legBuyBackAt: 5 } })).toBe(false);

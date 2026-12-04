@@ -128,6 +128,13 @@ export interface PlaybookClock {
    * only the put is sold, down by more than that only the call, otherwise the whole structure. No earlier spot: no entry.
    */
   moveSide?: { hours: number; pct: number } | undefined;
+  /**
+   * ADR-165: wider after a big day. The spot is compared with the spot `hours` earlier: a move beyond `pct` per cent
+   * either way and every sold option is placed `sold` per cent of the spot away instead of the template's distance,
+   * with no trade when the wider strikes have no price. A move of `pct` or less, or no earlier spot: the template as
+   * it is. For a structure whose sold options are placed by per cent of the spot.
+   */
+  moveWiden?: { hours: number; pct: number; sold: number } | undefined;
 }
 
 /** ADR-122: which side of a strangle a move leaves to sell: the one behind it. */
@@ -135,6 +142,10 @@ export type MoveSide = "put" | "call" | "both";
 export function sideAfterMove(spot: number, spotBefore: number, pct: number): { movePct: number; side: MoveSide } {
   const movePct = (spot / spotBefore - 1) * 100;
   return { movePct, side: movePct > pct ? "put" : movePct < -pct ? "call" : "both" };
+}
+/** ADR-165: the template with every sold option that is placed by per cent of the spot moved to `sold` per cent away, on its own side. */
+export function widenedTemplate(tpl: StrategyTemplate, sold: number): StrategyTemplate {
+  return { ...tpl, legs: tpl.legs.map((l) => (l.kind !== "future" && l.side === "sell" && l.pct !== undefined ? { ...l, pct: l.pct < 0 ? -sold : sold } : l)) };
 }
 
 const DEFINED_RISK_EXITS: BacktestExits = { targetPct: 0.5, stopPct: 0.5, timeStopDte: 2 };
@@ -746,6 +757,21 @@ export const MOVE_DAILY_PLAYBOOKS: readonly Playbook[] = [
   movePlaybook({ id: "eth-evening-strangle-one-side", name: "ETH evening strangle, one side after a move", asset: "ETH", coin: "the ETH", figures: "+3.91 a day on 105 days, 69 % of days positive, worst day -40.1", why: "The same on ETH: a little less than both sides always (+4.42 on the same days) with more winning days (61 % for both sides) and a smaller worst day (-49.6). It earned less in the second half of the period than in the first." }),
 ].map(moveEvidence);
 
+// ---- ADR-165: further out after a big day, the lab's large-day table ---------------------------------------------------------
+
+const WIDEN_STUDY = "the strategy lab's large-day table with fill costs (branch research/exits, commit 43b4800, docs/research/scripts/autopilot-study: study_skip_after_move.py, results-skip-after-move-slippage-2026-12-03.txt, the blocks \"stop 3x\", \"widen after a move beyond 3 %\"; 118 daily expiries, 8 Aug to 3 Dec 2026, 5-minute marks; the exchange's real fees and a fill cost on every order, 100 lots)";
+const WIDEN_TRIALS = { count: 40, note: "the lab's large-day table: five thresholds (1.5 to 5 % over 24 hours), each with two actions (no trade that evening, or strikes 2 % away), under a stop at double and at triple, on each of two coins: 40 rows, of which this rule was picked after seeing them. It changes 17 evenings of 118 on BTC and 25 on ETH, so the difference from selling 1 % away every evening rests on those few; in-sample on one period, judged on bar closes, and the paper record is the test" };
+const WIDEN = { hours: 24, pct: 3, sold: 2 } as const;
+const widenPlaybook = (o: { id: string; name: string; asset: PlaybookAsset; coin: string; why: string; figures: string }): Playbook => ({
+  ...labPlaybook({ id: o.id, name: o.name, asset: o.asset, sold: 1, summary: `Each evening sell ${o.coin} call and put 1 % away on the next expiry; after 24 hours in which the price moved more than 3 % either way, sell them 2 % away instead. Each sold option is bought back if its price triples; the rest is held to settlement.`, why: o.why, rule: "after a move of more than 3 % over 24 hours the strikes 2 % away instead (no trade that evening if they have no price), otherwise 1 %; each option stopped at three times its price", figures: o.figures, clock: { legStop: 3, moveWiden: WIDEN } }),
+  trials: WIDEN_TRIALS,
+});
+/** Further out after a big day (ADR-165), on BTC and ETH daily. */
+export const WIDEN_DAILY_PLAYBOOKS: readonly Playbook[] = [
+  widenPlaybook({ id: "evening-strangle-widen", name: "Evening strangle, wider after a big day", asset: "BTC", coin: "a", figures: "+9.36 a day on 118 days, 64 % of days positive, worst day -73.8", why: "In the study the evening after a large day carried the worst days of the strangle sold 1 % away. Selling 2 % away on those evenings earned a little less than 1 % away every evening (+9.67 on the same days, with as many winning days) for a smaller worst day (-108.3) and a smaller largest drawdown (-120.8 against -189.7). Under a stop at double it did not help, so this is the stop at triple only. On those 17 evenings the strikes 1 % away still earned in all (+68) and the wider ones earned less (+31): what is gained is the smaller worst day, not profit. It rests on those 17 evenings of one period and was picked after seeing ten such rules." }),
+  widenPlaybook({ id: "eth-evening-strangle-widen", name: "ETH evening strangle, wider after a big day", asset: "ETH", coin: "an ETH", figures: "+3.51 a day on 118 days, 60 % of days positive, worst day -45.5", why: "On ETH selling 2 % away after a large day earned a little less than 1 % away every evening (+3.64 on the same days, 59 % of days positive) for a smaller worst day (-50.8) and a smaller largest drawdown (-91.4 against -123.4). On the 25 evenings it changed, the strikes 1 % away earned +49 in all and the wider ones +33. It rests on 25 evenings of one period and was picked after seeing ten such rules." }),
+].map((p) => ({ ...p, evidence: { ...p.evidence, source: WIDEN_STUDY } }));
+
 // ---- ADR-123: a sold option bought back once it is nearly worthless, the lab's cheap-leg table ------------------------------
 
 const BUYBACK_STUDY = "the strategy lab's cheap-leg table (branch research/exits, docs/research/scripts/autopilot-study: study_cheap.py, results-cheap-leg-2026-11-22.txt, \"BTC daily: buy a sold leg back alone when its mark falls to a fixed price\", the row at a mark of 5; 106 daily expiries, 8 Aug to 21 Nov 2026, 5-minute marks; the exchange's real fees with the buy-back's counted, 100 lots)";
@@ -861,7 +887,7 @@ export const WINGS_STOP_DAILY_PLAYBOOKS: readonly Playbook[] = [
 ].map((p) => ({ ...p, trials: WINGS_STOP_TRIALS, evidence: { ...p.evidence, source: WINGS_STOP_STUDY } }));
 
 /** Every playbook Autopilot may trade: the recorded ones (never the control) and the ones entered by the clock. */
-export const AUTOPILOT_PLAYBOOKS: readonly Playbook[] = [...PLAYBOOKS.filter((p) => !p.control), ...CLOCK_PLAYBOOKS, ...PREMIUM_PLAYBOOKS.filter((p) => p.clock!.weekdayUtc === undefined), ...ALT_DAILY_PLAYBOOKS, ...LADDER_DAILY_PLAYBOOKS, ...LAB_DAILY_PLAYBOOKS, ...MOVE_DAILY_PLAYBOOKS, ...BUYBACK_DAILY_PLAYBOOKS, ...BUYBACK_SHARE_PLAYBOOKS, ...TAKE90_DAILY_PLAYBOOKS, ...COMBO_DAILY_PLAYBOOKS, ...TRAIL15_DAILY_PLAYBOOKS, ...TRAIL15_XAUT_PLAYBOOKS, ...CAUTIOUS_DAILY_PLAYBOOKS, ...WINGS_TRAIL_DAILY_PLAYBOOKS, ...WINGS_STOP_DAILY_PLAYBOOKS, ...WEEKLY_PLAYBOOKS, ...PREMIUM_PLAYBOOKS.filter((p) => p.clock!.weekdayUtc !== undefined), ...ALT_WEEKLY_PLAYBOOKS, ...LADDER_WEEKLY_PLAYBOOKS, ...LAB_WEEKLY_PLAYBOOKS, ...TAKE90_WEEKLY_PLAYBOOKS, ...ONE_DAY_WEEKLY_PLAYBOOKS, ...MONTHLY_PLAYBOOKS, ...ALT_MONTHLY_PLAYBOOKS, ...ALT_MONTHLY_AGAIN_PLAYBOOKS];
+export const AUTOPILOT_PLAYBOOKS: readonly Playbook[] = [...PLAYBOOKS.filter((p) => !p.control), ...CLOCK_PLAYBOOKS, ...PREMIUM_PLAYBOOKS.filter((p) => p.clock!.weekdayUtc === undefined), ...ALT_DAILY_PLAYBOOKS, ...LADDER_DAILY_PLAYBOOKS, ...LAB_DAILY_PLAYBOOKS, ...MOVE_DAILY_PLAYBOOKS, ...WIDEN_DAILY_PLAYBOOKS, ...BUYBACK_DAILY_PLAYBOOKS, ...BUYBACK_SHARE_PLAYBOOKS, ...TAKE90_DAILY_PLAYBOOKS, ...COMBO_DAILY_PLAYBOOKS, ...TRAIL15_DAILY_PLAYBOOKS, ...TRAIL15_XAUT_PLAYBOOKS, ...CAUTIOUS_DAILY_PLAYBOOKS, ...WINGS_TRAIL_DAILY_PLAYBOOKS, ...WINGS_STOP_DAILY_PLAYBOOKS, ...WEEKLY_PLAYBOOKS, ...PREMIUM_PLAYBOOKS.filter((p) => p.clock!.weekdayUtc !== undefined), ...ALT_WEEKLY_PLAYBOOKS, ...LADDER_WEEKLY_PLAYBOOKS, ...LAB_WEEKLY_PLAYBOOKS, ...TAKE90_WEEKLY_PLAYBOOKS, ...ONE_DAY_WEEKLY_PLAYBOOKS, ...MONTHLY_PLAYBOOKS, ...ALT_MONTHLY_PLAYBOOKS, ...ALT_MONTHLY_AGAIN_PLAYBOOKS];
 export function autopilotPlaybookById(id: string): Playbook | undefined {
   return AUTOPILOT_PLAYBOOKS.find((p) => p.id === id);
 }
@@ -981,6 +1007,9 @@ const BACKTESTS: Record<string, PlaybookBacktest> = {
   "eth-monthly-strangle-12pct-near-stop-2x": mo(34.3, 59, -84, 165, 9),
   "eth-monthly-strangle-12pct-near-take-half": mo(32.1, 72, -69, 165, 10),
   "eth-monthly-strangle-12pct-near-wings-stop-3x": mo(102.3, 79, -184, 165, 8),
+  // ADR-165: with fees and fill costs, on 118 days
+  "evening-strangle-widen": bt(9.36, "day", 64, -73.8, 118),
+  "eth-evening-strangle-widen": bt(3.51, "day", 60, -45.5, 118),
   // ADR-150: counted per EXPIRY (every strangle sold on it together), not per entry day as the rows above
   "eth-monthly-strangle-12pct-near-take-35-sell-again": bt(36.6, "expiry", 60, -31, 10, "10 expiries, each with every strangle sold on it counted together (2.6 on average), 6 positive; hourly prices"),
 };
@@ -1011,10 +1040,14 @@ export interface PlaybookProposal {
   /** Expiry extremes for the plan's size; Infinity when unbounded. */
   maxProfit: number;
   maxLoss: number;
-  /** ADR-122: the move the entry was judged on (per cent over the playbook's look-back) and the side it left to sell. */
-  move?: { movePct: number; side: MoveSide } | undefined;
+  /**
+   * ADR-122: the move the entry was judged on (per cent over the playbook's look-back) and the side it left to sell.
+   * ADR-165: for a playbook that widens after a big day, the move with `widenedTo` (per cent of the spot) when it did.
+   */
+  move?: { movePct: number; side: MoveSide; widenedTo?: number | undefined } | undefined;
 }
-export type ProposalSkip = EntrySkip | "control" | "noDays" | "noMove";
+/** `noWide` (ADR-165): after a large move the wider strikes are not listed or have no price, so nothing is sold that evening. */
+export type ProposalSkip = EntrySkip | "control" | "noDays" | "noMove" | "noWide";
 export type ProposalResult = { ok: true; proposal: PlaybookProposal } | { ok: false; reason: ProposalSkip };
 
 /**
@@ -1028,13 +1061,18 @@ export function proposalFor(p: Playbook, daysIn: readonly EodDay[], base: { unit
   const days = [...daysIn].sort((a, b) => a.day.localeCompare(b.day));
   const i = days.length - 1;
   const only = base.only;
-  const entry = entryFor(days, i, tpl, { lots: p.lots, unitsPerLot: base.unitsPerLot, minDte: only ? only.minDte : p.minDte, calendar: base.calendar, conditions: p.conditions, expiryOk: only ? (e) => e === only.expiry : p.clock?.cadence === "monthly" ? isMonthEndExpiry : undefined });
-  if (!entry.ok) return { ok: false, reason: entry.reason };
   const d = days[i]!;
-  // ADR-122: a playbook that sells one side after a move needs the earlier spot; without it there is nothing to judge
   const before = base.spotBefore;
+  // ADR-165: after a move beyond the threshold the sold options go further out; without the earlier spot, as usual
+  const widen = p.clock?.moveWiden;
+  const widenMove = widen && typeof before === "number" && before > 0 ? ((d.spot - before) / before) * 100 : undefined;
+  const wide = widen !== undefined && widenMove !== undefined && Math.abs(widenMove) > widen.pct;
+  const entry = entryFor(days, i, wide ? widenedTemplate(tpl, widen.sold) : tpl, { lots: p.lots, unitsPerLot: base.unitsPerLot, minDte: only ? only.minDte : p.minDte, calendar: base.calendar, conditions: p.conditions, expiryOk: only ? (e) => e === only.expiry : p.clock?.cadence === "monthly" ? isMonthEndExpiry : undefined });
+  // ADR-165: the wider strikes are not there: said as that, not as a structure that does not fit
+  if (!entry.ok) return { ok: false, reason: wide && entry.reason === "noFit" ? "noWide" : entry.reason };
+  // ADR-122: a playbook that sells one side after a move needs the earlier spot; without it there is nothing to judge
   if (p.clock?.moveSide && !(typeof before === "number" && before > 0)) return { ok: false, reason: "noMove" };
-  const move = p.clock?.moveSide ? sideAfterMove(d.spot, before!, p.clock.moveSide.pct) : undefined;
+  const move: PlaybookProposal["move"] = p.clock?.moveSide ? sideAfterMove(d.spot, before!, p.clock.moveSide.pct) : widenMove !== undefined ? { movePct: widenMove, side: "both", ...(wide ? { widenedTo: widen.sold } : {}) } : undefined;
   const kept = entry.legs.map((_, j) => j).filter((j) => !move || move.side === "both" || entry.legs[j]!.kind === move.side);
   const legs = kept.map((j) => entry.legs[j]!);
   const entryCost = legs.reduce((sum, l) => sum + (l.kind === "future" ? 0 : (l.side === "buy" ? 1 : -1) * l.quantity * l.price), 0);

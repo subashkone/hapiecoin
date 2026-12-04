@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { type BacktestFold, type BacktestStats, type BacktestTrade, type EodDay, type EodRow, runBacktest } from "./backtest.js";
 import { calendarFor, daysToExpiryOf } from "./calendar.js";
-import { WINGS_STOP_DAILY_PLAYBOOKS, ALT_DAILY_PLAYBOOKS, ALT_MONTHLY_AGAIN_PLAYBOOKS, ALT_MONTHLY_PLAYBOOKS, ALT_PLAYBOOKS, ALT_WEEKLY_PLAYBOOKS, LAB_DAILY_PLAYBOOKS, LAB_WEEKLY_PLAYBOOKS, MOVE_DAILY_PLAYBOOKS, BUYBACK_DAILY_PLAYBOOKS, BUYBACK_SHARE_PLAYBOOKS, TAKE90_WEEKLY_PLAYBOOKS, TAKE90_DAILY_PLAYBOOKS, COMBO_DAILY_PLAYBOOKS, TRAIL15_DAILY_PLAYBOOKS, TRAIL15_XAUT_PLAYBOOKS, ONE_DAY_WEEKLY_PLAYBOOKS, CAUTIOUS_DAILY_PLAYBOOKS, WINGS_TRAIL_DAILY_PLAYBOOKS, sideAfterMove, LADDER_DAILY_PLAYBOOKS, LADDER_WEEKLY_PLAYBOOKS, AUTOPILOT_PLAYBOOKS, CLOCK_PLAYBOOKS, HERO_OR_ZERO_TEMPLATE, MONTHLY_PLAYBOOKS, isMonthEndExpiry, PLAYBOOKS, PLAYBOOK_CADENCES, PREMIUM_PLAYBOOKS, WEEKLY_PLAYBOOKS, playbookBacktest, playbookCadence, autopilotPlaybookById, losingYearsOf, playbookById, playbookOptions, playbookStatus, playbookTemplate, proposalFor } from "./playbooks.js";
+import { WIDEN_DAILY_PLAYBOOKS, widenedTemplate, WINGS_STOP_DAILY_PLAYBOOKS, ALT_DAILY_PLAYBOOKS, ALT_MONTHLY_AGAIN_PLAYBOOKS, ALT_MONTHLY_PLAYBOOKS, ALT_PLAYBOOKS, ALT_WEEKLY_PLAYBOOKS, LAB_DAILY_PLAYBOOKS, LAB_WEEKLY_PLAYBOOKS, MOVE_DAILY_PLAYBOOKS, BUYBACK_DAILY_PLAYBOOKS, BUYBACK_SHARE_PLAYBOOKS, TAKE90_WEEKLY_PLAYBOOKS, TAKE90_DAILY_PLAYBOOKS, COMBO_DAILY_PLAYBOOKS, TRAIL15_DAILY_PLAYBOOKS, TRAIL15_XAUT_PLAYBOOKS, ONE_DAY_WEEKLY_PLAYBOOKS, CAUTIOUS_DAILY_PLAYBOOKS, WINGS_TRAIL_DAILY_PLAYBOOKS, sideAfterMove, LADDER_DAILY_PLAYBOOKS, LADDER_WEEKLY_PLAYBOOKS, AUTOPILOT_PLAYBOOKS, CLOCK_PLAYBOOKS, HERO_OR_ZERO_TEMPLATE, MONTHLY_PLAYBOOKS, isMonthEndExpiry, PLAYBOOKS, PLAYBOOK_CADENCES, PREMIUM_PLAYBOOKS, WEEKLY_PLAYBOOKS, playbookBacktest, playbookCadence, autopilotPlaybookById, losingYearsOf, playbookById, playbookOptions, playbookStatus, playbookTemplate, proposalFor } from "./playbooks.js";
 import { materialiseTemplate } from "./templates.js";
 
 const cal = calendarFor(12);
@@ -231,7 +231,7 @@ describe("HC-TR-229 the weekly strangles", () => {
     expect(WEEKLY_PLAYBOOKS.map((p) => [p.clock!.legStop, p.clock!.takeProfitOfCredit, p.clock!.trailRestPct]).slice(0, 5)).toEqual([[undefined, undefined, undefined], [2, undefined, undefined], [3, undefined, undefined], [2, 0.5, undefined], [2, undefined, 50]]);
     expect(CLOCK_PLAYBOOKS.every((p) => p.clock!.weekdayUtc === undefined && p.clock!.describe === "once an evening, 9:30 to 10:30 PM IST, on the next expiry")).toBe(true);
     expect(new Set(AUTOPILOT_PLAYBOOKS.map((p) => p.id)).size).toBe(AUTOPILOT_PLAYBOOKS.length);
-    expect(AUTOPILOT_PLAYBOOKS).toHaveLength(PLAYBOOKS.filter((p) => !p.control).length + CLOCK_PLAYBOOKS.length + WEEKLY_PLAYBOOKS.length + PREMIUM_PLAYBOOKS.length + MONTHLY_PLAYBOOKS.length + ALT_PLAYBOOKS.length + ALT_MONTHLY_AGAIN_PLAYBOOKS.length + LADDER_DAILY_PLAYBOOKS.length + LADDER_WEEKLY_PLAYBOOKS.length + LAB_DAILY_PLAYBOOKS.length + LAB_WEEKLY_PLAYBOOKS.length + MOVE_DAILY_PLAYBOOKS.length + BUYBACK_DAILY_PLAYBOOKS.length + BUYBACK_SHARE_PLAYBOOKS.length + TAKE90_WEEKLY_PLAYBOOKS.length + TAKE90_DAILY_PLAYBOOKS.length + COMBO_DAILY_PLAYBOOKS.length + TRAIL15_DAILY_PLAYBOOKS.length + TRAIL15_XAUT_PLAYBOOKS.length + ONE_DAY_WEEKLY_PLAYBOOKS.length + CAUTIOUS_DAILY_PLAYBOOKS.length + WINGS_TRAIL_DAILY_PLAYBOOKS.length + WINGS_STOP_DAILY_PLAYBOOKS.length);
+    expect(AUTOPILOT_PLAYBOOKS).toHaveLength(PLAYBOOKS.filter((p) => !p.control).length + CLOCK_PLAYBOOKS.length + WEEKLY_PLAYBOOKS.length + PREMIUM_PLAYBOOKS.length + MONTHLY_PLAYBOOKS.length + ALT_PLAYBOOKS.length + ALT_MONTHLY_AGAIN_PLAYBOOKS.length + LADDER_DAILY_PLAYBOOKS.length + LADDER_WEEKLY_PLAYBOOKS.length + LAB_DAILY_PLAYBOOKS.length + LAB_WEEKLY_PLAYBOOKS.length + MOVE_DAILY_PLAYBOOKS.length + WIDEN_DAILY_PLAYBOOKS.length + BUYBACK_DAILY_PLAYBOOKS.length + BUYBACK_SHARE_PLAYBOOKS.length + TAKE90_WEEKLY_PLAYBOOKS.length + TAKE90_DAILY_PLAYBOOKS.length + COMBO_DAILY_PLAYBOOKS.length + TRAIL15_DAILY_PLAYBOOKS.length + TRAIL15_XAUT_PLAYBOOKS.length + ONE_DAY_WEEKLY_PLAYBOOKS.length + CAUTIOUS_DAILY_PLAYBOOKS.length + WINGS_TRAIL_DAILY_PLAYBOOKS.length + WINGS_STOP_DAILY_PLAYBOOKS.length);
   });
 
   it("HC-TR-311 one more ETH monthly strangle beside the five: 12 % away, a stop at double, a take at 35 % of the premium after the entry fee, and the same expiry sold again after each take until 7 days before it settles", () => {
@@ -1068,5 +1068,87 @@ describe("HC-TR-313 the BTC evening strangle with wings and a stop at triple", (
     expect(p.evidence.source).toContain("branch research/exits, commit eaed649");
     for (const said of ["picked after seeing the table", "On 22 of the 106 days the wings had no price", "+6.99 a day with a worst day of -95.0", "A stop at double did not work there", "over all 90 days traded it reads +7.06 a day, and +5.43 with fill costs, with November at -26", "its loss is NOT capped at the figure the wings give", "On 5 of the 90 days traded to 27 Nov it lost more than that day's largest loss of the four options held together"]) expect(p.rationale).toContain(said);
     expect(p.trials).toMatchObject({ count: 26 });
+  });
+});
+
+describe("HC-TR-331 the evening strangle that sells further out after a big day (ADR-165)", () => {
+  const byId = (id: string) => autopilotPlaybookById(id)!;
+  it("HC-TR-331 two daily playbooks, BTC and ETH: 24 hours, beyond 3 %, 2 % away instead of 1 %, a stop at triple on each sold option and nothing else", () => {
+    expect(WIDEN_DAILY_PLAYBOOKS.map((p) => `${p.id} ${p.assets.join()}`)).toEqual(["evening-strangle-widen BTC", "eth-evening-strangle-widen ETH"]);
+    for (const p of WIDEN_DAILY_PLAYBOOKS) {
+      expect(p).toMatchObject({ lots: 100, control: false, minDte: 0.5 });
+      expect(p.clock).toMatchObject({ fromHourUtc: 16, toHourUtc: 17, legStop: 3, moveWiden: { hours: 24, pct: 3, sold: 2 }, venues: ["delta_india"] });
+      expect([p.clock!.takeProfitOfCredit, p.clock!.ladder, p.clock!.lock, p.clock!.exitHourUtc, p.clock!.moveSide, p.clock!.trailRestPct]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+      expect(playbookCadence(p)).toBe("daily");
+      expect(p.name.length, p.id).toBeLessThanOrEqual(68);
+      expect(p.trials.count).toBe(40);
+      expect(p.trials.note).toContain("in-sample");
+      expect(p.evidence.source).toContain("results-skip-after-move-slippage-2026-12-03.txt");
+      expect(p.evidence.source).toContain("43b4800");
+      expect(p.rationale).toContain("picked after seeing");
+      expect(playbookTemplate(p)!.legs.map((l) => ("pct" in l ? l.pct : null))).toEqual([-1, 1]);
+      expect(autopilotPlaybookById(p.id)).toBe(p);
+    }
+    // nothing else carries the rule, and the two that sell one side after a move are as they were
+    expect(AUTOPILOT_PLAYBOOKS.filter((p) => p.clock?.moveWiden).map((p) => p.id)).toEqual(["evening-strangle-widen", "eth-evening-strangle-widen"]);
+    expect(AUTOPILOT_PLAYBOOKS.filter((p) => p.clock?.moveSide).map((p) => p.id)).toEqual(["evening-strangle-one-side", "eth-evening-strangle-one-side"]);
+    expect(playbookBacktest("evening-strangle-widen")).toMatchObject({ mean: 9.36, per: "day", positivePct: 64, worst: -73.8, samples: 118 });
+    expect(playbookBacktest("eth-evening-strangle-widen")).toMatchObject({ mean: 3.51, per: "day", positivePct: 60, worst: -45.5, samples: 118 });
+  });
+
+  it("HC-TR-331 the proposal sells 2 % away after a move beyond 3 % either way, 1 % away after a smaller one, at exactly 3 % and without the earlier spot, and nothing when the wider strikes are not listed", () => {
+    // BTC at 83,200: 1 % away is 82,368 and 84,032 (listed 82,400 and 84,000); 2 % away is 81,536 and 84,864 (listed 81,600 and 84,800)
+    const ladder = (reach: number, spot: number) =>
+      Array.from({ length: 2 * reach + 1 }, (_, i) => {
+        const strike = spot + (i - reach) * 200;
+        const tv = 300 * Math.exp(-Math.abs(strike - spot) / 400);
+        return { strike, call: { mark: Math.max(spot - strike, 0) + tv, iv: 0.5 }, put: { mark: Math.max(strike - spot, 0) + tv, iv: 0.5 } };
+      });
+    const daysOf = (reach: number, spot = 83_200): EodDay[] => [{ day: "2026-10-09", ts: Date.parse("2026-10-09T16:05:00Z"), spot, expiries: ["2026-10-10", "2026-10-11"].map((expiry) => ({ expiry, rows: ladder(reach, spot) })) }];
+    const p = byId("evening-strangle-widen");
+    const at = (spotBefore?: number | null, reach = 30) => proposalFor(p, daysOf(reach), { unitsPerLot: 0.001, calendar: cal, spotBefore });
+    const read = (spotBefore?: number | null) => {
+      const r = at(spotBefore);
+      if (!r.ok) throw new Error(r.reason);
+      return { legs: r.proposal.legs.map((l) => `${l.side} ${l.kind} ${l.strike} x${l.lots}`), move: r.proposal.move, cost: r.proposal.entryCost };
+    };
+    const NEAR = ["sell put 82400 x100", "sell call 84000 x100"];
+    const FAR = ["sell put 81600 x100", "sell call 84800 x100"];
+    const up = read(80_000); // +4.00 %
+    const down = read(86_500); // -3.82 %
+    const small = read(81_500); // +2.09 %
+    expect([up.legs, up.move!.side, up.move!.widenedTo]).toEqual([FAR, "both", 2]);
+    expect(up.move!.movePct).toBeCloseTo(4, 6);
+    expect([down.legs, down.move!.widenedTo]).toEqual([FAR, 2]);
+    expect(down.move!.movePct).toBeCloseTo(-3.815, 2);
+    expect([small.legs, small.move!.side, small.move!.widenedTo]).toEqual([NEAR, "both", undefined]);
+    // further out collects less
+    expect(up.cost).toBeLessThan(0);
+    expect(up.cost).toBeGreaterThan(small.cost);
+    // exactly 3 % is not beyond it: 82,400 against 80,000, and 77,600 against 80,000
+    for (const [spot, pct] of [[82_400, 3], [77_600, -3]] as const) {
+      const exact = proposalFor(p, daysOf(30, spot), { unitsPerLot: 0.001, calendar: cal, spotBefore: 80_000 });
+      expect(exact.ok && [exact.proposal.move!.movePct, exact.proposal.move!.widenedTo]).toEqual([pct, undefined]);
+    }
+    // no spot of 24 hours earlier: the usual strikes, and no word of a move
+    for (const none of [undefined, null, 0]) expect([read(none).legs, read(none).move]).toEqual([NEAR, undefined]);
+    // the listed strikes end 1,000 either side: 1 % away is there, 2 % away is not, and nothing nearer is sold in its place
+    expect(at(81_500, 5).ok).toBe(true);
+    expect(at(80_000, 5)).toEqual({ ok: false, reason: "noWide" });
+    // a ladder that has not even the usual strikes is the ordinary refusal
+    expect(at(81_500, 1)).toEqual({ ok: false, reason: "noFit" });
+    // a playbook without the rule ignores a large move, and the one-side rule is not widened
+    const plain = proposalFor(byId("evening-strangle-close"), daysOf(30), { unitsPerLot: 0.001, calendar: cal, spotBefore: 80_000 });
+    expect(plain.ok && plain.proposal.move).toBeUndefined();
+    const side = proposalFor(byId("evening-strangle-one-side"), daysOf(30), { unitsPerLot: 0.001, calendar: cal, spotBefore: 80_000 });
+    expect(side.ok && [side.proposal.legs.map((l) => `${l.kind} ${l.strike}`), side.proposal.move!.widenedTo]).toEqual([["put 82400"], undefined]);
+  });
+
+  it("HC-TR-331 widening moves the sold options placed by per cent and leaves every other leg", () => {
+    const winged = playbookTemplate(byId("eth-evening-strangle-wings-near"))!;
+    expect(widenedTemplate(winged, 2).legs.map((l) => `${l.side} ${"pct" in l ? l.pct : ""}`)).toEqual(["buy -3", "sell -2", "sell 2", "buy 3"]);
+    const byStrikes = playbookTemplate(byId("evening-strangle-wings-3"))!;
+    expect(widenedTemplate(byStrikes, 2).legs).toEqual(byStrikes.legs);
+    expect(widenedTemplate({ ...winged, legs: [{ kind: "future", side: "sell" }] }, 2).legs).toEqual([{ kind: "future", side: "sell" }]);
   });
 });
