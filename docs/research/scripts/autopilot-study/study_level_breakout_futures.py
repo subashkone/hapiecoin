@@ -19,7 +19,10 @@ GST (the app's fee rule for Delta India) and, with "slip", 0.02 % of its notiona
 Columns: trades, mean per trade, share positive, worst trade, total, the two halves of the period by entry time,
 the deepest fall from a peak of the running total, and the totals of the long and of the short trades.
 
-Usage: python -I study_level_breakout_futures.py <weekly cache> <lot> <label> [slip]"""
+A second table gives, for the 10- and 20-day breakouts, the total of each calendar year (by entry time) beside the
+move of the underlying in that year and the result of a constant short of the same size.
+
+Usage: python -I study_level_breakout_futures.py <weekly cache, or a folder holding MARK_<ASSET>USD.json> <lot> <label> [slip]"""
 import json, os, sys
 
 CACHE, LOT, LABEL = sys.argv[1], float(sys.argv[2]), sys.argv[3]
@@ -28,11 +31,10 @@ Q = 100 * LOT
 COST = 0.0005 * 1.18 + (0.0002 if SLIP else 0.0)
 
 bars = {}
-for e in sorted(os.listdir(CACHE)):
-    d = os.path.join(CACHE, e)
+for d in [CACHE] + [os.path.join(CACHE, e) for e in sorted(os.listdir(CACHE))]:  # one file (fetch_underlying.py) or a weekly cache
     if os.path.isdir(d):
         for f in os.listdir(d):
-            if f.startswith("MARK_") and "-" not in f:
+            if f.startswith("MARK_") and "-" not in f and f.endswith(".json"):
                 for r in json.load(open(os.path.join(d, f))):
                     bars[r["time"]] = (float(r["high"]), float(r["low"]), float(r["close"]))
 T = sorted(bars)
@@ -103,4 +105,22 @@ for n in (5, 10, 20):
                      ("stop 3 %, target 1.5 %", dict(stop=0.03, target=0.015))]:
         count += 1
         row(f"fade {n:2d} days, {name}", run(n, fade=True, **kw))
-print(f"   rows: {count}\n")
+print(f"   rows: {count}")
+years = sorted({dt.datetime.fromtimestamp(T[i], dt.timezone.utc).year for i in range(START, len(T))})
+idx = {y: [i for i in range(START, len(T)) if dt.datetime.fromtimestamp(T[i], dt.timezone.utc).year == y] for y in years}
+print(f"   -- by calendar year of the entry: total (trades)")
+print(f"   {'':34s} " + " ".join(f"{y:>14d}" for y in years))
+print(f"   {'the underlying, per cent':34s} " + " ".join(f"{100 * (CL[idx[y][-1]] / CL[idx[y][0]] - 1):+14.1f}" for y in years))
+print(f"   {'a constant short':34s} " + " ".join(f"{-(CL[idx[y][-1]] - CL[idx[y][0]]) * Q:+14.1f}" for y in years))
+print(f"   {'a constant long':34s} " + " ".join(f"{(CL[idx[y][-1]] - CL[idx[y][0]]) * Q:+14.1f}" for y in years))
+for n in (10, 20):
+    for name, kw in [("trail 5 %", dict(trail=0.05)), ("stop 3 %, target 6 %", dict(stop=0.03, target=0.06)), ("channel", dict(channel=True))]:
+        tr = run(n, **kw)
+        cells = []
+        for y in years:
+            v = [x[2] for x in tr if T[x[0]] >= T[idx[y][0]] and T[x[0]] <= T[idx[y][-1]]]
+            cells.append(f"{sum(v):+9.1f} ({len(v):2d})")
+        print(f"   {f'breakout {n:2d} days, {name}':34s} " + " ".join(f"{c:>14s}" for c in cells))
+        for side, word in ((1, "longs"), (-1, "shorts")):
+            print(f"   {'      ' + word:34s} " + " ".join(f"{sum(x[2] for x in tr if x[1] == side and T[idx[y][0]] <= T[x[0]] <= T[idx[y][-1]]):+14.1f}" for y in years))
+print()
