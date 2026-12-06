@@ -6,10 +6,11 @@
  * the contract nears its expiry (0.5, 1 and 5 on BTC options on 23 Nov 2026) and disappears with the contract when it
  * expires. So the figure cannot be worked out later: it is estimated once, at entry, and stored with the strategy.
  *
- * The arithmetic is the live preview's (ADR-091, ADR-095): every sold option under `shortOptionMarginUsd`, every
- * futures leg under `futuresMarginUsd`, plus the net premium paid. (The public list this API reads holds options only,
+ * The arithmetic is the live preview's (ADR-091, ADR-095, ADR-167): every sold option under `shortOptionMarginUsd` (the
+ * listed percent of its notional; since ADR-167 nothing for its own premium, so a figure stored before that release is
+ * higher by the premium sold), every futures leg under `futuresMarginUsd`, plus the net premium paid. (The public list this API reads holds options only,
  * so a PAPER trade with a futures leg finds no parameters for it and gets no figure; a live one takes the preview's.) No relief is assumed for a bought option on the
- * same side, and the figure has never been compared with what the exchange holds (GAPS #109): it is an estimate, at the product's highest leverage.
+ * same side: it is the figure of an account in cross or isolated margin, not of portfolio margin. It has been compared with the exchange's order ticket for one small trade (ADR-167) and never with a held position (GAPS #109): it is an estimate, at the product's highest leverage.
  * Pure but for `entryMargin`, which reads the source and never throws: a trade is entered whether or not its margin
  * could be estimated.
  */
@@ -73,7 +74,7 @@ export function marginEstimateOf(legs: readonly MarginLeg[], lotSize: string, in
     const est =
       l.kind === "future"
         ? futuresMarginUsd({ contracts, contractValue: p.contractValue, price: l.price, initialMarginPct: p.initialMarginPct, initialMarginScalingFactor: p.initialMarginScalingFactor, maxLeverageNotional: p.maxLeverageNotional })
-        : shortOptionMarginUsd({ contracts, contractValue: p.contractValue, spot: inputs.spot === null ? null : String(inputs.spot), mark: l.price, initialMarginPct: p.initialMarginPct, initialMarginScalingFactor: p.initialMarginScalingFactor, maxLeverageNotional: p.maxLeverageNotional });
+        : shortOptionMarginUsd({ contracts, contractValue: p.contractValue, spot: inputs.spot === null ? null : String(inputs.spot), initialMarginPct: p.initialMarginPct, initialMarginScalingFactor: p.initialMarginScalingFactor, maxLeverageNotional: p.maxLeverageNotional });
     if (est === null) return null;
     margin += Number(est);
     margined += 1;

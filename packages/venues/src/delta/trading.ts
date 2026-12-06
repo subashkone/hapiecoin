@@ -215,20 +215,24 @@ export interface VenueTicker {
  * Initial-margin estimate for a SHORT option, USD (ADR-091, HC-TR-192; the percent by ADR-146, HC-TR-295). Delta publishes no pre-trade margin
  * call; its contract specs give an initial margin percent of the underlying (`initial_margin`, e.g. "1") that stays flat up
  * to a position size in USD (`max_leverage_notional`) and then grows by a scaling factor in the same percent unit for
- * every USD above it (`initial_margin_scaling_factor`, e.g. "0.000002"; see `marginPctOf`, ADR-146), and a sold option
- * also carries its own mark. The position's size is contracts × contractValue × spot. Per contract: pct / 100 × spot ×
- * contractValue + mark × contractValue. No spread relief is assumed. It is the figure at the product's HIGHEST
- * leverage: an account trading at a lower one may be held to more, and the leverage setting is not read (GAPS #109).
- * Null when any input is missing (the caller says so rather than guessing).
+ * every USD above it (`initial_margin_scaling_factor`, e.g. "0.000002"; see `marginPctOf`, ADR-146). The position's
+ * size is contracts × contractValue × spot. Per contract: pct / 100 × spot × contractValue. The option's own premium is
+ * NOT part of it (ADR-167, HC-TR-337): the exchange's production order ticket of 6 Dec 2026, in cross margin, asked 4.41
+ * USD for one lot each of a sold put and a sold call listed at 5 % with the spot at 44,082.7, which is the percent of the
+ * two notionals (4.408) and nothing for the 2.19 USD of premium (ADR-091 had added the mark, after the documented
+ * formula of MOVE contracts). No spread relief is assumed: the figure is for an account in cross or isolated margin, and
+ * in portfolio margin the exchange asks less (0.83 USD for that same ticket), which is not modelled. It is the figure at
+ * the product's HIGHEST leverage: an account trading at a lower one may be held to more, and the leverage setting is not
+ * read (GAPS #109). Null when any input is missing (the caller says so rather than guessing).
  */
-export function shortOptionMarginUsd(input: { contracts: number | null; contractValue: string; spot: string | null; mark: string | null; initialMarginPct: string | undefined; initialMarginScalingFactor: string | undefined; maxLeverageNotional: string | undefined }): string | null {
-  const { contracts, spot, mark, initialMarginPct, initialMarginScalingFactor } = input;
-  if (contracts === null || contracts < 1 || spot === null || mark === null || initialMarginPct === undefined) return null;
+export function shortOptionMarginUsd(input: { contracts: number | null; contractValue: string; spot: string | null; initialMarginPct: string | undefined; initialMarginScalingFactor: string | undefined; maxLeverageNotional: string | undefined }): string | null {
+  const { contracts, spot, initialMarginPct, initialMarginScalingFactor } = input;
+  if (contracts === null || contracts < 1 || spot === null || initialMarginPct === undefined) return null;
   const cv = Number(input.contractValue);
   const listed = marginPctOf(contracts * cv * Number(spot), initialMarginPct, initialMarginScalingFactor, input.maxLeverageNotional);
   if (listed === null) return null;
   const pct = listed / 100;
-  const perContract = pct * Number(spot) * cv + Number(mark) * cv;
+  const perContract = pct * Number(spot) * cv;
   if (!Number.isFinite(perContract) || perContract < 0) return null;
   return toDecimal(perContract * contracts, 2);
 }

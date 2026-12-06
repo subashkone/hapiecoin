@@ -383,8 +383,8 @@ describe("HC-TR-300 the gate: every refusal is a line in the log and sends nothi
     await t.db.update(strategies).set({ realizedPnl: "10.01" }).where(eq(strategies.id, "strat_gate_gain"));
     // 149.99 lost in the week is under the limit: the next refusal is another one. A loss before Monday counts for nothing.
     await closed("strat_gate_old", "-900.00", lossWindows(new Date(W)).week.getTime() - 1);
-    await t.db.update(autopilotMandates).set({ maxCapitalUsd: 10 }).where(eq(autopilotMandates.id, mandateId));
-    await refused("Live: the estimated margin of this trade, with the mandate's open trades, is above the mandate's capital of 10 USD");
+    await t.db.update(autopilotMandates).set({ maxCapitalUsd: 5 }).where(eq(autopilotMandates.id, mandateId)); // two sold options of 10 lots at 0.5 % are about 8.4 (no premium in it, ADR-167)
+    await refused("Live: the estimated margin of this trade, with the mandate's open trades, is above the mandate's capital of 5 USD");
     await t.db.update(autopilotMandates).set({ maxCapitalUsd: 500 }).where(eq(autopilotMandates.id, mandateId));
     // the exchange wallet cannot cover the margin
     t.trading.setBalances([{ asset: "USD", balance: "3", availableBalance: "3" }]);

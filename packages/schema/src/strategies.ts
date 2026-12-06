@@ -619,7 +619,7 @@ export const LivePreviewLeg = z.strictObject({
   mark: DecimalString.nullable(),
   /** contracts × contract value × mark, USD. */
   notional: DecimalString,
-  /** HC-TR-192 / HC-TR-196: the conservative initial-margin estimate, USD, for a SHORT option leg (ADR-091) or a futures leg, long or short (ADR-095); null for a bought option, or when the venue gave no margin parameters or price. */
+  /** HC-TR-192 / HC-TR-196: the initial-margin estimate, USD, for a SHORT option leg (ADR-091; the listed percent of its notional, nothing for its premium since ADR-167) or a futures leg, long or short (ADR-095); null for a bought option, or when the venue gave no margin parameters or price. */
   marginEstimate: DecimalString.nullable(),
 });
 export type LivePreviewLeg = z.infer<typeof LivePreviewLeg>;

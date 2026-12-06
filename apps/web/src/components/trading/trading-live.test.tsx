@@ -11,6 +11,7 @@ import { buildChain } from "../../../test/fixtures/chain";
 import { useUiStore } from "@/lib/store";
 import { Workspace } from "@/components/workspace/Workspace";
 import { setMindfulTickMsForTests } from "./MindfulPause";
+import { MARGIN_MODE_NOTE } from "@/lib/strategy/margin-words";
 
 const EXPIRY = "2026-09-25";
 const TOPIC = chainTopic("delta_india", "BTC", EXPIRY);
@@ -94,22 +95,46 @@ describe("HC-TR-192 short-leg margin estimate on the live preview (ADR-091)", ()
     // HC-SH-138: the preview names the testnet beside the exchange and in the red note
     expect(within(preview).getAllByTestId("trading-env").length).toBeGreaterThan(0);
     expect(within(preview).getByTestId("preview-note").textContent).toContain("TESTNET with play money");
-    // 10 contracts x 0.001 x (1 % of 79,500 + the 900.9 mark) = 16.96 USD; the sell receives premium, so nothing is added
-    expect(within(venue).getByTestId("venue-margin-required").textContent).toBe("16.96 USD");
+    // 10 contracts x 0.001 x 1 % of 79,500 = 7.95 USD, nothing for the put's own mark (ADR-167, HC-TR-337); the sell receives premium, so nothing is added
+    expect(within(venue).getByTestId("venue-margin-required").textContent).toBe("7.95 USD");
     expect(within(venue).getByTestId("venue-margin-required").className).not.toContain("text-loss");
+  });
+
+  it("HC-TR-337 the margin figure says which margin mode it is for: cross or isolated, and that portfolio margin asks less, in the Trade Preview and in Trade All", async () => {
+    expect(MARGIN_MODE_NOTE).toBe("The figure is for an account in cross or isolated margin: in portfolio margin the exchange asks less (ADR-167)");
+    connect();
+    mine().push(strat(1, { legs: [SOLD_PUT] }), strat(2, { legs: [{ ...SOLD_PUT, id: "leg_sp2" }] }));
+    renderWithProviders(<Workspace />);
+    act(() => FakeSocket.last().open());
+    const u = userEvent.setup();
+    await waitFor(() => expect(screen.getAllByTestId("paper-card")).toHaveLength(2));
+    await u.click(screen.getByTestId("trade-all-live"));
+    const batch = await within(screen.getByTestId("batch-live")).findByTestId("batch-margin-required");
+    // two sold puts of 10 lots: 7.95 each, with nothing for their marks
+    expect(batch.textContent).toContain("15.9");
+    expect(batch.closest("span[title]")!.getAttribute("title")).toContain(MARGIN_MODE_NOTE);
+  });
+
+  it("HC-TR-337 the Trade Preview's margin figure carries the same note", async () => {
+    connect();
+    mine().push(strat(1, { legs: [SOLD_PUT] }));
+    renderWithProviders(<Workspace />);
+    act(() => FakeSocket.last().open());
+    const { venue } = await openPreview(userEvent.setup());
+    expect(within(venue).getByTestId("venue-margin-required").closest("span[title]")!.getAttribute("title")).toContain(MARGIN_MODE_NOTE);
   });
 
   it("HC-TR-192 a short whose estimate exceeds the wallet is refused as a whole before any order, the figure in red and the button off", async () => {
     connect();
-    mine().push(strat(1, { legs: [{ ...SOLD_PUT, lots: 3000 }] }));
+    mine().push(strat(1, { legs: [{ ...SOLD_PUT, lots: 6000 }] })); // 6 000 x 0.795 = 4 770 against the 4 000 wallet
     renderWithProviders(<Workspace />);
     act(() => FakeSocket.last().open());
     const u = userEvent.setup();
     const { preview, venue } = await openPreview(u);
     expect(venue.dataset["ok"]).toBe("false");
-    expect(within(venue).getByTestId("venue-margin-required").textContent).toBe("5087.7 USD");
+    expect(within(venue).getByTestId("venue-margin-required").textContent).toBe("4770 USD");
     expect(within(venue).getByTestId("venue-margin-required").className).toContain("text-loss");
-    expect(within(venue).getByTestId("venue-reasons").textContent).toMatch(/below the margin the exchange will hold for the short legs plus the premium paid [(]estimate 5087.7[)]; nothing was sent/);
+    expect(within(venue).getByTestId("venue-reasons").textContent).toMatch(/below the margin the exchange will hold for the short legs plus the premium paid [(]estimate 4770[)]; nothing was sent/);
     await typeLiveIf(u, preview);
     expect(within(preview).getByTestId("trade-now").hasAttribute("disabled")).toBe(true);
   });
@@ -393,8 +418,8 @@ describe("HC-TR-089 Trade All → Live", () => {
 
   it("HC-TR-192 the batch shows the short legs' margin estimate together and refuses when the wallet cannot cover it", async () => {
     connect();
-    // 1 300 sold puts each: 1 300 x 0.001 x (795 + 900.9) = 2 204.67 USD margin, fine alone, 4 409.34 together against the 4 000 wallet
-    const SOLD = { ...CALL, kind: "put" as const, side: "sell" as const, strike: "78000", symbol: "P-BTC-78000-250926", price: "900", entryPrice: "900", lots: 1300 };
+    // 3 000 sold puts each: 3 000 x 0.001 x 795 = 2 385 USD margin, fine alone, 4 770 together against the 4 000 wallet
+    const SOLD = { ...CALL, kind: "put" as const, side: "sell" as const, strike: "78000", symbol: "P-BTC-78000-250926", price: "900", entryPrice: "900", lots: 3000 };
     mine().push(strat(1, { legs: [{ ...SOLD, id: "leg_1" }] }), strat(2, { legs: [{ ...SOLD, id: "leg_2" }] }));
     renderWithProviders(<Workspace />);
     act(() => FakeSocket.last().open());
@@ -402,8 +427,8 @@ describe("HC-TR-089 Trade All → Live", () => {
     await waitFor(() => expect(screen.getAllByTestId("paper-card")).toHaveLength(2));
     await u.click(screen.getByTestId("trade-all-live"));
     const dlg = screen.getByTestId("batch-live");
-    await waitFor(() => expect(within(dlg).getByTestId("batch-preview-reason").textContent).toContain("short legs of these 2 trades plus the premiums paid (estimate 4409.34)"));
-    expect(within(dlg).getByTestId("batch-margin-required").textContent).toContain("4,409.34"); // the dialog formats money
+    await waitFor(() => expect(within(dlg).getByTestId("batch-preview-reason").textContent).toContain("short legs of these 2 trades plus the premiums paid (estimate 4770)"));
+    expect(within(dlg).getByTestId("batch-margin-required").textContent).toContain("4,770"); // the dialog formats money
     expect(within(dlg).getByTestId("batch-margin-required").className).toContain("text-loss");
   });
 

@@ -1387,9 +1387,9 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const open = s.legs.filter((l) => l.status === "open");
     if (!open.length) reasons.push("Add at least one leg to trade");
     const lotSize = lotSizeOf(c, s.asset);
-    // HC-TR-192: like the route, a sold option carries a conservative margin estimate (1 % of a 79,500 spot + its mark, per 0.001 contract)
+    // HC-TR-192: like the route, a sold option carries a margin estimate (1 % of a 79,500 spot per 0.001 contract; nothing for its own mark, ADR-167)
     // HC-TR-196: like the route, a future (long or short) is margined at 1 % of its notional and moves no premium
-    const marginOf = (l: StrategyLeg) => (l.kind === "future" ? toDecimal(contractsOf(l, lotSize) * 0.001 * 0.01 * Number(markOf(l)), 2) : l.side === "sell" ? toDecimal(contractsOf(l, lotSize) * 0.001 * (0.01 * 79_500 + Number(markOf(l))), 2) : null);
+    const marginOf = (l: StrategyLeg) => (l.kind === "future" ? toDecimal(contractsOf(l, lotSize) * 0.001 * 0.01 * Number(markOf(l)), 2) : l.side === "sell" ? toDecimal(contractsOf(l, lotSize) * 0.001 * 0.01 * 79_500, 2) : null);
     const futureIds = new Set(open.filter((l) => l.kind === "future").map((l) => l.id));
     const legs = open.map((l) => ({ legId: l.id, symbol: l.symbol, side: l.side, lots: l.lots, contracts: contractsOf(l, lotSize), contractValue: "0.001", productState: "live", mark: markOf(l), notional: toDecimal(contractsOf(l, lotSize) * 0.001 * Number(markOf(l)), 2), marginEstimate: marginOf(l) }));
     const notional = legs.reduce((a, l) => a + Number(l.notional), 0);

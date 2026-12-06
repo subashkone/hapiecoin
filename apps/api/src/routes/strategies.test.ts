@@ -373,11 +373,11 @@ describe("HC-TR-257 the margin estimated when a paper trade is started (ADR-128)
       expect(s.marginEstimate ?? null).toBeNull(); // a draft has none
       const put = s.legs.find((l) => l.kind === "put")!;
       const started = await startPaper(alice, s.id, { [put.id]: "950" });
-      // the sold put: (1 + 0.000002 × 10) / 100 × 80 000 × 0.001 × 10 + 950 × 0.001 × 10 = 8.0002 + 9.5; and the premium paid, (1200 − 950) × 0.01
-      expect(started.marginEstimate).toBe("20");
+      // the sold put: 1 / 100 × 80 000 × 0.001 × 10 = 8, nothing for the 950 it was sold at (ADR-167); and the premium paid, (1200 − 950) × 0.01 = 2.5
+      expect(started.marginEstimate).toBe("10.5");
       expect(Strategy.safeParse(started).success).toBe(true);
       const listed = await json<{ items: Strategy[] }>(await t.request("/v1/strategies?status=paper", { cookie: alice }));
-      expect(listed.items.find((x) => x.id === s.id)?.marginEstimate).toBe("20");
+      expect(listed.items.find((x) => x.id === s.id)?.marginEstimate).toBe("10.5");
       // nothing sold: no figure, and the venue is not needed
       const long = await create(alice, { legs: [CALL] });
       expect((await startPaper(alice, long.id, {})).marginEstimate).toBeNull();

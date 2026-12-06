@@ -53,33 +53,32 @@ describe("[VENUES] Delta trading client (ADR-025)", () => {
     expect(contractsFor(1, "0.001", "0")).toBeNull();
   });
 
-  it("HC-TR-192 HC-TR-295 short option margin = pct / 100 x spot x contract value + mark x contract value per contract; the percent is flat up to the threshold and grows per USD above it", () => {
+  it("HC-TR-192 HC-TR-295 short option margin = pct / 100 x spot x contract value per contract; the percent is flat up to the threshold and grows per USD above it", () => {
     const btc = { contractValue: "0.001", initialMarginPct: "0.5", initialMarginScalingFactor: "0.000002", maxLeverageNotional: "200000" };
     // the figures of docs/research/delta-margin-verification.md (production BTC option, spot 59,209.3, premium left out):
     // below the threshold (3,378 lots at that spot) the listed percent alone applies
-    expect(shortOptionMarginUsd({ ...btc, contracts: 100, spot: "59209.3", mark: "0" })).toBe("29.6");
-    expect(shortOptionMarginUsd({ ...btc, contracts: 1_000, spot: "59209.3", mark: "0" })).toBe("296.05");
-    expect(shortOptionMarginUsd({ ...btc, contracts: 3_000, spot: "59209.3", mark: "0" })).toBe("888.14");
+    expect(shortOptionMarginUsd({ ...btc, contracts: 100, spot: "59209.3" })).toBe("29.6");
+    expect(shortOptionMarginUsd({ ...btc, contracts: 1_000, spot: "59209.3" })).toBe("296.05");
+    expect(shortOptionMarginUsd({ ...btc, contracts: 3_000, spot: "59209.3" })).toBe("888.14");
     // above it: 296,046.50 USD is 96,046.50 over, 0.5 + 0.000002 x 96,046.50 = 0.692093 %
-    expect(shortOptionMarginUsd({ ...btc, contracts: 5_000, spot: "59209.3", mark: "0" })).toBe("2048.92");
-    expect(shortOptionMarginUsd({ ...btc, contracts: 10_000, spot: "59209.3", mark: "0" })).toBe("7603.58");
+    expect(shortOptionMarginUsd({ ...btc, contracts: 5_000, spot: "59209.3" })).toBe("2048.92");
+    expect(shortOptionMarginUsd({ ...btc, contracts: 10_000, spot: "59209.3" })).toBe("7603.58");
     // the testnet's parameters (factor 0.00002, threshold 100,000): the owner's check at 2,000 lots, spot 59,209.7
-    expect(shortOptionMarginUsd({ contracts: 2_000, contractValue: "0.001", spot: "59209.7", mark: "0", initialMarginPct: "0.5", initialMarginScalingFactor: "0.00002", maxLeverageNotional: "100000" })).toBe("1028.34");
-    // the option's own mark is added per contract: 100 contracts at spot 77,000, mark 450, 1 %: 0.77 + 0.45 each
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: "100000" })).toBe("122");
+    expect(shortOptionMarginUsd({ contracts: 2_000, contractValue: "0.001", spot: "59209.7", initialMarginPct: "0.5", initialMarginScalingFactor: "0.00002", maxLeverageNotional: "100000" })).toBe("1028.34");
+    // 100 contracts at spot 77,000 and 1 %: 0.77 each, and nothing for the option's own premium (ADR-167, HC-TR-337)
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: "100000" })).toBe("77");
     // exactly at the threshold nothing is added
-    expect(shortOptionMarginUsd({ contracts: 1_000, contractValue: "0.001", spot: "100000", mark: "0", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: "100000" })).toBe("1000");
+    expect(shortOptionMarginUsd({ contracts: 1_000, contractValue: "0.001", spot: "100000", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: "100000" })).toBe("1000");
     // a factor with no threshold cannot be worked out: null, never the old per-contract arithmetic; a factor of 0 needs none
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: undefined })).toBeNull();
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: "0", maxLeverageNotional: undefined })).toBe("122");
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional: undefined })).toBeNull();
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: "0", maxLeverageNotional: undefined })).toBe("77");
     // without a scaling factor the percent alone applies
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBe("122");
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBe("77");
     // any missing input answers null: the caller says "unknown", never a guess
-    expect(shortOptionMarginUsd({ contracts: null, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: null, mark: "450", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: null, initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: undefined, initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
-    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "nope", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
+    expect(shortOptionMarginUsd({ contracts: null, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: null, initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: undefined, initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
+    expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "nope", initialMarginPct: "1", initialMarginScalingFactor: undefined, maxLeverageNotional: undefined })).toBeNull();
     // the fake carries the parameters and the spot the same way
     const fake = new FakeDeltaTradingClient().product("P-BTC-76400-150926", 9, "0.001", "live", "0.1", { pct: "1", factor: "0.000005", threshold: "100000" }).markAt("P-BTC-76400-150926", "450", "77000");
     fake.markAt("P-BTC-76400-150926", "460"); // a re-mark without a spot keeps the spot
@@ -253,10 +252,19 @@ describe("HC-TR-295 the margin percent grows per USD above the venue's threshold
     expect(futuresMarginUsd({ ...fut, contracts: 3_500 })).toBe("5320");
   });
 
+  it("HC-TR-337 a sold option's margin is the listed percent of its notional and nothing for its premium: one lot each of a put and a call listed at 5 % with the spot at 44,082.7 is 2.2 each, within a cent of the 4.41 of the exchange's own order ticket of 6 Dec 2026 in cross margin", () => {
+    // the owner's ticket on the production exchange: P-BTC-29000-290127 and C-BTC-58000-290127, 1 lot each, 20x, "Order Margin $4.41";
+    // the two premiums were 2.19 USD together and are not in it. The product record listed initial_margin 5 for both.
+    const jan = { contractValue: "0.001", initialMarginPct: "5", initialMarginScalingFactor: "0.000002", maxLeverageNotional: "200000" };
+    // each leg is rounded to the cent on its own (2.204135 -> 2.2), so the pair reads 4.40 here against the ticket's 4.41
+    expect(shortOptionMarginUsd({ ...jan, contracts: 1, spot: "44082.7" })).toBe("2.2");
+    expect(shortOptionMarginUsd({ ...jan, contracts: 100, spot: "44082.7" })).toBe("220.41"); // 100 lots a leg: 440.82 the pair
+  });
+
   it("HC-TR-295 a threshold that is absent, empty, not a number or below zero gives no figure, and so does a factor below zero or not a number; marginThresholdMissing names the first case", () => {
     for (const maxLeverageNotional of [undefined, "", "  ", "N/A", "-1"]) {
       expect(futuresMarginUsd({ ...fut, maxLeverageNotional })).toBeNull();
-      expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", mark: "450", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional })).toBeNull();
+      expect(shortOptionMarginUsd({ contracts: 100, contractValue: "0.001", spot: "77000", initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional })).toBeNull();
       expect(marginThresholdMissing({ initialMarginPct: "1", initialMarginScalingFactor: "0.000005", maxLeverageNotional })).toBe(true);
     }
     expect(futuresMarginUsd({ ...fut, initialMarginScalingFactor: "-0.000005" })).toBeNull();

@@ -13,6 +13,7 @@ import { OverlapNotice } from "./OverlapNotice";
 import type { OverlapRow } from "@/lib/strategy/overlap";
 import { ModePill } from "./StrategyDetailsDialog";
 import type { MindfulPauseInfo } from "@/lib/strategy/mindful";
+import { MARGIN_MODE_NOTE } from "@/lib/strategy/margin-words";
 import { MindfulCountdownButton, MindfulPause, useMindfulCountdown } from "./MindfulPause";
 import { TypedConfirm, isLiveConfirm } from "./TypedConfirm";
 import { TradingEnvTag } from "./TradingEnvTag";
@@ -161,7 +162,7 @@ export function TradePreviewDialog(p: TradePreviewProps) {
                 <span>Available <b className="num">{p.venue.available ? `${p.venue.available} ${p.venue.availableAsset ?? ""}` : "—"}</b></span>
                 <span title="Margin the exchange holds against your open positions right now; Delta has no pre-trade estimate (ADR-029)">Margin in use <b className="num" data-testid="venue-margin-used">{p.venue.marginUsed ? `${p.venue.marginUsed} ${p.venue.availableAsset ?? "USD"}` : "—"}</b></span>
                 {p.venue.marginRequired !== null ? (
-                  <span title="HapieCoin's estimate of the margin the exchange will hold for the short legs and any future, plus the premium paid; the whole order set is refused before the first order when the wallet has less free (ADR-091)">
+                  <span title={`HapieCoin's estimate of the margin the exchange will hold for the short legs and any future, plus the premium paid; the whole order set is refused before the first order when the wallet has less free (ADR-091). ${MARGIN_MODE_NOTE}`}>
                     Margin needed · est. <b className={cn("num", p.venue.available !== null && Number(p.venue.marginRequired) > Number(p.venue.available) && "text-loss")} data-testid="venue-margin-required">{p.venue.marginRequired} {p.venue.availableAsset ?? "USD"}</b>
                   </span>
                 ) : null}
