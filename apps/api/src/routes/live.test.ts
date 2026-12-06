@@ -80,18 +80,19 @@ describe("HC-TR-192 short-leg margin: the whole placement is refused before the 
     t.now.value += 61_000;
   });
   it("HC-TR-192 estimates a sold option's margin from the product's margin parameters and the ticker spot, adds the premium paid, and refuses when the wallet has less free", async () => {
-    // 10 contracts x 0.001 BTC at spot 79,500, mark 900, 1 % + 0.000005 % per contract: (1.00005 % x 79,500 + 900) x 0.001 = 1.69503975 per contract
+    // 10 contracts x 0.001 BTC at spot 79,500 and 1 % (795 USD, far under the threshold): 1 % x 79,500 x 0.001 = 0.795 a contract;
+    // the put's own mark of 900 is no part of it (ADR-167, HC-TR-337: it was 16.95 with the mark added)
     t.trading.product("P-BTC-78000-250926", 102, "0.001", "live", "0.1", { pct: "1", factor: "0.000005", threshold: "100000" }).markAt("P-BTC-78000-250926", "900", "79500");
     const s = await draft();
     const p = await json<LivePreview>(await preview(s.id));
-    expect(p.legs.find((l) => l.symbol === "P-BTC-78000-250926")?.marginEstimate).toBe("16.95");
+    expect(p.legs.find((l) => l.symbol === "P-BTC-78000-250926")?.marginEstimate).toBe("7.95");
     expect(p.legs.find((l) => l.symbol === "C-BTC-80000-250926")?.marginEstimate).toBeNull(); // a buy pays its premium only
-    expect(p.marginRequired).toBe("19.95"); // 16.95 + the 3 USD net debit (12 paid for the call, 9 received for the put)
+    expect(p.marginRequired).toBe("10.95"); // 7.95 + the 3 USD net debit (12 paid for the call, 9 received for the put)
     expect(p.ok).toBe(true); // 4,000 free
-    t.trading.setBalances([{ asset: "USD", balance: "19", availableBalance: "19" }]);
+    t.trading.setBalances([{ asset: "USD", balance: "10", availableBalance: "10" }]);
     const short = await json<LivePreview>(await preview(s.id));
     expect(short.ok).toBe(false);
-    expect(short.reasons.join(" | ")).toMatch(/Available USD 19 is below the margin the exchange will hold for the short legs plus the premium paid [(]estimate 19.95[)]; nothing was sent/);
+    expect(short.reasons.join(" | ")).toMatch(/Available USD 10 is below the margin the exchange will hold for the short legs plus the premium paid [(]estimate 10.95[)]; nothing was sent/);
     // the place route runs the same preview first: nothing reaches the exchange, no order row is written
     const before = t.trading.placed.length;
     const refused = await place(s.id, "key-margin-0001", { [s.legs[0]!.id]: "1200", [s.legs[1]!.id]: "900" });
@@ -104,18 +105,18 @@ describe("HC-TR-192 short-leg margin: the whole placement is refused before the 
     // HC-TR-257: once it fits, the placement stores the figure it was checked against
     const placedOk = await place(s.id, "key-margin-0002", { [s.legs[0]!.id]: "1200", [s.legs[1]!.id]: "900" });
     expect(placedOk.status).toBe(200);
-    expect((await json<Strategy>(placedOk)).marginEstimate).toBe("19.95");
+    expect((await json<Strategy>(placedOk)).marginEstimate).toBe("10.95");
   });
 
   it("HC-TR-295 a sold option above the venue's threshold is margined per USD over it: a wallet that covered the old per-contract figure is refused", async () => {
     // 2,000 contracts x 0.001 BTC at spot 79,500 = 159,000 USD, 59,000 over the 100,000 threshold: (1 + 0.000005 x 59,000) % = 1.295 %
-    // 1.295 % x 159,000 = 2,059.05, plus the mark 900 x 2 = 1,800: 3,859.05. The old arithmetic gave (1 + 0.000005 x 2,000) % = 1.01 %: 3,405.90
+    // 1.295 % x 159,000 = 2,059.05, and nothing for the mark (ADR-167). The old arithmetic gave (1 + 0.000005 x 2,000) % = 1.01 %: 1,605.90
     t.trading.product("P-BTC-78000-250926", 102, "0.001", "live", "0.1", { pct: "1", factor: "0.000005", threshold: "100000" }).markAt("P-BTC-78000-250926", "900", "79500");
-    t.trading.setBalances([{ asset: "USD", balance: "3600", availableBalance: "3600" }]); // between the two figures
+    t.trading.setBalances([{ asset: "USD", balance: "1800", availableBalance: "1800" }]); // between the two figures
     const s = await draft([{ ...PUT, lots: 2000 }]);
     const p = await json<LivePreview>(await preview(s.id));
-    expect(p.legs[0]?.marginEstimate).toBe("3859.05");
-    expect(p.marginRequired).toBe("3859.05");
+    expect(p.legs[0]?.marginEstimate).toBe("2059.05");
+    expect(p.marginRequired).toBe("2059.05");
     expect(p.ok).toBe(false);
     expect(p.reasons.some((r) => r.includes("is below the margin the exchange will hold"))).toBe(true);
   });
@@ -140,9 +141,28 @@ describe("HC-TR-192 short-leg margin: the whole placement is refused before the 
     t.trading.product("C-BTC-82000-250926", 103, "0.001").markAt("C-BTC-82000-250926", "700"); // no margin parameters, no spot
     const s = await draft([CALL, PUT, { ...CALL, strike: "82000", symbol: "C-BTC-82000-250926", side: "sell", lots: 5, price: "700" }]);
     const p = await json<LivePreview>(await preview(s.id));
-    expect(p.legs.map((l) => l.marginEstimate)).toEqual([null, "16.95", null]);
+    expect(p.legs.map((l) => l.marginEstimate)).toEqual([null, "7.95", null]);
     expect(p.ok).toBe(false);
     expect(p.reasons).toContain("Margin could not be estimated for C-BTC-82000-250926 (no margin parameters or spot from the exchange); nothing was sent");
+  });
+
+  it("HC-TR-337 a sold option the exchange gives a spot and no price for is refused by name, with a bought leg beside it or alone: its margin no longer needs the price, and nothing else would stop a market sell of it", async () => {
+    t.trading.product("P-BTC-78000-250926", 102, "0.001", "live", "0.1", { pct: "1", factor: "0.000005", threshold: "100000" }).markAt("P-BTC-78000-250926", null as unknown as string, "79500");
+    for (const legs of [[CALL, PUT], [PUT]]) {
+      const s = await draft(legs);
+      const p = await json<LivePreview>(await preview(s.id));
+      // the margin is still worked out (1 % of 10 x 0.001 x 79,500): the refusal is for the price, said once
+      expect(p.legs.find((l) => l.symbol === "P-BTC-78000-250926")).toMatchObject({ mark: null, marginEstimate: "7.95" });
+      expect(p.ok).toBe(false);
+      expect(p.reasons).toContain("No price at the exchange for P-BTC-78000-250926; nothing was sent");
+      expect(p.reasons.some((r) => r.includes("could not be estimated"))).toBe(false);
+      const before = t.trading.placed.length;
+      expect((await place(s.id, `key-noprice-${legs.length}-01`)).status).toBe(409);
+      expect(t.trading.placed).toHaveLength(before);
+    }
+    // with its price back the same trade is fine
+    t.trading.markAt("P-BTC-78000-250926", "900", "79500");
+    expect((await json<LivePreview>(await preview((await draft([PUT])).id))).ok).toBe(true);
   });
 
   it("HC-TR-192 adding a sold leg to a live strategy runs the same wallet rules before the order: refused, the leg is removed again, nothing is sent", async () => {
@@ -150,7 +170,7 @@ describe("HC-TR-192 short-leg margin: the whole placement is refused before the 
     const live = await json<Strategy>(await place(s.id, "key-addleg-0001", { [s.legs[0]!.id]: "1200" }));
     expect(live.status).toBe("live");
     t.trading.product("P-BTC-78000-250926", 102, "0.001", "live", "0.1", { pct: "1", factor: "0.000005", threshold: "100000" }).markAt("P-BTC-78000-250926", "900", "79500");
-    t.trading.setBalances([{ asset: "USD", balance: "10", availableBalance: "10" }]);
+    t.trading.setBalances([{ asset: "USD", balance: "5", availableBalance: "5" }]); // under the put's 7.95
     const before = t.trading.placed.length;
     const refused = await t.request(`/v1/strategies/${s.id}/legs`, { cookie: alice, json: { confirm: "LIVE", legs: [PUT] } });
     expect(refused.status).toBe(409);
@@ -167,20 +187,20 @@ describe("HC-TR-192 short-leg margin: the whole placement is refused before the 
     t.trading.product("BTCUSD", 27, "0.001", "live", "0.5", { pct: "1" }).markAt("BTCUSD", "79500");
     const s = await draft([PUT, FUT], "Put with a long future");
     const p = await json<LivePreview>(await preview(s.id));
-    // the future: 1 % of 10 x 0.001 x 79,500 = 7.95; the sold put: 16.95 (as in the test above)
+    // the future: 1 % of 10 x 0.001 x 79,500 = 7.95; the sold put: 7.95 (as in the test above)
     expect(p.legs.find((l) => l.symbol === "BTCUSD")?.marginEstimate).toBe("7.95");
-    expect(p.legs.find((l) => l.symbol === "P-BTC-78000-250926")?.marginEstimate).toBe("16.95");
+    expect(p.legs.find((l) => l.symbol === "P-BTC-78000-250926")?.marginEstimate).toBe("7.95");
     // no premium for the future: the put's 9 USD credit is the only premium, so nothing is added for a debit.
     // (Counting the long future's 795 USD notional as premium paid, as before, would have made this 802.95.)
-    expect(p.marginRequired).toBe("24.9");
+    expect(p.marginRequired).toBe("15.9");
     expect(p.ok).toBe(true);
     // a wallet between the two figures: enough for the true requirement, far short of the old one
-    t.trading.setBalances([{ asset: "USD", balance: "30", availableBalance: "30" }]);
-    expect((await json<LivePreview>(await preview(s.id))).ok).toBe(true);
     t.trading.setBalances([{ asset: "USD", balance: "20", availableBalance: "20" }]);
+    expect((await json<LivePreview>(await preview(s.id))).ok).toBe(true);
+    t.trading.setBalances([{ asset: "USD", balance: "12", availableBalance: "12" }]);
     const short = await json<LivePreview>(await preview(s.id));
     expect(short.ok).toBe(false);
-    expect(short.reasons.join(" | ")).toMatch(/Available USD 20 is below the margin the exchange will hold for the short and futures legs plus the premium paid [(]estimate 24.9[)]/);
+    expect(short.reasons.join(" | ")).toMatch(/Available USD 12 is below the margin the exchange will hold for the short and futures legs plus the premium paid [(]estimate 15.9[)]/);
     t.trading.setBalances([{ asset: "USD", balance: "5000", availableBalance: "4000" }]);
     // the venue gave no margin parameters for the future: a linear leg has no worst loss to fall back on, so it is refused by name
     t.trading.product("BTCUSD", 27, "0.001").markAt("BTCUSD", "79500");

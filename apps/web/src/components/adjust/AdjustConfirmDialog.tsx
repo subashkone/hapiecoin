@@ -9,6 +9,7 @@ import type { AdjustBody, OrderType, Strategy } from "@hapiecoin/schema";
 import { TypedConfirm, isLiveConfirm } from "@/components/trading/TypedConfirm";
 import { MindfulCountdownButton, MindfulPause, useMindfulCountdown } from "@/components/trading/MindfulPause";
 import { type MindfulPauseInfo, refusedMindful, serverMindful } from "@/lib/strategy/mindful";
+import { MARGIN_MODE_NOTE } from "@/lib/strategy/margin-words";
 import { MAX_ADJUST_REASON } from "@hapiecoin/schema";
 import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, cn, toast } from "@hapiecoin/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -320,7 +321,7 @@ export function AdjustConfirmDialog({ open, onOpenChange, w, body, brokerName, o
                       <span>notional <b className="num text-foreground">{venue.notional} USD</b></span>
                       <span>available <b className="num text-foreground">{venue.available ? `${venue.available} ${venue.availableAsset ?? ""}` : "—"}</b></span>
                       <span>margin held <b className="num text-foreground">{venue.marginUsed ?? "—"}</b></span>
-                      {venue.marginRequired !== null ? <span title="Estimated margin for the short legs and any future, plus the premium paid (ADR-091, ADR-095)">margin needed · est. <b className={cn("num", venue.available !== null && Number(venue.marginRequired) > Number(venue.available) ? "text-loss" : "text-foreground")} data-testid="venue-margin-required">{venue.marginRequired} {venue.availableAsset ?? "USD"}</b></span> : null}
+                      {venue.marginRequired !== null ? <span title={`Estimated margin for the short legs and any future, plus the premium paid (ADR-091, ADR-095). ${MARGIN_MODE_NOTE}`}>margin needed · est. <b className={cn("num", venue.available !== null && Number(venue.marginRequired) > Number(venue.available) ? "text-loss" : "text-foreground")} data-testid="venue-margin-required">{venue.marginRequired} {venue.availableAsset ?? "USD"}</b></span> : null}
                       <span>band <b className="num text-foreground">±{venue.limits.markBandPct}%</b> of the marks shown</span>
                     </div>
                   ) : null}

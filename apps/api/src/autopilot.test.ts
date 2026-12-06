@@ -733,14 +733,14 @@ describe("HC-TR-225 playbooks entered by the clock: the evening strangles", () =
     for (const l of x2legs) expect(x2rules.find((r) => r.legId === l.id)).toMatchObject({ kind: "leg_stop", trigger: "multiple", value: "2", scope: "leg", state: "armed", thresholdUsd: (2 * Number(l.price)).toFixed(1).replace(/\.0$/, "") });
     const x2d = (await entry(x2.id)).detail;
     expect(x2d).toMatchObject({ exit: "own", legStop: 2, capital: null, maxLoss: null }); // no maximum loss: no capital figure
-    // HC-TR-257: the trade carries the margin estimated at entry: each sold option at the snapshot's spot (83 200) and its own entry price, 100 contracts
-    const shortMargin = (price: string) => (0.5 / 100) * 83_200 * 0.001 * 100 + Number(price) * 0.001 * 100; // far under the threshold: the listed percent alone
-    expect(Number(x2.marginEstimate)).toBeCloseTo(x2legs.reduce((sum, l) => sum + shortMargin(l.price), 0), 1);
-    expect(Number(x2.marginEstimate)).toBeGreaterThan(83); // two sold options: 41.6 each before their premium
+    // HC-TR-257: the trade carries the margin estimated at entry: each sold option at the snapshot's spot (83 200), 100 contracts, and nothing for the price it was sold at (ADR-167)
+    const shortMargin = (0.5 / 100) * 83_200 * 0.001 * 100; // far under the threshold: the listed percent alone
+    expect(Number(x2.marginEstimate)).toBeCloseTo(x2legs.length * shortMargin, 1);
+    expect(x2.marginEstimate).toBe("83.2"); // two sold options: 41.6 each
     expect(marginSpots.length).toBeGreaterThan(0);
     expect(new Set(marginSpots)).toEqual(new Set([83_200])); // every read was handed the snapshot's spot: no ticker is read for it
     // with wings: the two sold options alone (no relief for the wings; a credit adds nothing)
-    expect(Number(w.marginEstimate)).toBeCloseTo((await legsOf(w.id)).filter((l) => l.side === "sell").reduce((sum, l) => sum + shortMargin(l.price), 0), 1);
+    expect(Number(w.marginEstimate)).toBeCloseTo((await legsOf(w.id)).filter((l) => l.side === "sell").length * shortMargin, 1);
     expect((await rulesOf(of("evening-strangle-stop-3x").id)).map((r) => r.value)).toEqual(["3", "3"]);
     // HC-TR-227 take half: the two stops of the stop-at-double one, and a target at half the premium collected that closes the whole trade
     const half = of("evening-strangle-take-half");

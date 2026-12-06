@@ -146,11 +146,12 @@ export function unsizedLegs(legs: readonly PlanLeg[]): LivePreviewLeg[] {
 }
 
 /** Contracts, product state and current mark for each leg through the executor of `venue` (ADR-070: the caller names the strategy venue, never a default); reasons collect what would block a placement. */
-export async function planLegs(deps: AppDeps, legs: readonly PlanLeg[], lotSize: string, venue: string): Promise<{ legs: LivePreviewLeg[]; reasons: string[]; unestimatedShorts: string[]; unestimatedFutures: string[]; noThreshold: string[]; futures: number; premiumDebit: number }> {
+export async function planLegs(deps: AppDeps, legs: readonly PlanLeg[], lotSize: string, venue: string): Promise<{ legs: LivePreviewLeg[]; reasons: string[]; unestimatedShorts: string[]; unestimatedFutures: string[]; noThreshold: string[]; unpricedShorts: string[]; futures: number; premiumDebit: number }> {
   const reasons: string[] = [];
   const out: LivePreviewLeg[] = [];
   const unestimatedShorts: string[] = []; // sold options the venue gave no margin parameters or spot for (HC-TR-192)
   const unestimatedFutures: string[] = []; // futures the venue gave no margin parameters or price for (HC-TR-196)
+  const unpricedShorts: string[] = []; // sold options the venue gave no mark for (HC-TR-337)
   const noThreshold: string[] = []; // margined legs whose product lists a scaling factor and no threshold for it (HC-TR-295)
   let futures = 0;
   let premiumDebit = 0; // premium the option legs pay (+) or receive (−), USD; a future moves none (HC-TR-196)
@@ -180,12 +181,16 @@ export async function planLegs(deps: AppDeps, legs: readonly PlanLeg[], lotSize:
     const marginEstimate = isFuture
       ? futuresMarginUsd({ contracts, contractValue: product.contractValue, price, initialMarginPct: product.initialMarginPct, initialMarginScalingFactor: product.initialMarginScalingFactor, maxLeverageNotional: product.maxLeverageNotional })
       : l.side === "sell" && isOption
-        ? shortOptionMarginUsd({ contracts, contractValue: product.contractValue, spot, mark, initialMarginPct: product.initialMarginPct, initialMarginScalingFactor: product.initialMarginScalingFactor, maxLeverageNotional: product.maxLeverageNotional })
+        ? shortOptionMarginUsd({ contracts, contractValue: product.contractValue, spot, initialMarginPct: product.initialMarginPct, initialMarginScalingFactor: product.initialMarginScalingFactor, maxLeverageNotional: product.maxLeverageNotional })
         : null;
     // HC-TR-295: reported like the others, and `preview()` always refuses on it: the venue HAS margin data for this leg,
     // so its missing figure must never fall through to "the older wallet rules alone decide"
     if ((isFuture || (l.side === "sell" && isOption)) && marginEstimate === null && marginThresholdMissing(product)) noThreshold.push(l.symbol);
     if (l.side === "sell" && isOption && marginEstimate === null) unestimatedShorts.push(l.symbol);
+    // HC-TR-337 (ADR-167): the margin of a sold option no longer needs its mark, which used to make a sold option without
+    // one "unestimated". Without a mark it has no notional, no premium and no price band to be held to: it is named here
+    // and `preview()` refuses the placement
+    if (l.side === "sell" && isOption && mark === null) unpricedShorts.push(l.symbol);
     // reported, not refused here: `preview()` decides (as it does for the shorts), because an adjustment re-plans its adds
     // AFTER its exits have filled and a ticker blip there must not strand the position behind a refusal
     if (isFuture) futures += 1;
@@ -193,7 +198,7 @@ export async function planLegs(deps: AppDeps, legs: readonly PlanLeg[], lotSize:
     if (!isFuture) premiumDebit += (l.side === "buy" ? 1 : -1) * Number(notional);
     out.push({ legId: l.id, symbol: l.symbol, side: l.side, lots: l.lots, contracts, contractValue: product.contractValue, productState: product.state, mark, notional, marginEstimate });
   }
-  return { legs: out, reasons, unestimatedShorts, unestimatedFutures, noThreshold, futures, premiumDebit };
+  return { legs: out, reasons, unestimatedShorts, unestimatedFutures, noThreshold, unpricedShorts, futures, premiumDebit };
 }
 
 /**
@@ -222,7 +227,7 @@ export async function preview(deps: AppDeps, user: SessionUser, strategy: Strate
   if (legs.length > trading.maxLegs) reasons.push(`At most ${trading.maxLegs} legs per live placement`);
   const lotSize = await lotSizeFor(deps, user, strategy.asset, strategy.venue);
   // a wrong or data-only venue asks nobody: the legs are listed unsized and the reasons above already say why
-  const none = { reasons: [], unestimatedShorts: [], unestimatedFutures: [], noThreshold: [], futures: 0, premiumDebit: 0 };
+  const none = { reasons: [], unestimatedShorts: [], unestimatedFutures: [], noThreshold: [], unpricedShorts: [], futures: 0, premiumDebit: 0 };
   const exitPlan = wrongVenue ? { legs: unsizedLegs(exits), ...none } : await planLegs(deps, exits, lotSize, strategy.venue);
   const plan = wrongVenue ? { legs: unsizedLegs(legs), ...none } : await planLegs(deps, legs, lotSize, strategy.venue);
   reasons.push(...exitPlan.reasons, ...plan.reasons);
@@ -245,6 +250,8 @@ export async function preview(deps: AppDeps, user: SessionUser, strategy: Strate
   const otherFutures = plan.unestimatedFutures.filter((s) => !noThreshold.has(s));
   const otherShorts = plan.unestimatedShorts.filter((s) => !noThreshold.has(s));
   if (otherFutures.length) reasons.push(`The margin for ${otherFutures.join(", ")} could not be estimated (no margin parameters or price from the exchange); nothing was sent`);
+  // HC-TR-337: a sold option the exchange gives no price for is never sent, alone or beside other legs (an exit is not refused here)
+  if (plan.unpricedShorts.length) reasons.push(`No price at the exchange for ${plan.unpricedShorts.join(", ")}; nothing was sent`);
   const marginedLegs = plan.futures > 0 ? "the short and futures legs" : "the short legs";
   if (marginRequired !== null && otherShorts.length) reasons.push(`Margin could not be estimated for ${otherShorts.join(", ")} (no margin parameters or spot from the exchange); nothing was sent`);
   let available: string | null = null;
