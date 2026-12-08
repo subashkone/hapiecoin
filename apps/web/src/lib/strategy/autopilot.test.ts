@@ -1,7 +1,7 @@
 // What the Autopilot screen reads off a trade Autopilot opened (ADR-109; HC-TR-220).
 import type { AutopilotRun, Strategy, StrategyRule } from "@hapiecoin/schema";
 import { describe, expect, it } from "vitest";
-import { HEALTH_LABELS, autopilotLevels, capitalInUse, latestRun, tradeHealth } from "./autopilot";
+import { HEALTH_LABELS, autopilotLevels, capitalInUse, latestRun, takeOutOfReach, tradeHealth } from "./autopilot";
 
 const AT = "2026-11-21T09:36:00Z";
 const rule = (over: Partial<StrategyRule>): StrategyRule => ({ id: "rule_1", kind: "target", trigger: "money", value: "1", basis: null, basisUsd: null, thresholdUsd: "1", legId: null, scope: "strategy", trail: null, peakPnl: null, channels: ["push"], state: "armed", firedAt: null, firedPnl: null, outcome: null, note: null, createdAt: AT, updatedAt: AT, ...over });
@@ -67,5 +67,42 @@ describe("HC-TR-263 the levels of a running trade with a timed exit", () => {
     expect("closesAtMs" in autopilotLevels(strategy([rule({ id: "d1", kind: "time", trigger: "dte", value: "1", thresholdUsd: "1" })]))).toBe(false); // a days-to-expiry exit is not a moment
     expect("closesAtMs" in autopilotLevels(strategy([rule({})]))).toBe(false);
     expect("closesAtMs" in autopilotLevels(strategy(undefined))).toBe(false);
+  });
+});
+
+describe("HC-TR-338 a take a stopped option has put out of reach", () => {
+  type Leg = Strategy["legs"][number];
+  // 100 lots of a BTC option (lot 0.001) sold at 100: 10 USD of premium a side, 20 in all; the take at half is 10.5 with the fees
+  const sold = (id: string, over: Partial<Leg> = {}): Leg => ({ id, kind: "call", side: "sell", strike: "80000", expiry: "2026-11-22", symbol: `C-${id}`, lots: 100, price: "100", entryPrice: "100", exitPrice: null, iv: 0.5, status: "open", isAdjustment: false, position: 0, openedAt: AT, closedAt: null, orderId: null, ...over });
+  const take = rule({ thresholdUsd: "10.5" });
+  const trade = (legs: Leg[], realizedPnl: string, rules: StrategyRule[] = [take]): Strategy => ({ ...strategy(rules), legs, realizedPnl });
+  const stopped = sold("p", { kind: "put", status: "squared_off", exitPrice: "220" });
+
+  it("HC-TR-338 after a stop at double the most the kept option can bring back is under the take: out of reach", () => {
+    // the put was bought back at 220: 12 lost; the call can bring back 10 at most
+    expect(takeOutOfReach(trade([sold("c"), stopped], "-12"), "0.001")).toBe(true);
+  });
+
+  it("HC-TR-338 not before a stop, and not when the kept option was sold for enough to cover it", () => {
+    expect(takeOutOfReach(trade([sold("c"), sold("p", { kind: "put" })], "0"), "0.001")).toBe(false);
+    // the kept call was sold at 400 (40 USD): 40 less the 12 lost is over the level
+    expect(takeOutOfReach(trade([sold("c", { price: "400", entryPrice: "400" }), stopped], "-12"), "0.001")).toBe(false);
+  });
+
+  it("HC-TR-338 a trailing take that has not started needs the same level: out of reach all the same; a level above the whole premium with nothing closed is not this", () => {
+    expect(takeOutOfReach(trade([sold("c"), stopped], "-12", [rule({ thresholdUsd: "10.5", trail: { trigger: "pct", value: "10" } })]), "0.001")).toBe(true);
+    expect(takeOutOfReach(trade([sold("c"), sold("p", { kind: "put" })], "0", [rule({ thresholdUsd: "25" })]), "0.001")).toBe(false);
+    // a larger lot is a larger premium: the same trade at ten times the lot can still reach its take
+    expect(takeOutOfReach(trade([sold("c"), stopped], "-12"), "0.01")).toBe(false);
+  });
+
+  it("HC-TR-338 never said without certainty: a bought option or a future open, a leg with no entry price, no leg open, a take that trails already, no armed take", () => {
+    expect(takeOutOfReach(trade([sold("c"), sold("w", { side: "buy" }), stopped], "-12"), "0.001")).toBe(false);
+    expect(takeOutOfReach(trade([sold("c"), sold("f", { kind: "future" }), stopped], "-12"), "0.001")).toBe(false);
+    expect(takeOutOfReach(trade([sold("c", { entryPrice: null }), stopped], "-12"), "0.001")).toBe(false);
+    expect(takeOutOfReach(trade([stopped], "-12"), "0.001")).toBe(false);
+    expect(takeOutOfReach(trade([sold("c"), stopped], "-12", [rule({ thresholdUsd: "10.5", trail: { trigger: "pct", value: "10" }, peakPnl: "11" })]), "0.001")).toBe(false);
+    expect(takeOutOfReach(trade([sold("c"), stopped], "-12", [{ ...take, state: "fired" }]), "0.001")).toBe(false);
+    expect(takeOutOfReach({ ...trade([sold("c"), stopped], "-12"), rules: undefined }, "0.001")).toBe(false);
   });
 });

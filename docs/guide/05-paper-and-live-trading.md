@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 225 traced features on 35 screens; 225 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 226 traced features on 35 screens; 226 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -146,6 +146,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-334 | Lots per trade on a switched-on Autopilot strategy | A trader's Autopilot settings may carry the lots per trade of a built-in strategy: whole lots from 1 to 100,000. Without them the strategy trades its own size, as before | built | unit (Vitest) |
 | HC-TR-335 | Autopilot enters at the size the trader set | On paper the engine enters a built-in strategy at the trader's lots, with the figures and the margin estimate of that size; an open trade keeps its size; a saved strategy keeps the lots saved in it; a ladder is refused fewer lots than it has parts | built | integration (API, fake venue) |
 | HC-TR-336 | The size field on the Autopilot strategy row | A switched-on built-in strategy shows "Lots per trade"; a new size is saved on leaving the field or Enter and is used from the next entry; a size that is not whole lots in range is said and not saved; a saved strategy's row has no field | built | unit (web component) |
+| HC-TR-338 | A take out of reach after a stop is said on the Autopilot trade | When a leg has been closed and only sold options are left open, the most the trade can still reach is the realised total plus the premium of the open options; when that is under the take's level the trade's row adds "out of reach" to the level and its Levels panel says the take is out of reach and that the open options run to their other exits or the settlement. Never said with a bought option or a future open, or once a trailing take has started | built | unit (web) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 

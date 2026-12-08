@@ -1144,3 +1144,30 @@ describe("HC-TR-336 the lots per trade of a switched-on strategy (ADR-166)", () 
     expect(saved("pin-butterfly")!.lots).toBe(4);
   });
 });
+
+describe("HC-TR-338 the Autopilot screen: a take out of reach after a stop", () => {
+  it("HC-TR-338 a trade whose closed option cost more than the rest can bring back says its take is out of reach; a trade with both options open reads as before", async () => {
+    const legStop = (legId: string) => rule({ id: `r_${legId}`, kind: "leg_stop", trigger: "multiple", value: "2", thresholdUsd: "500", legId, scope: "leg" });
+    // 100 lots (0.1 BTC) sold at 100 a side: 10 USD each; the take at half the premium is 10.5 with the fees
+    const call = (id: string) => ({ ...CALL, id: `leg_${id}c`, side: "sell" as const, lots: 100, price: "100", entryPrice: "100" });
+    const put = (id: string) => ({ ...CALL, id: `leg_${id}p`, kind: "put" as const, symbol: "P-BTC-TEST", side: "sell" as const, lots: 100, price: "100", entryPrice: "100", position: 1 });
+    const take = rule({ value: "10.5", thresholdUsd: "10.5" });
+    acc().strategies.push(
+      auto("o1", "evening-strangle-take-half", { realizedPnl: "-12", legs: [call("o1"), { ...put("o1"), status: "squared_off" as const, exitPrice: "220", closedAt: AT }], rules: [take, legStop("leg_o1c")] }),
+      auto("o2", "evening-strangle-take-half", { legs: [call("o2"), put("o2")], rules: [take, legStop("leg_o2c"), legStop("leg_o2p")] }),
+    );
+    acc().autopilot = { settings: { enabled: true, strategies: [{ playbookId: "evening-strangle-take-half", exit: "own" }] }, runs: [] };
+    renderWithProviders(<AutopilotPage />);
+    await waitFor(() => expect(screen.getAllByTestId("autopilot-trade")).toHaveLength(2));
+    const trade = (id: string) => screen.getAllByTestId("autopilot-trade").find((x) => x.dataset["id"] === id)!;
+    const note = within(trade("o1")).getByTestId("autopilot-trade-out-of-reach");
+    expect(note.textContent).toContain("is out of reach");
+    expect(note.textContent).toContain("10.5");
+    expect(note.textContent).toContain("what is closed cost more than the options still open can bring back; they run to their other exits or the settlement");
+    expect(within(trade("o1")).getByTestId("autopilot-trade-take").hidden).toBe(true);
+    expect(trade("o1").textContent).toContain(", out of reach");
+    expect(within(trade("o2")).queryByTestId("autopilot-trade-out-of-reach")).toBeNull();
+    expect(within(trade("o2")).getByTestId("autopilot-trade-take").hidden).toBe(false);
+    expect(trade("o2").textContent).not.toContain("out of reach");
+  });
+});
