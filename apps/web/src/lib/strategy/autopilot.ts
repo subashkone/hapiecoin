@@ -49,6 +49,24 @@ export function autopilotLevels(s: Strategy): AutopilotLevels {
   };
 }
 
+/**
+ * HC-TR-338 (GAPS #200): whether the armed take can no longer be reached. The engine judges a take on the realised total
+ * plus the open legs at the mark against a level fixed at the entry; with only sold options left open, the most that sum
+ * can still be is the realised total plus the premium those options were sold for (each going to zero). After a sold
+ * option was stopped that can be under the level, and the take then never fires. Said only when it is certain: never
+ * with a bought option or a future open (no such bound), never once a trailing take has started, and the fees of the
+ * settlement are left out of the bound. And only of a trade a leg of which has been closed: the words on the screen
+ * name what was closed as the cause, so a level above the whole premium of a cheap trade is not this.
+ */
+export function takeOutOfReach(s: Strategy, lotSize: string): boolean {
+  const target = (s.rules ?? []).find((r) => r.state === "armed" && r.kind === "target");
+  if (!target || target.peakPnl !== null) return false;
+  const open = s.legs.filter((l) => l.status === "open");
+  if (open.length === 0 || open.length === s.legs.length || open.some((l) => l.side !== "sell" || l.kind === "future" || l.entryPrice === null)) return false;
+  const most = Number(s.realizedPnl) + open.reduce((sum, l) => sum + Number(l.entryPrice) * l.lots * Number(lotSize), 0);
+  return most < Number(target.thresholdUsd);
+}
+
 export type TradeHealth = "good" | "watch" | "danger";
 export const HEALTH_LABELS: Record<TradeHealth, string> = { good: "On track", watch: "Losing", danger: "Close to its stop" };
 

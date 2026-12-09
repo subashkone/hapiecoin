@@ -24,7 +24,7 @@ import { fmtDateTime, fmtExpiry, fmtStrike } from "@/lib/format";
 import { useConnectionStatus } from "@/lib/gateway/hooks";
 import { type MoneyFormat, fmtMoney } from "@/lib/money";
 import { useUiStore } from "@/lib/store";
-import { HEALTH_LABELS, type TradeHealth, autopilotLevels, capitalInUse, capitalUnbounded, latestRun, tradeCapital, tradeHealth } from "@/lib/strategy/autopilot";
+import { HEALTH_LABELS, type TradeHealth, autopilotLevels, capitalInUse, capitalUnbounded, latestRun, takeOutOfReach, tradeCapital, tradeHealth } from "@/lib/strategy/autopilot";
 import { catalogueOf } from "@/lib/strategy/autopilot-catalogue";
 import { exitTags, hasWings, istClock, lossLimited, lotsNote, moveWords, nextDay, premiumWords, wholeTradeFew, wholeTradeWords } from "@/lib/strategy/autopilot-words";
 import { coverOf, dayPnl, openLegs, priceMap } from "@/lib/strategy/paper";
@@ -277,7 +277,9 @@ export function AutopilotPage() {
     const lv = autopilotLevels(s);
     // no health without a price for every leg: a feed that is down must not read as "On track"
     const h = priced(s) ? tradeHealth(pnl, lv.stopUsd) : null;
-    return { s, pnl, lv, h, near: h !== null && legNearStop(s, lv.legStop) };
+    // HC-TR-338: the take's level when a stopped option has put it out of reach, else null
+    const out = takeOutOfReach(s, book.lotSizeOf(s.asset, s.venue)) ? lv.targetUsd : null;
+    return { s, pnl, lv, h, out, near: h !== null && legNearStop(s, lv.legStop) };
   };
   // the open trades with their reading, worst first: no live price, close to a stop, losing, on track; then the largest loss
   const rank = (r: { h: { health: TradeHealth } | null; near: boolean }) => (r.h === null ? 0 : r.h.health === "danger" || r.near ? 1 : r.h.health === "watch" ? 2 : 3);
@@ -467,7 +469,7 @@ export function AutopilotPage() {
                     <th scope="col" className={TH}><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                {rated.map(({ s, pnl, lv, h, near }) => (
+                {rated.map(({ s, pnl, lv, h, out, near }) => (
                   <tbody key={s.id} className="border-b border-border last:border-b-0" data-testid="autopilot-trade" data-id={s.id} data-health={h?.health ?? "unknown"} data-near={near}>
                     {/* HC-TR-268: a press anywhere on the row (not on a button) opens the trade on the Desk; the button is the keyboard's way */}
                     <tr className="cursor-pointer hover:bg-muted/40" title="Open this trade on the Desk" onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) toDesk(s); }} data-testid="autopilot-trade-row">
@@ -492,7 +494,7 @@ export function AutopilotPage() {
                           <span className="flex items-center justify-end gap-2"><span className="block h-1.5 w-16 overflow-hidden rounded bg-muted" role="img" aria-label={`${Math.round(h.usedPct)} percent of the allowed loss is used`}><span className={cn("block h-full", DOT[h.health])} style={{ width: `${h.usedPct}%` }} /></span>{Math.round(h.usedPct)}%</span>
                         ) : <span className="text-muted-foreground">{h ? "no stop level" : "—"}</span>}
                       </td>
-                      <td className={cn(TDW, "hidden xl:table-cell")}>{lv.trailExitUsd !== null ? `trailing, out at ${fmtMoney(lv.trailExitUsd, money, { signed: true })}` : lv.targetUsd !== null ? `${lv.trails ? "trails from " : ""}${fmtMoney(lv.targetUsd, money, { signed: true })}` : lv.closesAtMs !== undefined ? "by the clock" : "held to settlement"}</td>
+                      <td className={cn(TDW, "hidden xl:table-cell")}>{lv.trailExitUsd !== null ? `trailing, out at ${fmtMoney(lv.trailExitUsd, money, { signed: true })}` : lv.targetUsd !== null ? `${lv.trails ? "trails from " : ""}${fmtMoney(lv.targetUsd, money, { signed: true })}${out !== null ? ", out of reach" : ""}` : lv.closesAtMs !== undefined ? "by the clock" : "held to settlement"}</td>
                       <td className={cn(TDW, "hidden xl:table-cell")}>{lv.stopUsd !== null ? fmtMoney(-lv.stopUsd, money, { signed: true }) : lv.legStop !== null ? `${lv.legStop}x on each sold option` : "no stop"}</td>
                       <td className={cn(TD, "w-[1%]")}>
                         <span className="flex flex-col items-stretch justify-end gap-1.5 whitespace-nowrap 2xl:flex-row 2xl:items-center">
@@ -505,7 +507,10 @@ export function AutopilotPage() {
                     <tr hidden={!more.has(s.id)} data-testid="autopilot-trade-detail">
                       <td colSpan={9} className="px-2.5 pb-3">
                         <div className="flex max-w-[640px] flex-col gap-1 rounded border border-border p-2.5 text-xs">
-                          <div className="flex justify-between gap-2"><span className="text-muted-foreground">{lv.trails ? (lv.trailExitUsd !== null ? "Trailing: exits at" : "Starts trailing at") : "Closes in profit at"}</span><span className="num">{lv.trailExitUsd !== null ? fmtMoney(lv.trailExitUsd, money, { signed: true }) : lv.targetUsd !== null ? fmtMoney(lv.targetUsd, money, { signed: true }) : lv.closesAtMs !== undefined ? "no level: closed by the clock" : "no level: held to settlement"}</span></div>
+                          {out === null ? null : (
+                            <div className="flex justify-between gap-2" data-testid="autopilot-trade-out-of-reach"><span className="text-muted-foreground">Take at {fmtMoney(out, money, { signed: true })} is out of reach</span><span className="text-right">what is closed cost more than the options still open can bring back; they run to their other exits or the settlement</span></div>
+                          )}
+                          <div className="flex justify-between gap-2" hidden={out !== null} data-testid="autopilot-trade-take"><span className="text-muted-foreground">{lv.trails ? (lv.trailExitUsd !== null ? "Trailing: exits at" : "Starts trailing at") : "Closes in profit at"}</span><span className="num">{lv.trailExitUsd !== null ? fmtMoney(lv.trailExitUsd, money, { signed: true }) : lv.targetUsd !== null ? fmtMoney(lv.targetUsd, money, { signed: true }) : lv.closesAtMs !== undefined ? "no level: closed by the clock" : "no level: held to settlement"}</span></div>
                           {lv.closesAtMs === undefined ? null : (
                             <div className="flex justify-between gap-2" data-testid="autopilot-trade-closes-at"><span className="text-muted-foreground">Closes at</span><span>{fmtDateTime(new Date(lv.closesAtMs).toISOString())}, whatever the profit</span></div>
                           )}
