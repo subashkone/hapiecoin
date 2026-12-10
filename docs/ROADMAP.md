@@ -92,6 +92,7 @@ The server enters paper trades by itself from playbooks, with their exits armed.
 43. ⏸ Any live step: Autopilot would trade through its own sub-account, after the paper record confirms a strategy; not started
 
 ## Done this week
+- ✅ Platform assessment, ADR-060, GAPS #68-76 (PR #49); strategy catalogue D17-D19 (PRs #50-#52); calendar fix (PR #48)
 - ✅ Trade lifecycle item 1 (PR #47, ADR-059)
 - ✅ Workbench H2 pass and four follow-ups (PRs #42–#46, ADR-058)
 - ✅ Key rotation + smoke (PR #39), IV history (PR #40), server alerts + Telegram (PR #41)
