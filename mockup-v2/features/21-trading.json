@@ -3334,5 +3334,41 @@
     "how": "When a leg has been closed and only sold options are left open, the most the trade can still reach is the realised total plus the premium of the open options; when that is under the take's level the trade's row adds \"out of reach\" to the level and its Levels panel says the take is out of reach and that the open options run to their other exits or the settlement. Never said with a bought option or a future open, or once a trailing take has started",
     "evidence": "GAPS #200 (8 Dec 2026): apps/web/src/lib/strategy/autopilot.ts (takeOutOfReach), apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/lib/strategy/autopilot.test.ts HC-TR-338, apps/web/src/components/autopilot/autopilot-page.test.tsx HC-TR-338",
     "test": "unit (web)"
+  },
+  {
+    "id": "HC-TR-339",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A saved strategy holds one trade on each of several expiries",
+    "how": "A saved strategy entered once per expiry may be set to hold a trade on two or three expiries at once: the engine counts its open trades of the coin against that number, refuses one more with \"Holds N trades already, the most for one strategy and coin\", and never takes an expiry it has had. Without the setting it holds one trade at a time, as every built-in strategy does. Paper only: a strategy with the setting cannot trade live (no mandate is signed for it and an approval on it does not stand)",
+    "evidence": "ADR-168 (12 Dec 2026): packages/schema/src/autopilot-saved.ts (maxOpenExpiries), apps/api/src/autopilot.ts; apps/api/src/autopilot-saved.ts (liveRefusalOf); test: apps/api/src/autopilot-saved.test.ts HC-TR-339, apps/api/src/autopilot-mandate.test.ts HC-TR-339",
+    "test": "integration (api)"
+  },
+  {
+    "id": "HC-TR-340",
+    "route": "/admin/autopilot-strategies",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The editor's choice of how many expiries a saved strategy holds, and its backtest",
+    "how": "In \"When to enter\" the admin chooses \"Expiries held at once\": 1, 2 or 3, greyed out at 1 until \"One entry per expiry\" is ticked; above 1 the editor says the most it can lose and the margin it needs are that many times one trade's, and that it trades on paper only. The entry sentence ends \"holding up to N expiries at once\". The backtest in the app holds up to that many trades at once, one per expiry",
+    "evidence": "ADR-168: apps/web/src/lib/strategy/saved-form.ts, apps/web/src/components/admin/AutopilotStrategyDialog.tsx, apps/api/src/saved-backtest.ts; test: packages/schema/src/autopilot-saved.test.ts HC-TR-340, apps/api/src/saved-backtest.test.ts HC-TR-340, apps/web/src/lib/strategy/saved-form.test.ts HC-TR-340, apps/web/src/components/admin/autopilot-strategies.test.tsx HC-TR-340",
+    "test": "unit (schema), integration (api), unit (web)"
+  },
+  {
+    "id": "HC-TR-341",
+    "route": "/autopilot",
+    "screen": "Trading · Autopilot",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A strategy holding several trades on a coin shows each on its own line",
+    "how": "Under the sum of a coin, a card whose strategy holds more than one trade lists each trade on its own line, nearest expiry first: the expiry, how many of its options are open and its own profit or loss, or \"waiting for prices\". A saved strategy set to hold several expiries reads \"In 2 trades, of 2 at most\"",
+    "evidence": "ADR-168: apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/components/autopilot/autopilot-saved.test.tsx HC-TR-341, apps/web/src/components/autopilot/autopilot-page.test.tsx HC-TR-222",
+    "test": "unit (web)"
   }
 ]

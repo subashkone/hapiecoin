@@ -224,6 +224,10 @@ describe("HC-TR-220 the Autopilot screen: the trades it holds", () => {
     serveMarket();
     await waitFor(() => expect(state().textContent).toBe("In 2 trades −$6.00"));
     expect(state().querySelector("span")!.className).toContain("bg-loss"); // the worse of the two: close to its stop
+    // HC-TR-341: under the sum, each trade on its own line with its own figure
+    const lines = within(screen.getAllByTestId("autopilot-card").find((x) => x.dataset["playbook"] === "pin-butterfly")!).getAllByTestId("autopilot-card-trade");
+    expect(lines.map((x) => x.textContent)).toEqual([`${fmtExpiry(EXPIRY)}1 of 1 options open+$1.00`, `${fmtExpiry(EXPIRY)}1 of 1 options open−$7.00`]);
+    expect(lines.map((x) => x.querySelector(".num")!.className.includes("text-profit"))).toEqual([true, false]);
     expect(screen.getByTestId("autopilot-page").textContent).toContain("A strategy holds one trade per coin at a time");
   });
 

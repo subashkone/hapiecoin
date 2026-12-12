@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 226 traced features on 35 screens; 226 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 229 traced features on 35 screens; 229 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -147,6 +147,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-335 | Autopilot enters at the size the trader set | On paper the engine enters a built-in strategy at the trader's lots, with the figures and the margin estimate of that size; an open trade keeps its size; a saved strategy keeps the lots saved in it; a ladder is refused fewer lots than it has parts | built | integration (API, fake venue) |
 | HC-TR-336 | The size field on the Autopilot strategy row | A switched-on built-in strategy shows "Lots per trade"; a new size is saved on leaving the field or Enter and is used from the next entry; a size that is not whole lots in range is said and not saved; a saved strategy's row has no field | built | unit (web component) |
 | HC-TR-338 | A take out of reach after a stop is said on the Autopilot trade | When a leg has been closed and only sold options are left open, the most the trade can still reach is the realised total plus the premium of the open options; when that is under the take's level the trade's row adds "out of reach" to the level and its Levels panel says the take is out of reach and that the open options run to their other exits or the settlement. Never said with a bought option or a future open, or once a trailing take has started | built | unit (web) |
+| HC-TR-339 | A saved strategy holds one trade on each of several expiries | A saved strategy entered once per expiry may be set to hold a trade on two or three expiries at once: the engine counts its open trades of the coin against that number, refuses one more with "Holds N trades already, the most for one strategy and coin", and never takes an expiry it has had. Without the setting it holds one trade at a time, as every built-in strategy does. Paper only: a strategy with the setting cannot trade live (no mandate is signed for it and an approval on it does not stand) | built | integration (api) |
+| HC-TR-340 | The editor's choice of how many expiries a saved strategy holds, and its backtest | In "When to enter" the admin chooses "Expiries held at once": 1, 2 or 3, greyed out at 1 until "One entry per expiry" is ticked; above 1 the editor says the most it can lose and the margin it needs are that many times one trade's, and that it trades on paper only. The entry sentence ends "holding up to N expiries at once". The backtest in the app holds up to that many trades at once, one per expiry | built | unit (schema), integration (api), unit (web) |
+| HC-TR-341 | A strategy holding several trades on a coin shows each on its own line | Under the sum of a coin, a card whose strategy holds more than one trade lists each trade on its own line, nearest expiry first: the expiry, how many of its options are open and its own profit or loss, or "waiting for prices". A saved strategy set to hold several expiries reads "In 2 trades, of 2 at most" | built | unit (web) |
 
 ### Trading · Protect dialog / cards · Details · `/desk`
 

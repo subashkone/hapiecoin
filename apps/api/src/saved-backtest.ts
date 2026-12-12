@@ -130,6 +130,7 @@ export async function backtestSaved(deps: BacktestDeps, row: { id: string; name:
       return held;
     };
     const open: number[] = []; // when each trade still counted as held closes
+    const held = d.maxOpenExpiries ?? AUTOPILOT_MAX_OPEN;
     let lastEntryMs = -Infinity;
     const tradedExpiries = new Set<string>();
 
@@ -139,7 +140,8 @@ export async function backtestSaved(deps: BacktestDeps, row: { id: string; name:
       const s = spot.get(t);
       if (s === undefined) return no("No spot price at the entry", true);
       if (t - lastEntryMs < CLOCK_ONCE_MS) return no("Already entered in this window", true);
-      if (open.filter((closes) => closes > t).length >= AUTOPILOT_MAX_OPEN) return no("Holds a trade already: one at a time for a strategy and coin", true);
+      // ADR-168: as the engine holds it, one trade per expiry on up to this many expiries
+      if (open.filter((closes) => closes > t).length >= held) return no(held === 1 ? "Holds a trade already: one at a time for a strategy and coin" : `Holds ${held} trades already, the most for one strategy and coin`, true);
       const today = dayOfMs(t);
       const prior = days.filter((x) => x.day < today);
       const base = [...days].reverse().find((x) => x.ts <= t);

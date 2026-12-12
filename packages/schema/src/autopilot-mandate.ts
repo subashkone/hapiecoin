@@ -87,6 +87,8 @@ export const MANDATE_REFUSALS = {
   legStop: "Its stop closes one sold option alone and keeps the rest open, so its loss is not limited: it cannot trade live",
   unreadable: "Its settings cannot be read: it cannot trade live",
   tooManyOpen: "More trades open at once than the strategy has coins: it holds one trade per coin",
+  /** ADR-168: a mandate's limits rest on one trade per coin. */
+  severalExpiries: "It holds trades on several expiries at once, which runs on paper only: it cannot trade live",
   heldExit: "It takes profit in steps or buys back a cheap option, and those exits run on paper only for now: it cannot trade live yet",
   noAccount: "Choose one of your connected exchange accounts",
   wrongVenue: "That account is on another exchange than the strategy trades on",

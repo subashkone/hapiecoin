@@ -89,6 +89,9 @@ export const SAVED_MIN_DTE = 0.04;
 /** A window longer than this many hours enters once per expiry: the engine's "once per window" is this long. */
 export const SAVED_LONG_WINDOW_HOURS = 6;
 
+/** ADR-168: the most expiries one saved strategy may hold a trade on at once. */
+export const SAVED_MAX_OPEN_EXPIRIES = 3;
+
 export const SAVED_CADENCES = ["daily", "weekly", "monthly"] as const;
 export const SavedCadence = z.enum(SAVED_CADENCES);
 export type SavedCadence = z.infer<typeof SavedCadence>;
@@ -111,6 +114,8 @@ export const SavedDefinition = z
     weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
     /** One entry per expiry: a trade of this expiry that has ended is not taken again. */
     oncePerExpiry: z.boolean(),
+    /** ADR-168: how many expiries the strategy holds a trade on at once, one trade per expiry. Absent: one trade at a time. */
+    maxOpenExpiries: z.number().int().min(2).max(SAVED_MAX_OPEN_EXPIRIES).optional(),
     /** The expiry is at least and at most this many days out. */
     minDte: z.number().min(SAVED_MIN_DTE).max(400),
     maxDte: z.number().gt(0).max(400),
@@ -127,6 +132,7 @@ export const SavedDefinition = z
   .refine((d) => d.weekdays === undefined || new Set(d.weekdays).size === d.weekdays.length, { message: "A weekday is listed once", path: ["weekdays"] })
   .refine((d) => new Set(d.assets).size === d.assets.length, { message: "A coin is listed once", path: ["assets"] })
   .refine((d) => d.toHourUtc - d.fromHourUtc <= SAVED_LONG_WINDOW_HOURS || d.oncePerExpiry, { message: "A window longer than six hours enters once per expiry", path: ["oncePerExpiry"] })
+  .refine((d) => d.maxOpenExpiries === undefined || d.oncePerExpiry, { message: "Holding several expiries at once needs one entry per expiry", path: ["maxOpenExpiries"] })
   .refine((d) => d.assets.length === 1 || (d.legs.every((l) => l.by !== "premium") && d.exits.legBuyBackAt === undefined), { message: "A premium and a buy-back price are for one coin: with several coins use per cent and a share", path: ["assets"] })
   .refine((d) => d.legs.some((l) => l.side === "sell"), { message: "A saved strategy sells at least one option", path: ["legs"] })
   // a target on the most a trade can make needs that most to be a number: no more bought than sold, of each kind
@@ -199,7 +205,8 @@ export function savedEntryText(d: SavedDefinition): string {
   const days = d.cadence === "weekly" ? `each ${day(d.weekdayUtc!)}` : d.cadence === "monthly" ? "once per month-end expiry" : d.weekdays ? `on ${[...d.weekdays].map((w) => savedIstWeekday(w, d.fromHourUtc)).sort((a, b) => a - b).map((w) => WEEKDAYS[w]).join(", ")}` : "every day";
   const expiry = d.cadence === "monthly" ? "on the month-end expiry" : d.cadence === "weekly" ? "on the weekly expiry" : d.minDte >= 1 ? `on the first expiry at least ${d.minDte} ${d.minDte === 1 ? "day" : "days"} out` : "on the next expiry";
   const when = [d.conditions?.sma ? `the price is ${d.conditions.sma.side} its ${d.conditions.sma.days}-day average` : null, d.conditions?.ivRank ? "volatility is in its set range" : null].filter((x) => x !== null);
-  return `${days}, ${savedWindowText(d)}, ${expiry}${when.length ? `, when ${when.join(" and ")}` : ""}`;
+  const held = d.maxOpenExpiries === undefined ? "" : `, holding up to ${d.maxOpenExpiries} expiries at once`;
+  return `${days}, ${savedWindowText(d)}, ${expiry}${when.length ? `, when ${when.join(" and ")}` : ""}${held}`;
 }
 
 /**
@@ -224,7 +231,7 @@ export interface SavedPlaybook {
   thresholds: { minTrades: number; netPositive: boolean; outOfSamplePositive: boolean };
   trials: { count: number; note: string };
   control: false;
-  clock: Omit<SavedExits, "targetOfMax" | "stopOfMax" | "timeStopDte"> & { fromHourUtc: number; toHourUtc: number; weekdayUtc: number | undefined; cadence: "monthly" | undefined; oncePerExpiry: true | undefined; window: string; describe: string; maxDte: number; venues: string[]; moveSide: { hours: number; pct: number } | undefined };
+  clock: Omit<SavedExits, "targetOfMax" | "stopOfMax" | "timeStopDte"> & { fromHourUtc: number; toHourUtc: number; weekdayUtc: number | undefined; cadence: "monthly" | undefined; oncePerExpiry: true | undefined; maxOpenExpiries: number | undefined; window: string; describe: string; maxDte: number; venues: string[]; moveSide: { hours: number; pct: number } | undefined };
 }
 /** A USD amount in a sentence: "$12.4", "-$180". */
 const usd = (n: number): string => `${n < 0 ? "-" : ""}$${Math.abs(n)}`;
@@ -258,7 +265,7 @@ export function savedPlaybookOf(row: { id: string; name: string; summary: string
     thresholds: { minTrades: Number.MAX_SAFE_INTEGER, netPositive: true, outOfSamplePositive: true },
     trials: { count: 1, note: b?.run ? "Saved in the strategy builder; its backtest figures are a run of the backtest in the app" : "Saved in the strategy builder; its backtest figures are entered by hand" },
     control: false,
-    clock: { fromHourUtc: d.fromHourUtc, toHourUtc: d.toHourUtc, weekdayUtc: d.weekdayUtc, cadence: d.cadence === "monthly" ? "monthly" : undefined, oncePerExpiry: d.oncePerExpiry || undefined, window: d.cadence === "weekly" ? `${WEEKDAYS[savedIstWeekday(d.weekdayUtc!, d.fromHourUtc)]}s, ${savedWindowText(d)}` : savedWindowText(d), describe: savedEntryText(d), maxDte: d.maxDte, venues: d.venues, moveSide: d.moveSide, ...clockExits },
+    clock: { fromHourUtc: d.fromHourUtc, toHourUtc: d.toHourUtc, weekdayUtc: d.weekdayUtc, cadence: d.cadence === "monthly" ? "monthly" : undefined, oncePerExpiry: d.oncePerExpiry || undefined, maxOpenExpiries: d.maxOpenExpiries, window: d.cadence === "weekly" ? `${WEEKDAYS[savedIstWeekday(d.weekdayUtc!, d.fromHourUtc)]}s, ${savedWindowText(d)}` : savedWindowText(d), describe: savedEntryText(d), maxDte: d.maxDte, venues: d.venues, moveSide: d.moveSide, ...clockExits },
   };
 }
 

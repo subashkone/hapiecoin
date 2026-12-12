@@ -371,3 +371,19 @@ describe("HC-TR-292 the approval checks (ADR-145)", () => {
     expect(SavedApprovalView.parse(view)).toEqual(view);
   });
 });
+
+describe("HC-TR-340 several expiries at once, in the settings and in words (ADR-168)", () => {
+  const monthly = { ...daily, cadence: "monthly", oncePerExpiry: true, minDte: 49, maxDte: 52 };
+  it("HC-TR-340 two or three, only with one entry per expiry; the entry says how many, and the playbook carries the number", () => {
+    const ok = (over: object) => SavedDefinition.safeParse({ ...monthly, ...over }).success;
+    expect([ok({}), ok({ maxOpenExpiries: 2 }), ok({ maxOpenExpiries: 3 }), ok({ maxOpenExpiries: 1 }), ok({ maxOpenExpiries: 4 })]).toEqual([true, true, true, false, false]);
+    const loose = SavedDefinition.safeParse({ ...daily, maxOpenExpiries: 2 });
+    expect(loose.success ? null : [loose.error.issues[0]!.message, loose.error.issues[0]!.path]).toEqual(["Holding several expiries at once needs one entry per expiry", ["maxOpenExpiries"]]);
+    const two = SavedDefinition.parse({ ...monthly, maxOpenExpiries: 2 });
+    expect(savedEntryText(two)).toBe("once per month-end expiry, 9:30 to 10:30 PM IST, on the month-end expiry, holding up to 2 expiries at once");
+    expect(savedEntryText(SavedDefinition.parse(monthly))).toBe("once per month-end expiry, 9:30 to 10:30 PM IST, on the month-end expiry");
+    const row = { id: "sv_1", name: "Monthly", summary: "s", backtest: null };
+    expect(savedPlaybookOf({ ...row, definition: two }).clock).toMatchObject({ oncePerExpiry: true, maxOpenExpiries: 2, describe: savedEntryText(two) });
+    expect(savedPlaybookOf({ ...row, definition: SavedDefinition.parse(monthly) }).clock.maxOpenExpiries).toBeUndefined();
+  });
+});

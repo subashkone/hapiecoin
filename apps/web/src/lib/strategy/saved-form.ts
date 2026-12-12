@@ -41,6 +41,8 @@ export interface SavedForm {
   /** daily: the India weekdays allowed; empty: every day. */
   weekdays: number[];
   oncePerExpiry: boolean;
+  /** ADR-168: how many expiries it holds a trade on at once; 1 is one trade at a time. Counts only with `oncePerExpiry`. */
+  heldExpiries: number;
   minDte: string;
   maxDte: string;
   legs: LegForm[];
@@ -115,6 +117,7 @@ export const emptySavedForm = (): SavedForm => ({
   weekday: 5,
   weekdays: [],
   oncePerExpiry: false,
+  heldExpiries: 1,
   minDte: "0.5",
   maxDte: "1.5",
   legs: LEG_PRESETS.strangle.legs(),
@@ -175,6 +178,7 @@ export function savedFormOf(s: SavedStrategy): SavedForm {
     weekday: d.weekdayUtc === undefined ? 5 : istWeekday(d.weekdayUtc, anyTime ? 0 : d.fromHourUtc),
     weekdays: (d.weekdays ?? []).map((w) => istWeekday(w, anyTime ? 0 : d.fromHourUtc)).sort((x, y) => x - y),
     oncePerExpiry: d.oncePerExpiry,
+    heldExpiries: d.maxOpenExpiries ?? 1,
     minDte: String(d.minDte),
     maxDte: String(d.maxDte),
     legs: d.legs.map((l) => ({ kind: l.kind, side: l.side, by: l.by, value: String(l.value), ...(l.itm ? { itm: true } : {}), ...(l.ratio ? { ratio: String(l.ratio) } : {}) })),
@@ -235,6 +239,7 @@ const FIELD_NAMES: Record<string, string> = {
   weekdayUtc: "The entry day",
   weekdays: "The entry days",
   oncePerExpiry: "One entry per expiry",
+  maxOpenExpiries: "Expiries held at once",
 };
 const EXIT_NAMES: Record<string, string> = {
   legStop: "The stop on each sold option",
@@ -316,6 +321,8 @@ export function savedDefinitionOf(f: SavedForm): Parsed<SavedDefinition> {
     ...(f.cadence === "weekly" ? { weekdayUtc: utcWeekday(f.weekday, from) } : {}),
     ...(f.cadence === "daily" && f.weekdays.length > 0 ? { weekdays: f.weekdays.map((w) => utcWeekday(w, from)).sort((a, b) => a - b) } : {}),
     oncePerExpiry: f.oncePerExpiry,
+    // (the choice is greyed out at 1 while the box is unticked: a number left behind it is not saved)
+    ...(f.oncePerExpiry && f.heldExpiries > 1 ? { maxOpenExpiries: f.heldExpiries } : {}),
     minDte: num(f.minDte),
     maxDte: num(f.maxDte),
     legs: f.legs.map((l, i) => ({ kind: l.kind, side: l.side, by: l.by, value: num(l.value), ...(l.by === "strikes" && l.itm ? { itm: true } : {}), ...(sizes[i] !== undefined && sizes[i] > 1 ? { ratio: sizes[i] } : {}) })),

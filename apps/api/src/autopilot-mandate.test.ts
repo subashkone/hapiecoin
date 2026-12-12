@@ -381,12 +381,24 @@ describe("HC-TR-298 pause, resume and end", () => {
     expect(await reason()).toBe(MANDATE_REFUSALS.notUsable);
     await t.db.update(autopilotSavedStrategies).set({ userIds: [trader.id, plain.id], definition: { ...WINGED, exits: { legStop: 3 } } as unknown as SavedStrategy["definition"] }).where(eq(autopilotSavedStrategies.id, s.id));
     expect(await reason()).toBe(MANDATE_REFUSALS.legStop);
-    for (const [definition, said] of [[NAKED, MANDATE_REFUSALS.notCapped], [{ ...WINGED, exits: { ladder: [30, 60] } }, MANDATE_REFUSALS.heldExit], [{ nonsense: true }, MANDATE_REFUSALS.unreadable]] as const) {
+    for (const [definition, said] of [[NAKED, MANDATE_REFUSALS.notCapped], [{ ...WINGED, exits: { ladder: [30, 60] } }, MANDATE_REFUSALS.heldExit], [{ ...WINGED, oncePerExpiry: true, maxOpenExpiries: 2 }, MANDATE_REFUSALS.severalExpiries], [{ nonsense: true }, MANDATE_REFUSALS.unreadable]] as const) {
       await t.db.update(autopilotSavedStrategies).set({ definition: definition as unknown as SavedStrategy["definition"] }).where(eq(autopilotSavedStrategies.id, s.id));
       expect(await reason()).toBe(said);
     }
     // an ended mandate says its end, not a reason for not standing
     expect(await json<Mandate>(await step(m.id, "end"))).toMatchObject({ state: "ended", standing: false, standingReason: null });
+  });
+
+  it("HC-TR-339 a strategy set to hold several expiries at once is on paper only: no mandate is signed for it, and the admin's list says why its approval does not stand (ADR-168)", async () => {
+    const several = await strategy("Several expiries", { ...WINGED, oncePerExpiry: true, maxOpenExpiries: 2 });
+    const r = await sign(terms(several.id));
+    expect([r.status, await why(r)]).toEqual([409, MANDATE_REFUSALS.severalExpiries]);
+    expect(await t.db.select().from(autopilotMandates).where(eq(autopilotMandates.strategyId, several.id))).toEqual([]);
+    const items = (await json<{ items: SavedStrategy[] }>(await t.request(ADMIN, { cookie: admin }))).items;
+    expect(items.find((x) => x.id === several.id)!.liveRefusal).toBe(MANDATE_REFUSALS.severalExpiries);
+    // the same strategy without the setting signs
+    const single = await strategy("One at a time", { ...WINGED, oncePerExpiry: true });
+    expect((await sign(terms(single.id))).status).toBe(201);
   });
 
   it("HC-TR-321 the admin's list says why an approval still on a strategy does not stand; a sound approval and a strategy without one say nothing (ADR-161)", async () => {
