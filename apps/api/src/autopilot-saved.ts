@@ -56,6 +56,9 @@ export function liveRefusalOf(s: Row | undefined): string | null {
   if (limit === "uncovered") return MANDATE_REFUSALS.notCapped;
   if (limit === "legStop") return MANDATE_REFUSALS.legStop;
   if (hasHeldExit(parsed.data)) return MANDATE_REFUSALS.heldExit;
+  // ADR-168: a mandate's open-trade limit and its words ("one trade per coin") rest on one trade at a time, and the
+  // engine's own count takes paper and live trades together: several expiries at once stay on paper
+  if (parsed.data.maxOpenExpiries !== undefined) return MANDATE_REFUSALS.severalExpiries;
   return null;
 }
 

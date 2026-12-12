@@ -600,3 +600,64 @@ describe("HC-TR-283 the engine enters a published bought structure on paper", ()
     expect((await t.db.select().from(autopilotRuns).where(eq(autopilotRuns.userId, buyerId))).find((r) => r.playbookId === thin.id)).toMatchObject({ kind: "skipped", reason: "The fees are larger than what is left of the trade above its target" });
   });
 });
+
+describe("HC-TR-339 a saved strategy holds one trade on each of several expiries (ADR-168)", () => {
+  const DAY = 24 * 3_600_000;
+  /** Half a day to thirty days out, once per expiry: on the test chain the 26 September expiry, then the 20 October one. */
+  const ONCE = { ...DAILY, oncePerExpiry: true, minDte: 0.5, maxDte: 30, exits: { legStop: 2 } };
+  const publishFor = async (name: string, definition: object) => {
+    const made = await create(name, definition);
+    await patch(made.id, { backtest: FIGURES, audience: "plans", planIds: [SEED.plans.elite] });
+    expect((await json<SavedStrategy>(await post(`${BASE}/${made.id}/publish`))).stage).toBe("paper");
+    return made;
+  };
+  /** A pass on a chain around another spot: the strikes one per cent away are other strikes. */
+  const passAt = async (at: number, spot: number) => {
+    await snapshotOnce(t.deps, curveAt(at - MIN, spot), () => at - MIN);
+    return runAutopilot(deps(at), ["delta_india"]);
+  };
+
+  it("HC-TR-339 set to two it enters the next expiry beside an open trade, is held to two, and never takes an expiry twice; without the setting it holds one trade as before", async () => {
+    const two = await publishFor("Two expiries at once", { ...ONCE, maxOpenExpiries: 2 });
+    const one = await publishFor("One trade at a time", ONCE);
+    expect(savedPlaybook({ ...two, definition: SavedDefinition.parse(two.definition) }).clock).toMatchObject({ oncePerExpiry: true, maxOpenExpiries: 2 });
+    const who = await t.signUp("saved-several@hapiecoin.test");
+    const id = await idOf(who.cookie);
+    await put({ enabled: true, strategies: [{ playbookId: two.id, exit: "own" }, { playbookId: one.id, exit: "own" }] }, who.cookie);
+    const mine = async (playbookId: string) => (await tradesOf(id)).filter((x) => x.autopilotPlaybookId === playbookId);
+    const lastOf = async (playbookId: string) => (await t.db.select().from(autopilotRuns).where(eq(autopilotRuns.userId, id)).orderBy(asc(autopilotRuns.id))).filter((r) => r.playbookId === playbookId).at(-1);
+    const expiryOf = (x: { autopilotStructure: string | null }) => /:(\d{4}-\d{2}-\d{2})/.exec(x.autopilotStructure ?? "")?.[1];
+
+    // the first evening: both take the 26 September expiry
+    await pass(W + 20 * MIN);
+    expect((await mine(two.id)).map(expiryOf)).toEqual(["2026-09-26"]);
+    expect((await mine(one.id)).map(expiryOf)).toEqual(["2026-09-26"]);
+
+    // the next evening that expiry is behind the range and its trades are still open (nothing has settled them): the
+    // strategy set to two enters 20 October beside it; the other is held to its one trade
+    await pass(W + DAY + 20 * MIN);
+    expect((await mine(two.id)).map(expiryOf)).toEqual(["2026-09-26", "2026-10-20"]);
+    expect((await mine(two.id)).every((x) => x.status === "paper")).toBe(true);
+    expect(await mine(one.id)).toHaveLength(1);
+    expect(await lastOf(one.id)).toMatchObject({ kind: "skipped", reason: "Holds a trade already: one at a time for a strategy and coin" });
+
+    // a day on, at another spot (so other strikes): two are open, the most it may hold
+    await passAt(W + 2 * DAY + 20 * MIN, 84_000);
+    expect(await mine(two.id)).toHaveLength(2);
+    expect(await lastOf(two.id)).toMatchObject({ kind: "skipped", reason: "Holds 2 trades already, the most for one strategy and coin" });
+
+    // the September trade ends: there is room again, and the October expiry it has had is still not taken a second time
+    const [first] = await mine(two.id);
+    await t.db.update(strategies).set({ status: "archived", closeReason: "expired", closedAt: new Date(W + 2 * DAY + 30 * MIN) }).where(eq(strategies.id, first!.id));
+    await passAt(W + 3 * DAY + 20 * MIN, 84_000);
+    expect(await mine(two.id)).toHaveLength(2);
+    expect(await lastOf(two.id)).toMatchObject({ kind: "skipped", reason: "Already traded this expiry" });
+  });
+
+  it("HC-TR-339 the setting needs one entry per expiry, and is two or three", () => {
+    const ok = (over: object) => SavedDefinition.safeParse({ ...ONCE, ...over }).success;
+    expect([ok({ maxOpenExpiries: 2 }), ok({ maxOpenExpiries: 3 }), ok({ maxOpenExpiries: 1 }), ok({ maxOpenExpiries: 4 }), ok({ maxOpenExpiries: 2.5 })]).toEqual([true, true, false, false, false]);
+    const loose = SavedDefinition.safeParse({ ...DAILY, maxOpenExpiries: 2 });
+    expect(loose.success ? null : loose.error.issues[0]!.message).toBe("Holding several expiries at once needs one entry per expiry");
+  });
+});

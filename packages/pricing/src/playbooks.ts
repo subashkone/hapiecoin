@@ -63,6 +63,8 @@ export interface PlaybookClock {
   cadence?: "monthly" | undefined;
   /** ADR-117: one entry per expiry: the window is open on many evenings while the expiry is in range, and a trade that ended early is not taken again. */
   oncePerExpiry?: boolean | undefined;
+  /** ADR-168: a saved strategy with `oncePerExpiry` may hold a trade on this many expiries at once, one per expiry. Absent: one trade at a time (ADR-112). No built-in playbook sets it. */
+  maxOpenExpiries?: number | undefined;
   /**
    * ADR-150: after a trade of this playbook closed by its profit take, a new one is sold on the SAME expiry at the
    * spot of that moment, with the same exits, on the next pass and at any hour, as long as that expiry is at least

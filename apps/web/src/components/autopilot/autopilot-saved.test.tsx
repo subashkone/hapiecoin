@@ -188,3 +188,22 @@ describe("HC-TR-279 saved strategies on the Autopilot screen", () => {
     for (const id of ["sv_spread", "sv_trail", "sv_sold", "sv_legstop"]) expect(cardOf(id)!.textContent, id).not.toContain("Held to expiry");
   });
 });
+
+describe("HC-TR-341 a saved strategy holding two expiries on the Autopilot screen (ADR-168)", () => {
+  it("HC-TR-341 the card says how many it may hold and shows each trade on its own line, the nearer expiry first, with how many of its options are open", async () => {
+    const definition = SavedDefinition.parse({ ...DAILY, cadence: "monthly", oncePerExpiry: true, maxOpenExpiries: 2, minDte: 49, maxDte: 52, exits: { legStop: 3 } });
+    publish("sv_two", { name: "Two months at once", definition });
+    const leg = (id: string, kind: "call" | "put", expiry: string, status: "open" | "squared_off") => ({ id, kind, side: "sell" as const, strike: "90000", expiry, symbol: `${kind}-${expiry}`, lots: 100, price: "50", entryPrice: "50", exitPrice: status === "open" ? null : "150", iv: 0.5, status, isAdjustment: false, position: 0, openedAt: "2026-11-04T10:00:00Z", closedAt: status === "open" ? null : "2026-11-20T10:00:00Z", orderId: null });
+    const open = (id: string, expiry: string, callStatus: "open" | "squared_off"): Strategy => ({ ...closedTrade("sv_two", "Two months at once"), id, status: "paper", closedAt: null, realizedPnl: "0", legs: [leg(`${id}_p`, "put", expiry, "open"), leg(`${id}_c`, "call", expiry, callStatus)] });
+    // (the later expiry first in the account: the card orders them by expiry)
+    acc().strategies.push(open("jan", "2027-01-29", "open"), open("dec", "2026-12-25", "squared_off"));
+    acc().autopilot = { settings: { enabled: true, strategies: [{ playbookId: "sv_two", exit: "own" }] }, runs: [] };
+    renderWithProviders(<AutopilotPage />);
+    await ready();
+    await waitFor(() => expect(within(cardOf("sv_two")!).getAllByTestId("autopilot-card-trade")).toHaveLength(2));
+    const card = cardOf("sv_two")!;
+    expect(card.textContent).toContain("Enters once per month-end expiry, 9:30 to 10:30 PM IST, on the month-end expiry, holding up to 2 expiries at once");
+    expect(within(card).getByTestId("autopilot-card-state").textContent).toBe("In 2 trades, of 2 at most waiting for prices");
+    expect(within(card).getAllByTestId("autopilot-card-trade").map((x) => x.textContent)).toEqual(["25 Dec1 of 2 options openwaiting for prices", "29 Jan2 of 2 options openwaiting for prices"]);
+  });
+});

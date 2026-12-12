@@ -102,6 +102,8 @@ const WORSE: Record<TradeHealth, number> = { good: 0, watch: 1, danger: 2 };
 const SHAPE: Record<TradeHealth, string> = { good: "●", watch: "▲", danger: "■" };
 const SHAPE_TONE: Record<TradeHealth, string> = { good: "text-profit", watch: "text-warning", danger: "text-loss" };
 const KIND_SHAPE: Record<AutopilotRun["kind"], string> = { entered: "✓", skipped: "–", noted: "i" };
+/** The expiries a trade holds, earliest first, as text that sorts by date. */
+const expiryKey = (s: Strategy): string => s.legs.map((l) => l.expiry).sort().join();
 /** The strikes and the expiry a trade sits on: what tells two trades of one strategy apart (ADR-110). */
 const strikesOf = (s: Strategy) => `${[...new Set(s.legs.map((l) => fmtStrike(l.strike)))].join(" / ")}${s.legs.length ? ` · ${[...new Set(s.legs.map((l) => fmtExpiry(l.expiry)))].join(" / ")}` : ""}`;
 const KIND: Record<AutopilotRun["kind"], { label: string; variant: "profit" | "outline" | "info" }> = { entered: { label: "Entered", variant: "profit" }, skipped: { label: "Skipped", variant: "outline" }, noted: { label: "Noted", variant: "info" } };
@@ -365,7 +367,7 @@ export function AutopilotPage() {
           </div>
           <details className="mt-1" data-testid="autopilot-about">
             <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">How Autopilot works</summary>
-            <p className="mt-1 max-w-[80ch] text-xs text-muted-foreground">Opens a paper trade when a strategy you switched on meets its conditions on the latest prices, with its exits attached. A strategy holds one trade per coin at a time and waits {AUTOPILOT_COOLDOWN_MINUTES} minutes after a trade ends. The evening strategies enter once a day and the weekly ones once a week, in their window. No real orders are placed.</p>
+            <p className="mt-1 max-w-[80ch] text-xs text-muted-foreground">Opens a paper trade when a strategy you switched on meets its conditions on the latest prices, with its exits attached. A strategy holds one trade per coin at a time (a strategy set to hold several expiries: one per expiry) and waits {AUTOPILOT_COOLDOWN_MINUTES} minutes after a trade ends. The evening strategies enter once a day and the weekly ones once a week, in their window. No real orders are placed.</p>
           </details>
         </div>
         <div className="flex items-center gap-3">
@@ -636,7 +638,9 @@ export function AutopilotPage() {
                           const last = latestRun(runs, p.id, asset);
                           const pnl = trades.reduce((sum, s) => sum + book.pnlOf(s).total, 0);
                           const worst = trades.map((s) => tradeHealth(book.pnlOf(s).total, autopilotLevels(s).stopUsd).health).sort((a, b) => WORSE[b] - WORSE[a])[0] ?? "good";
-                          const held = trades.length === 1 ? "In a trade" : `In ${trades.length} trades`;
+                          // ADR-168 (HC-TR-341): a saved strategy that holds several expiries says how many it may hold
+                          const most = p.clock?.maxOpenExpiries;
+                          const held = trades.length === 1 ? "In a trade" : `In ${trades.length} trades${most ? `, of ${most} at most` : ""}`;
                           return (
                             <div key={asset} className="flex min-w-0 flex-col gap-0.5" data-testid="autopilot-card-asset" data-asset={asset}>
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -648,7 +652,20 @@ export function AutopilotPage() {
                                 <div className="flex items-center gap-1.5" data-testid="autopilot-card-state"><span className={cn("size-2 rounded-full", DOT[worst])} aria-hidden="true" />{held} <span className={cn("num ml-auto", pnl >= 0 ? "text-profit" : "text-loss")}>{fmtMoney(pnl, money, { signed: true })}</span></div>
                               ) : trades.length > 0 ? (
                                 <div className="flex items-center gap-1.5" data-testid="autopilot-card-state"><span className="size-2 rounded-full bg-muted-foreground" aria-hidden="true" />{held} <span className="ml-auto text-muted-foreground">waiting for prices</span></div>
-                              ) : (
+                              ) : null}
+                              {trades.length > 1 ? (
+                                // HC-TR-341: several trades on one coin, each on its own line, so a figure is read against its expiry
+                                <ul className="flex flex-col gap-0.5 border-t border-border pt-1" data-testid="autopilot-card-trades">
+                                  {[...trades].sort((a, b) => expiryKey(a).localeCompare(expiryKey(b))).map((s) => (
+                                    <li key={s.id} className="flex items-baseline gap-2" data-testid="autopilot-card-trade">
+                                      <span className="font-mono">{[...new Set(s.legs.map((l) => fmtExpiry(l.expiry)))].join(" / ")}</span>
+                                      <span className="text-muted-foreground">{s.legs.filter((l) => l.status === "open").length} of {s.legs.length} options open</span>
+                                      {priced(s) ? <span className={cn("num ml-auto", book.pnlOf(s).total >= 0 ? "text-profit" : "text-loss")}>{fmtMoney(book.pnlOf(s).total, money, { signed: true })}</span> : <span className="ml-auto text-muted-foreground">waiting for prices</span>}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              {trades.length > 0 ? null : (
                                 // only a skip is a reason for not being in a trade; an older "entered" or "noted" line is about a trade that has ended
                                 <div className="text-muted-foreground" data-testid="autopilot-card-state">{!on ? "Switched off" : !settings.enabled ? "Autopilot is off" : !last ? "Watching: no decision logged yet" : last.kind !== "skipped" ? "Waiting for the next check" : `${last.reason}${last.detail.capital ? ` · needs ${fmtMoney(last.detail.capital, money)}` : ""}`}</div>
                               )}

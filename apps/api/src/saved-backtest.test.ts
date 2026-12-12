@@ -454,3 +454,22 @@ describe("HC-TR-288 the backtest in the app through the admin routes", () => {
     expect([late.status, await why(late)]).toEqual([409, SAVED_REFUSALS.retired]);
   });
 });
+
+describe("HC-TR-340 the backtest of a strategy that holds several expiries (ADR-168)", () => {
+  it("HC-TR-340 set to two it enters the next expiry while one is held, never more than two at once and never an expiry twice; without the setting the same strategy holds one", async () => {
+    const deps = { db: t.db, source: source(), now: () => NOW };
+    // any time of day, once per expiry, on the first expiry 1.2 to 3 days out, held to settlement
+    const base = { ...EVENING, fromHourUtc: 0, toHourUtc: 24, oncePerExpiry: true, minDte: 1.2, maxDte: 3, exits: {} };
+    const one = await backtestSaved(deps, row(SavedDefinition.parse(base)), { from: day(21), to: day(24) });
+    const two = await backtestSaved(deps, row(SavedDefinition.parse({ ...base, maxOpenExpiries: 2 })), { from: day(21), to: day(24) });
+    const most = (trades: { entryAt: string; closedAt: string }[]) => Math.max(...trades.map((x) => trades.filter((y) => y.entryAt <= x.entryAt && y.closedAt > x.entryAt).length));
+    expect(most(one.trades)).toBe(1);
+    expect(most(two.trades)).toBe(2);
+    expect(two.trades.length).toBeGreaterThan(one.trades.length);
+    expect(new Set(two.trades.map((x) => x.expiry)).size).toBe(two.trades.length);
+    expect(Object.keys(one.noEntry)).toEqual(["Holds a trade already: one at a time for a strategy and coin"]);
+    // (with room for two, every day of the period finds an entry: no day is left out)
+    expect(two.noEntry).toEqual({});
+    expect(two.figures).toMatchObject({ per: "trade", samples: two.trades.length });
+  });
+});

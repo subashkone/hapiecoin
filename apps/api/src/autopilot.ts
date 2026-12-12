@@ -536,6 +536,9 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
               const no = async (reason: string, detail: AutopilotRunDetail = {}) => {
                 if (await skip(deps.db, k, reason, detail, at)) report.skipped += 1;
               };
+              // ADR-168: a saved strategy entered once per expiry may hold a trade on several expiries, one each (the
+              // trade of an expiry it has had is refused below as "Already traded this expiry"); every other one: `maxOpen`
+              const held = (isSavedId(p.id) && p.clock?.oncePerExpiry && p.clock.maxOpenExpiries) || maxOpen;
               const planSays = (await hasPlan(t)) ? await outsidePlan(t, p.id) : null;
               if (!(await hasPlan(t))) await no("No active plan: choose a plan to let Autopilot trade");
               else if (planSays !== null) await no(planSays);
@@ -549,7 +552,7 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
               else if (result.proposal.legs.some((l) => l.kind === "future")) await no("A futures leg needs a margin figure Autopilot does not have yet", detailOf(result.proposal, null, nowMs));
               else if (result.proposal.legs.some((l) => !(Number(l.price) > 0))) await no("A leg of the structure has no price", detailOf(result.proposal, null, nowMs));
               else if (!plan) await no(isSavedId(p.id) && p.exits ? (savedPlanRefusal(p, result.proposal, unitsPerLot, adapter.feeRule) ?? "No plan on these prices") : p.clock ? "The premium collected is smaller than the fees" : "The fees are larger than the profit target, or the structure has no defined maximum", detailOf(result.proposal, null, nowMs));
-              else if ((p.clock?.sellAgain ? open.filter((o) => o.structure.includes(`:${result.proposal.expiry}`)) : open).length >= maxOpen) await no(maxOpen === 1 ? "Holds a trade already: one at a time for a strategy and coin" : `Holds ${maxOpen} trades already, the most for one strategy and coin`, detailOf(result.proposal, plan, nowMs));
+              else if ((p.clock?.sellAgain ? open.filter((o) => o.structure.includes(`:${result.proposal.expiry}`)) : open).length >= held) await no(held === 1 ? "Holds a trade already: one at a time for a strategy and coin" : `Holds ${held} trades already, the most for one strategy and coin`, detailOf(result.proposal, plan, nowMs));
               else {
                 // the newest entry or close of the key, whichever trade it was: one entry per cool-down, and none right after a close.
                 // By the clock: once per window, counted from the last entry (yesterday's trade settled only hours ago).

@@ -644,3 +644,31 @@ describe("HC-TR-280 the built-in strategies on the admin page", () => {
     expect(made.definition.exits).toEqual({ targetOfMax: 0.5, stopOfMax: 0.5, timeStopDte: 2 });
   });
 });
+
+describe("HC-TR-340 the editor: expiries held at once (ADR-168)", () => {
+  it("HC-TR-340 the choice is one and greyed out until one entry per expiry is ticked; two says what it means for the loss and the margin, and is saved", async () => {
+    const u = await open();
+    await u.click(screen.getByTestId("saved-new"));
+    type("saved-name", "Two months at once");
+    type("saved-summary", "Sell both sides on each month-end expiry.");
+    const held = () => screen.getByTestId<HTMLSelectElement>("saved-held");
+    expect([held().disabled, held().value]).toEqual([true, "1"]);
+    expect(Array.from(held().options).map((o) => o.value)).toEqual(["1", "2", "3"]);
+    expect(screen.getByTestId("saved-held-note").textContent).toBe('One trade at a time. To hold more than one expiry, tick "One entry per expiry".');
+    await u.click(screen.getByTestId("saved-once"));
+    expect(held().disabled).toBe(false);
+    expect(screen.getByTestId("saved-held-note").textContent).toBe("One trade at a time: the next trade waits until the last one has fully closed.");
+    await u.selectOptions(held(), "2");
+    expect(screen.getByTestId("saved-held-note").textContent).toBe("It enters the next expiry while an earlier one is still open, never two trades on the same expiry. With 2 open, the most it can lose and the margin it needs are 2 times one trade's. It trades on paper only: it cannot be approved for live.");
+    expect(held().getAttribute("aria-describedby")).toBe("saved-held-note");
+    expect(screen.getByTestId("saved-held-note").className).toContain("text-warning");
+    // unticked again the choice shows one; ticked, the number chosen is back
+    await u.click(screen.getByTestId("saved-once"));
+    expect([held().disabled, held().value]).toEqual([true, "1"]);
+    await u.click(screen.getByTestId("saved-once"));
+    expect(held().value).toBe("2");
+    await u.click(screen.getByTestId("saved-save"));
+    await waitFor(() => expect(screen.queryByTestId("saved-dialog")).toBeNull());
+    expect(mock.state.savedStrategies[0]!.definition).toMatchObject({ oncePerExpiry: true, maxOpenExpiries: 2 });
+  });
+});

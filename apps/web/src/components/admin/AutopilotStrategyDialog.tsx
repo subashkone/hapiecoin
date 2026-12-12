@@ -3,7 +3,7 @@
 // trade, when to exit, the backtest figures entered by hand, and who can use it. India time on screen; the conversion
 // to the engine's UTC hours and days is in lib/strategy/saved-form. Paper only: there is no live control here.
 // HC-TR-284 (ADR-143): legs at and in the money and of several times the lots, and the exits on the whole trade.
-import { SAVED_LEG_RATIO_MAX, SAVED_STAGE_LABELS, type SavedStrategy, type SavedStrategyPatch, UNDERLYINGS, savedEntryText } from "@hapiecoin/schema";
+import { SAVED_LEG_RATIO_MAX, SAVED_MAX_OPEN_EXPIRIES, SAVED_STAGE_LABELS, type SavedStrategy, type SavedStrategyPatch, UNDERLYINGS, savedEntryText } from "@hapiecoin/schema";
 import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, cn, toast } from "@hapiecoin/ui";
 import { type ReactNode, useState } from "react";
 import { useAdminUsersList } from "@/lib/api/admin";
@@ -74,6 +74,8 @@ export function AutopilotStrategyDialog({ strategy: opened, copy, onSaved, onOpe
   const plans = useAdminPlans();
   const busy = create.isPending || update.isPending;
   const set = <K extends keyof SavedForm>(key: K, value: SavedForm[K]) => setForm((f) => ({ ...f, [key]: value }));
+  // ADR-168: several expiries at once only with one entry per expiry; without it the choice shows 1
+  const held = form.oncePerExpiry ? form.heldExpiries : 1;
   const setLeg = (i: number, patch: Partial<LegForm>) => setForm((f) => ({ ...f, legs: f.legs.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
   const toggle = <T,>(list: T[], item: T, on: boolean): T[] => (on ? [...list, item] : list.filter((x) => x !== item));
 
@@ -207,6 +209,16 @@ export function AutopilotStrategyDialog({ strategy: opened, copy, onSaved, onOpe
               <Field label="Nearest expiry (days out)"><input value={form.minDte} inputMode="decimal" onChange={(e) => set("minDte", e.target.value)} className={numInput} data-testid="saved-min-dte" /></Field>
               <Field label="Furthest expiry (days out)"><input value={form.maxDte} inputMode="decimal" onChange={(e) => set("maxDte", e.target.value)} className={numInput} data-testid="saved-max-dte" /></Field>
               <div className="flex items-end pb-1 sm:col-span-2"><Check label="One entry per expiry (not again after it closes)" checked={form.oncePerExpiry} onChange={(on) => set("oncePerExpiry", on)} testId="saved-once" /></div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-4">
+              <Field label="Expiries held at once">
+                <select value={held} disabled={!form.oncePerExpiry} onChange={(e) => set("heldExpiries", Number(e.target.value))} className={numInput} aria-describedby="saved-held-note" data-testid="saved-held">
+                  {Array.from({ length: SAVED_MAX_OPEN_EXPIRIES }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </Field>
+              <p className={cn("self-end pb-1 sm:col-span-3", held > 1 ? "text-warning" : "text-muted-foreground")} id="saved-held-note" data-testid="saved-held-note">
+                {!form.oncePerExpiry ? "One trade at a time. To hold more than one expiry, tick \"One entry per expiry\"." : held === 1 ? "One trade at a time: the next trade waits until the last one has fully closed." : `It enters the next expiry while an earlier one is still open, never two trades on the same expiry. With ${held} open, the most it can lose and the margin it needs are ${held} times one trade's. It trades on paper only: it cannot be approved for live.`}
+              </p>
             </div>
             <div className="space-y-2 rounded border border-border p-2">
               <p className="text-muted-foreground">Market conditions (optional), judged on the daily prices with the latest snapshot as today</p>

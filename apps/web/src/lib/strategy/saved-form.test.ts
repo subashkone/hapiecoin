@@ -327,3 +327,16 @@ describe("HC-TR-284 the editor holds a structure that pays premium (ADR-143)", (
     expect(errOf(spread({ legs: [{ kind: "call", side: "buy", by: "strikes", value: "0", itm: true }, { kind: "call", side: "sell", by: "strikes", value: "2" }] }))).toBe("Leg 1: In the money is for a leg by strikes, at least one strike in");
   });
 });
+
+describe("HC-TR-340 the form: expiries held at once (ADR-168)", () => {
+  it("HC-TR-340 one by default; two or three are saved only with one entry per expiry, and read back", () => {
+    expect(form().heldExpiries).toBe(1);
+    expect(defOf(form({ oncePerExpiry: true })).maxOpenExpiries).toBeUndefined();
+    expect(defOf(form({ oncePerExpiry: true, heldExpiries: 2 })).maxOpenExpiries).toBe(2);
+    // the box unticked: the number left behind the greyed-out choice is not saved
+    expect(defOf(form({ heldExpiries: 2 })).maxOpenExpiries).toBeUndefined();
+    expect(savedFormOf(strategy(form({ oncePerExpiry: true, heldExpiries: 3 }))).heldExpiries).toBe(3);
+    expect(savedFormOf(strategy(form())).heldExpiries).toBe(1);
+    expect(errOf(form({ oncePerExpiry: true, heldExpiries: 4 }))).toBe("Expiries held at once: the value is missing or out of range.");
+  });
+});
