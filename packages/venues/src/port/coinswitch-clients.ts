@@ -1,0 +1,52 @@
+/**
+ * CoinSwitch, the full adapter: the core plus the public REST and market-data factories, both of which read Bybit's
+ * public endpoints (ADR-170). No trading factory: data-only.
+ */
+import { BybitMarketData } from "../bybit/market-data.js";
+import { BybitRestClient } from "../bybit/rest.js";
+import type { Instrument, Quote } from "../types.js";
+import type { VenueAdapter, VenueRest, VenueRestOptions } from "./adapter.js";
+import { COINSWITCH_CORE } from "./coinswitch.js";
+
+const UNDERLYINGS: readonly string[] = COINSWITCH_CORE.underlyings;
+/** The symbol -> id map of a coin is read at most this often: a ticker read needs it only to key its quotes, and the rules tick asks every few seconds. */
+const IDS_TTL_MS = 60_000;
+
+/** The public REST surface the API's jobs read: trading options and their tickers per coin, the perpetual's too when asked. */
+export function coinswitchRest(options: VenueRestOptions): VenueRest {
+  const client = new BybitRestClient(options);
+  const now = options.now ?? Date.now;
+  const ids = new Map<string, { at: number; map: Promise<Map<string, number>> }>();
+  const idsOf = (coin: string): Promise<Map<string, number>> => {
+    let hit = ids.get(coin);
+    if (!hit || now() - hit.at >= IDS_TTL_MS) {
+      hit = { at: now(), map: client.getInstruments(coin).then((list) => new Map(list.map((i) => [i.symbol, i.id]))) };
+      ids.set(coin, hit);
+      hit.map.catch(() => ids.delete(coin)); // a failed read is not kept for the minute
+    }
+    return hit.map;
+  };
+  return {
+    products: async () => {
+      const out: Instrument[] = [];
+      for (const coin of UNDERLYINGS) out.push(...(await client.getInstruments(coin)));
+      return out;
+    },
+    tickers: async (underlying: string, opts?: { perpetuals?: boolean | undefined }): Promise<Quote[]> => {
+      if (!UNDERLYINGS.includes(underlying)) return []; // not one of the venue's markets here: no request
+      const quotes = await client.getTickers(underlying, await idsOf(underlying));
+      if (opts?.perpetuals) {
+        const perpetual = await client.getPerpetual(underlying);
+        const quote = perpetual ? await client.getPerpetualTicker(perpetual) : null;
+        if (quote) quotes.push(quote);
+      }
+      return quotes;
+    },
+  };
+}
+
+export const COINSWITCH: VenueAdapter = {
+  ...COINSWITCH_CORE,
+  rest: coinswitchRest,
+  marketData: (options) => new BybitMarketData({ ...options, underlyings: UNDERLYINGS }),
+};

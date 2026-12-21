@@ -16,6 +16,7 @@ import type { Db } from "./db/client.js";
 import { playbookProposalMarks, playbookProposals, playbookRecords, userSettings, users } from "./db/schema.js";
 import { PLAYBOOK_ASSETS } from "./playbooks.js";
 import type { TelegramClient } from "./telegram.js";
+import { establishedVenues } from "./venues.js";
 
 export interface ProposalDeps {
   db: Db;
@@ -56,7 +57,8 @@ function toProposal(row: ProposalRow, mark: MarkRow | null): Proposal {
  */
 export async function detectProposals(deps: ProposalDeps, venues: readonly Venue[]): Promise<{ created: number; skipped: number; noRecord: number; noData: number }> {
   const totals = { created: 0, skipped: 0, noRecord: 0, noData: 0 };
-  for (const venue of venues) {
+  // ADR-170: a proposal is a line to traders, and they cannot see a venue still being built
+  for (const venue of establishedVenues(venues)) {
     const adapter = getVenue(venue);
     for (const asset of PLAYBOOK_ASSETS) {
       const days = await eodDaysCached(deps.db, venue, asset);

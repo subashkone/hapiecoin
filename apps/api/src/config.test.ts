@@ -156,7 +156,7 @@ describe("ADR-054 CREDENTIALS_ENC_KEYS_PREVIOUS", () => {
   it("HC-SH-125 API_VENUES names the venues whose public data the jobs read; each venue has a REST base (ADR-070)", () => {
     const c = loadConfig(BASE, { warn: () => undefined });
     expect(c.apiVenues).toEqual(["delta_india"]);
-    expect(c.venueRestUrls).toEqual({ delta_india: "https://api.india.delta.exchange", deribit: "https://www.deribit.com/api/v2" });
+    expect(c.venueRestUrls).toEqual({ delta_india: "https://api.india.delta.exchange", deribit: "https://www.deribit.com/api/v2", coinswitch: "https://api.bybit.com" });
     expect(loadConfig({ ...BASE, API_VENUES: " deribit, delta_india ,deribit" }).apiVenues).toEqual(["deribit", "delta_india"]);
     expect(loadConfig({ ...BASE, DERIBIT_REST_URL: "https://test.deribit.com/api/v2" }).venueRestUrls.deribit).toBe("https://test.deribit.com/api/v2");
     expect(() => loadConfig({ ...BASE, API_VENUES: "delta_india,okx" })).toThrow(ConfigError);

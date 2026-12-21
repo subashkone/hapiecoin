@@ -1,0 +1,262 @@
+{
+ "option": [
+  {
+   "topic": "tickers.BTC-24SEP27-135000-C-USDT",
+   "ts": 1797825880183,
+   "type": "snapshot",
+   "id": "tickers.BTC-24SEP27-135000-C-USDT-86479160669-1797825880183",
+   "data": {
+    "symbol": "BTC-24SEP27-135000-C-USDT",
+    "bidPrice": "340",
+    "bidSize": "0.62",
+    "bidIv": "0.6034",
+    "askPrice": "370",
+    "askSize": "2.83",
+    "askIv": "0.6116",
+    "lastPrice": "400",
+    "highPrice24h": "400",
+    "lowPrice24h": "400",
+    "markPrice": "254.56888255",
+    "indexPrice": "45561.38952128",
+    "markPriceIv": "0.5774",
+    "underlyingPrice": "46998.7",
+    "openInterest": "4",
+    "turnover24h": "0",
+    "volume24h": "0",
+    "totalVolume": "9",
+    "totalTurnover": "476478",
+    "delta": "0.03245555",
+    "gamma": "0.00000308",
+    "vega": "29.74019139",
+    "theta": "-3.09735637",
+    "predictedDeliveryPrice": "0",
+    "change24h": "0"
+   }
+  },
+  {
+   "success": true,
+   "conn_id": "recorded",
+   "data": {
+    "failTopics": [],
+    "successTopics": [
+     "tickers.BTC-24SEP27-135000-C-USDT"
+    ]
+   },
+   "type": "COMMAND_RESP"
+  },
+  {
+   "args": [
+    "1797825880424"
+   ],
+   "op": "pong"
+  },
+  {
+   "topic": "tickers.BTC-24SEP27-135000-C-USDT",
+   "ts": 1797825881049,
+   "type": "snapshot",
+   "id": "tickers.BTC-24SEP27-135000-C-USDT-86479171708-1797825881049",
+   "data": {
+    "symbol": "BTC-24SEP27-135000-C-USDT",
+    "bidPrice": "340",
+    "bidSize": "0.62",
+    "bidIv": "0.6032",
+    "askPrice": "370",
+    "askSize": "2.83",
+    "askIv": "0.6113",
+    "lastPrice": "400",
+    "highPrice24h": "400",
+    "lowPrice24h": "400",
+    "markPrice": "254.56888255",
+    "indexPrice": "45584.27328049",
+    "markPriceIv": "0.5774",
+    "underlyingPrice": "47018.1",
+    "openInterest": "4",
+    "turnover24h": "0",
+    "volume24h": "0",
+    "totalVolume": "9",
+    "totalTurnover": "476478",
+    "delta": "0.03245555",
+    "gamma": "0.00000308",
+    "vega": "29.74019139",
+    "theta": "-3.09735637",
+    "predictedDeliveryPrice": "0",
+    "change24h": "0"
+   }
+  },
+  {
+   "topic": "tickers.BTC-24SEP27-135000-C-USDT",
+   "ts": 1797825881377,
+   "type": "snapshot",
+   "id": "tickers.BTC-24SEP27-135000-C-USDT-86479172676-1797825881377",
+   "data": {
+    "symbol": "BTC-24SEP27-135000-C-USDT",
+    "bidPrice": "340",
+    "bidSize": "0.62",
+    "bidIv": "0.6032",
+    "askPrice": "370",
+    "askSize": "2.83",
+    "askIv": "0.6113",
+    "lastPrice": "400",
+    "highPrice24h": "400",
+    "lowPrice24h": "400",
+    "markPrice": "254.57237976",
+    "indexPrice": "45584.27328049",
+    "markPriceIv": "0.5774",
+    "underlyingPrice": "47018.1",
+    "openInterest": "4",
+    "turnover24h": "0",
+    "volume24h": "0",
+    "totalVolume": "9",
+    "totalTurnover": "476478",
+    "delta": "0.03245587",
+    "gamma": "0.00000308",
+    "vega": "29.74055684",
+    "theta": "-3.09738922",
+    "predictedDeliveryPrice": "0",
+    "change24h": "0"
+   }
+  }
+ ],
+ "linear": [
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "snapshot",
+   "data": {
+    "symbol": "BTCUSDT",
+    "tickDirection": "ZeroPlusTick",
+    "price24hPcnt": "-0.0185",
+    "lastPrice": "45565.90",
+    "prevPrice24h": "46424.80",
+    "highPrice24h": "47497.30",
+    "lowPrice24h": "45460.70",
+    "prevPrice1h": "45725.90",
+    "markPrice": "45561.00",
+    "indexPrice": "45580.21",
+    "openInterest": "65186.416",
+    "openInterestValue": "2969958299.38",
+    "turnover24h": "3599317522.6070",
+    "volume24h": "77575.7010",
+    "fundingIntervalHour": "8",
+    "fundingCap": "0.00333",
+    "singleOpenInterest": "32593.208",
+    "singleOpenInterestValue": "1484979149.69",
+    "nextFundingTime": "1797840000000",
+    "fundingRate": "0.00000629",
+    "bid1Price": "45565.80",
+    "bid1Size": "0.326",
+    "ask1Price": "45565.90",
+    "ask1Size": "4.319",
+    "preOpenPrice": "",
+    "preQty": "",
+    "curPreListingPhase": ""
+   },
+   "cs": 876820111826,
+   "ts": 1797825881144
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "bid1Price": "45565.80",
+    "bid1Size": "0.514",
+    "ask1Price": "45565.90",
+    "ask1Size": "3.935"
+   },
+   "cs": 876820112471,
+   "ts": 1797825881244
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "tickDirection": "PlusTick",
+    "price24hPcnt": "-0.018332",
+    "lastPrice": "45573.70",
+    "indexPrice": "45584.81",
+    "turnover24h": "3599383599.0030",
+    "volume24h": "77577.1510",
+    "bid1Price": "45573.60",
+    "bid1Size": "0.455",
+    "ask1Price": "45573.70",
+    "ask1Size": "0.012"
+   },
+   "cs": 876820114923,
+   "ts": 1797825881345
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "price24hPcnt": "-0.018212",
+    "lastPrice": "45579.30",
+    "openInterest": "65188.368",
+    "openInterestValue": "2970047234.45",
+    "turnover24h": "3599392714.3089",
+    "volume24h": "77577.3510",
+    "bid1Price": "45579.30",
+    "bid1Size": "1.280",
+    "ask1Price": "45579.40",
+    "ask1Size": "0.003",
+    "singleOpenInterest": "32594.184",
+    "singleOpenInterestValue": "1485023617.22"
+   },
+   "cs": 876820121095,
+   "ts": 1797825881444
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "price24hPcnt": "-0.018195",
+    "lastPrice": "45580.10",
+    "turnover24h": "3599466690.8029",
+    "volume24h": "77578.9740",
+    "bid1Price": "45580.00",
+    "bid1Size": "8.054",
+    "ask1Price": "45580.10",
+    "ask1Size": "0.234"
+   },
+   "cs": 876820125099,
+   "ts": 1797825881544
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "tickDirection": "ZeroPlusTick",
+    "indexPrice": "45602.60",
+    "turnover24h": "3599466827.5432",
+    "volume24h": "77578.9770",
+    "bid1Price": "45580.00",
+    "bid1Size": "10.773",
+    "ask1Price": "45580.10",
+    "ask1Size": "0.159"
+   },
+   "cs": 876820126405,
+   "ts": 1797825881644
+  },
+  {
+   "topic": "tickers.BTCUSDT",
+   "type": "delta",
+   "data": {
+    "symbol": "BTCUSDT",
+    "tickDirection": "PlusTick",
+    "price24hPcnt": "-0.018149",
+    "lastPrice": "45582.20",
+    "turnover24h": "3599474348.2686",
+    "volume24h": "77579.1420",
+    "bid1Price": "45582.90",
+    "bid1Size": "4.034",
+    "ask1Price": "45583.00",
+    "ask1Size": "0.075"
+   },
+   "cs": 876820129028,
+   "ts": 1797825881744
+  }
+ ]
+}

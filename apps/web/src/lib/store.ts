@@ -215,8 +215,14 @@ export interface UiState {
   setVenue: (venue: VenueId) => void;
   /** A venue switch waiting for the trader because Builder legs exist; `then` runs after the switch. */
   venueSwitch: { venue: VenueId; then?: (() => void) | undefined } | null;
-  /** Switch venue, asking first when Builder legs exist (the venue-switch dialog); `then` runs after the switch, or at once on the same venue. */
+  /**
+   * Switch venue, asking first when Builder legs exist (the venue-switch dialog); `then` runs after the switch, or at
+   * once on the same venue. A venue that is not offered here is not opened: it is named in `venueRefused` instead.
+   */
   requestVenue: (venue: VenueId, then?: () => void) => void;
+  /** HC-SH-151: the venue a screen asked for that is not offered here, until the notice has been shown (the venue-switch dialog shows it). */
+  venueRefused: VenueId | null;
+  clearVenueRefused: () => void;
   confirmVenueSwitch: () => void;
   cancelVenueSwitch: () => void;
   /** Replace the asset's legs (templates, drafts, Clear); returns false when over the limit. */
@@ -363,7 +369,11 @@ export const useUiStore = create<UiState>()(
       venueSwitch: null,
       requestVenue: (venue, then) => {
         const s = get();
-        if (!venueOffered(venue)) return; // ADR-169: a preview venue this build does not name is never opened, whoever asks
+        // ADR-169: a preview venue this build does not name is never opened, whoever asks; the trader is told so (HC-SH-151)
+        if (!venueOffered(venue)) {
+          set({ venueRefused: venue });
+          return;
+        }
         if (venue === s.venue) {
           then?.();
           return;
@@ -383,6 +393,8 @@ export const useUiStore = create<UiState>()(
         pending.then?.();
       },
       cancelVenueSwitch: () => set({ venueSwitch: null }),
+      venueRefused: null,
+      clearVenueRefused: () => set({ venueRefused: null }),
       setLegs: (asset, legs) => {
         const open = legs.filter((l) => l.status === "open");
         if (open.length > MAX_ACTIVE_LEGS) return false;
@@ -468,6 +480,12 @@ export const useUiStore = create<UiState>()(
         const s = get();
         if (s.adjust?.strategyId === strategyId) {
           set({ paneSource: { kind: "strategy", id: strategyId }, detailsId: null }); // already adjusting it: keep the work
+          return;
+        }
+        // HC-SH-151: a venue that is not offered here cannot be adjusted on, so that is said before anything is asked:
+        // the workbench, its work and any open question stay exactly as they are
+        if (venue !== undefined && venue !== s.venue && !venueOffered(venue)) {
+          get().requestVenue(venue);
           return;
         }
         if (!force && hasAdjustWork(s.adjust)) {

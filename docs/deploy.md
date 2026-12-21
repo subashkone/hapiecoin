@@ -14,6 +14,8 @@ Checked against the repo on 25 Nov 2026: the lines that were wrong are corrected
 | postgres | In development: TimescaleDB pg17 from `docker-compose.yml`. On the server: a managed PostgreSQL 17 outside the machine, without the TimescaleDB extension (ADR-152) | 5432 | `DATABASE_URL` ending in `?sslmode=require` | `apps/api` migrations 0000..0039 on `main` at 775f1ca (27 Nov 2026). No migration creates a hypertable, so the app also runs on plain PostgreSQL 17 (corrected 25 Nov 2026). |
 | redis | 7 | 6379 | none (no persistence needed: rate limits, pub/sub, analytics snapshots) | Snapshots are re-fetched by ingest after a restart. |
 
+**Venues (ADR-169, ADR-170).** `GATEWAY_VENUES` and `API_VENUES` list the venues each process serves (default `delta_india`). A preview venue shows only where all three name it: those two and the web build's `NEXT_PUBLIC_PREVIEW_VENUES`. `coinswitch` is a preview, data-only venue whose prices are read from Bybit's public endpoints with no key: `BYBIT_REST_URL` (api, gateway; default `https://api.bybit.com`), `BYBIT_WS_URL` and `BYBIT_LINEAR_WS_URL` (gateway; defaults `wss://stream.bybit.com/v5/public/option` and `…/linear`). Before naming it on a server: check the machine can reach those hosts, and read Bybit's terms for showing its data (GAPS #203 a, b).
+
 Fixed egress IP matters: traders whitelist `EGRESS_IP` at Delta for their API keys (HC-SH-036). The API (and only the API) must make Delta private calls from that address.
 
 ## 2. Topology (one region, smallest honest shape)

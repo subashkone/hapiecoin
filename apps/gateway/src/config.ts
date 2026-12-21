@@ -23,6 +23,13 @@ export const GatewayEnv = z.object({
   DERIBIT_WS_URL: z.url({ protocol: /^wss?$/ }).default("wss://www.deribit.com/ws/api/v2"),
   /** Ticker aggregation on the Deribit socket: every 100 ms or every 2 s. */
   DERIBIT_WS_INTERVAL: z.enum(["100ms", "agg2"]).default("100ms"),
+  /**
+   * ADR-170: Bybit's PUBLIC endpoints (no key), the market data of the CoinSwitch preview venue. Read only when
+   * GATEWAY_VENUES lists coinswitch. The option stream carries the chain, the linear stream the perpetual's index.
+   */
+  BYBIT_REST_URL: z.url({ protocol: /^https?$/ }).default("https://api.bybit.com"),
+  BYBIT_WS_URL: z.url({ protocol: /^wss?$/ }).default("wss://stream.bybit.com/v5/public/option"),
+  BYBIT_LINEAR_WS_URL: z.url({ protocol: /^wss?$/ }).default("wss://stream.bybit.com/v5/public/linear"),
   /** Venues this gateway opens a feed for, comma-separated schema ids; the default venue is always included. */
   GATEWAY_VENUES: z
     .string()

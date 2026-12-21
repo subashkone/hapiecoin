@@ -27,6 +27,8 @@ export interface MarketDataEvents extends Record<string, unknown> {
 export interface VenueMarketDataOptions {
   restUrl: string;
   wsUrl: string;
+  /** A venue's second public stream, where it has one (Bybit: the linear stream that carries the perpetuals). */
+  linearWsUrl?: string | undefined;
   fetch?: FetchLike | undefined;
   WebSocket?: WebSocketCtor | undefined;
   sleep?: ((ms: number) => Promise<void>) | undefined;

@@ -44,12 +44,17 @@ export interface MarketDataConfig {
   DERIBIT_REST_URL: string;
   DERIBIT_WS_URL: string;
   DERIBIT_WS_INTERVAL: "100ms" | "agg2";
+  BYBIT_REST_URL: string;
+  BYBIT_WS_URL: string;
+  BYBIT_LINEAR_WS_URL: string;
 }
 
 export interface MarketDataEndpoints {
   restUrl: string;
   wsUrl: string;
   channel: string;
+  /** A venue's second public stream, where it has one (ADR-170: Bybit's linear stream, the perpetual's index). */
+  linearWsUrl?: string;
 }
 
 /**
@@ -59,6 +64,8 @@ export interface MarketDataEndpoints {
 const ENDPOINTS: Record<VenueId, (config: MarketDataConfig) => MarketDataEndpoints> = {
   delta_india: (config) => ({ restUrl: config.DELTA_REST_URL, wsUrl: config.DELTA_WS_URL, channel: config.DELTA_WS_CHANNEL }),
   deribit: (config) => ({ restUrl: config.DERIBIT_REST_URL, wsUrl: config.DERIBIT_WS_URL, channel: config.DERIBIT_WS_INTERVAL }),
+  // ADR-170: CoinSwitch's option book is read from Bybit's public market data; the stream has no channel to choose
+  coinswitch: (config) => ({ restUrl: config.BYBIT_REST_URL, wsUrl: config.BYBIT_WS_URL, channel: "", linearWsUrl: config.BYBIT_LINEAR_WS_URL }),
 };
 
 /** The endpoints a venue's session dials, from the gateway config; an id with no entry throws (it used to get Delta's). */

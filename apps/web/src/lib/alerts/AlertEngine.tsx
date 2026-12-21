@@ -54,13 +54,16 @@ export function AlertEngine({ throttleMs = EVAL_THROTTLE_MS }: { throttleMs?: nu
     for (const a of list) if (a.kind === "iv") seen.set(readingKey(a.venue, a.asset), { venue: a.venue, asset: a.asset });
     return [...seen.entries()];
   }, [list]);
-  // one spot per venue and asset (ADR-071), skipped where the venue lists no such market (HOOK_VENUES in lib/venue.ts pins the two)
+  // one spot per venue and asset (ADR-071), skipped where the venue lists no such market (HOOK_VENUES in lib/venue.ts pins them), and for a preview venue that is not offered
   const dBtc = useSpot("BTC", listedVenue("delta_india", "BTC"));
   const dEth = useSpot("ETH", listedVenue("delta_india", "ETH"));
   const dXaut = useSpot("XAUT", listedVenue("delta_india", "XAUT"));
   const rBtc = useSpot("BTC", listedVenue("deribit", "BTC"));
   const rEth = useSpot("ETH", listedVenue("deribit", "ETH"));
   const rXaut = useSpot("XAUT", listedVenue("deribit", "XAUT"));
+  const cBtc = useSpot("BTC", listedVenue("coinswitch", "BTC"));
+  const cEth = useSpot("ETH", listedVenue("coinswitch", "ETH"));
+  const cXaut = useSpot("XAUT", listedVenue("coinswitch", "XAUT"));
   const { data: strategies } = useStrategies();
   const book = usePaperBook(needPnl ? (strategies ?? NONE) : NONE);
   const [ivs, setIvs] = useState<Partial<Record<string, number | null>>>({});
@@ -82,12 +85,15 @@ export function AlertEngine({ throttleMs = EVAL_THROTTLE_MS }: { throttleMs?: nu
         [readingKey("deribit", "BTC")]: rBtc ? Number(rBtc.price) : null,
         [readingKey("deribit", "ETH")]: rEth ? Number(rEth.price) : null,
         [readingKey("deribit", "XAUT")]: rXaut ? Number(rXaut.price) : null,
+        [readingKey("coinswitch", "BTC")]: cBtc ? Number(cBtc.price) : null,
+        [readingKey("coinswitch", "ETH")]: cEth ? Number(cEth.price) : null,
+        [readingKey("coinswitch", "XAUT")]: cXaut ? Number(cXaut.price) : null,
       },
       atmIv: ivs,
       pnl,
     };
     // `book` is rebuilt on every quote version, so pnlOf re-reads the marks
-  }, [needPnl, strategies, book, dBtc, dEth, dXaut, rBtc, rEth, rXaut, ivs]);
+  }, [needPnl, strategies, book, dBtc, dEth, dXaut, rBtc, rEth, rXaut, cBtc, cEth, cXaut, ivs]);
 
   useEffect(() => publishReadings(readings), [readings]);
 

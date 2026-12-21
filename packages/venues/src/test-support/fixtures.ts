@@ -145,3 +145,37 @@ export function loadDeribitTickerFixture(): unknown {
 export function loadDeribitWsFrames(): Record<string, unknown> {
   return loadJson("deribit-ws-frames.json") as Record<string, unknown>;
 }
+
+export type BybitCoin = "btc" | "eth" | "xaut";
+
+/**
+ * Bybit V5 public option instruments recorded 21 Dec 2026 (`{ retCode, result: { list, nextPageCursor }, time }` of
+ * /v5/market/instruments-info?category=option), trimmed to whole expiries: BTC 8JAN27 (48) and 24SEP27 (66), ETH
+ * 8JAN27 (46), XAUT 29JAN27 (52), each with two "PreLaunch" rows of 24DEC26 that the adapter must leave out.
+ */
+export function loadBybitInstrumentsFixture(coin: BybitCoin): unknown {
+  return loadJson(`bybit-instruments-${coin}.json`);
+}
+
+/** /v5/market/tickers?category=option for the same symbols, same capture. */
+export function loadBybitTickersFixture(coin: BybitCoin): unknown {
+  return loadJson(`bybit-tickers-${coin}.json`);
+}
+
+/** /v5/market/instruments-info?category=linear for BTCUSDT, ETHUSDT and XAUTUSDT, keyed by symbol. */
+export function loadBybitLinearInstrumentsFixture(): Record<string, unknown> {
+  return loadJson("bybit-linear-instruments.json") as Record<string, unknown>;
+}
+
+/** /v5/market/tickers?category=linear for the same three perpetuals, keyed by symbol. */
+export function loadBybitLinearTickersFixture(): Record<string, unknown> {
+  return loadJson("bybit-linear-tickers.json") as Record<string, unknown>;
+}
+
+/**
+ * Live public stream frames. `option`: a ticker snapshot, the subscribe answer, a pong, two more snapshots.
+ * `linear`: a ticker snapshot of BTCUSDT followed by six `delta` pushes that carry only the fields that changed.
+ */
+export function loadBybitWsFrames(): { option: Record<string, unknown>[]; linear: Record<string, unknown>[] } {
+  return loadJson("bybit-ws-frames.json") as { option: Record<string, unknown>[]; linear: Record<string, unknown>[] };
+}
