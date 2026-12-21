@@ -37,7 +37,7 @@ export function usePaperBook(strategies: readonly Strategy[]): PaperBook {
   // one subscription set per venue and asset (ADR-069): a strategy's quotes come from its own venue's chain
   const legsBy = useMemo(() => {
     const empty = (): Record<Underlying, ReturnType<typeof serverLegToLocal>[]> => ({ BTC: [], ETH: [], XAUT: [] });
-    const out: Record<VenueId, Record<Underlying, ReturnType<typeof serverLegToLocal>[]>> = { delta_india: empty(), deribit: empty() };
+    const out: Record<VenueId, Record<Underlying, ReturnType<typeof serverLegToLocal>[]>> = { delta_india: empty(), deribit: empty(), coinswitch: empty() };
     for (const s of strategies) for (const l of s.legs) if (l.status === "open" && (s.status === "paper" || s.status === "live")) out[s.venue][s.asset].push(serverLegToLocal(l, s.asset));
     return out;
   }, [strategies]);
@@ -48,17 +48,23 @@ export function usePaperBook(strategies: readonly Strategy[]): PaperBook {
   const rBtc = useLegQuotes("BTC", legsBy.deribit.BTC, "deribit");
   const rEth = useLegQuotes("ETH", legsBy.deribit.ETH, "deribit");
   const rXaut = useLegQuotes("XAUT", legsBy.deribit.XAUT, "deribit");
+  const cBtc = useLegQuotes("BTC", legsBy.coinswitch.BTC, "coinswitch");
+  const cEth = useLegQuotes("ETH", legsBy.coinswitch.ETH, "coinswitch");
+  const cXaut = useLegQuotes("XAUT", legsBy.coinswitch.XAUT, "coinswitch");
   // one spot per venue and asset (ADR-071): a strategy's future legs and its expected-move figures read its own venue's index
-  // (HOOK_VENUES in lib/venue.ts pins the two venues these static tables enumerate)
+  // (HOOK_VENUES in lib/venue.ts pins the venues these static tables enumerate; a preview venue that is not offered subscribes nothing)
   const sBtc = useSpot("BTC", listedVenue("delta_india", "BTC"));
   const sEth = useSpot("ETH", listedVenue("delta_india", "ETH"));
   const sXaut = useSpot("XAUT", listedVenue("delta_india", "XAUT"));
   const rSBtc = useSpot("BTC", listedVenue("deribit", "BTC"));
   const rSEth = useSpot("ETH", listedVenue("deribit", "ETH"));
   const rSXaut = useSpot("XAUT", listedVenue("deribit", "XAUT"));
-  const quotes: Record<VenueId, Record<Underlying, ReturnType<typeof useLegQuotes>>> = { delta_india: { BTC: dBtc, ETH: dEth, XAUT: dXaut }, deribit: { BTC: rBtc, ETH: rEth, XAUT: rXaut } };
-  const spots: Record<VenueId, Record<Underlying, ReturnType<typeof useSpot>>> = { delta_india: { BTC: sBtc, ETH: sEth, XAUT: sXaut }, deribit: { BTC: rSBtc, ETH: rSEth, XAUT: rSXaut } };
-  const version = dBtc.version + dEth.version + dXaut.version + rBtc.version + rEth.version + rXaut.version;
+  const cSBtc = useSpot("BTC", listedVenue("coinswitch", "BTC"));
+  const cSEth = useSpot("ETH", listedVenue("coinswitch", "ETH"));
+  const cSXaut = useSpot("XAUT", listedVenue("coinswitch", "XAUT"));
+  const quotes: Record<VenueId, Record<Underlying, ReturnType<typeof useLegQuotes>>> = { delta_india: { BTC: dBtc, ETH: dEth, XAUT: dXaut }, deribit: { BTC: rBtc, ETH: rEth, XAUT: rXaut }, coinswitch: { BTC: cBtc, ETH: cEth, XAUT: cXaut } };
+  const spots: Record<VenueId, Record<Underlying, ReturnType<typeof useSpot>>> = { delta_india: { BTC: sBtc, ETH: sEth, XAUT: sXaut }, deribit: { BTC: rSBtc, ETH: rSEth, XAUT: rSXaut }, coinswitch: { BTC: cSBtc, ETH: cSEth, XAUT: cSXaut } };
+  const version = dBtc.version + dEth.version + dXaut.version + rBtc.version + rEth.version + rXaut.version + cBtc.version + cEth.version + cXaut.version;
   const money: MoneyFormat = settings ? { currency: settings.currency === "INR" ? "INR" : "USD", rate: settings.conversionRate } : USD;
 
   return useMemo(() => {

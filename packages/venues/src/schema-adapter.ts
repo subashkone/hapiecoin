@@ -29,7 +29,7 @@ import type { ChainRow, ChainSnapshot, Instrument, Quote, Venue } from "./types.
 /** The schema venue id of Delta records; every venue maps through `schemaVenueOf` (ADR-067). */
 export const SCHEMA_VENUE: SchemaVenue = "delta_india";
 
-const SCHEMA_VENUES: Readonly<Record<Venue, SchemaVenue>> = { delta: "delta_india", deribit: "deribit" };
+const SCHEMA_VENUES: Readonly<Record<Venue, SchemaVenue>> = { delta: "delta_india", deribit: "deribit", coinswitch: "coinswitch" };
 
 /** The shared-schema id of a venue-native record's venue tag. */
 export function schemaVenueOf(venue: Venue): SchemaVenue {
@@ -37,7 +37,11 @@ export function schemaVenueOf(venue: Venue): SchemaVenue {
 }
 
 const SCHEMA_UNDERLYINGS: readonly string[] = ["BTC", "ETH", "XAUT"];
-const SCHEMA_CURRENCIES: readonly string[] = ["USD", "INR"];
+/**
+ * Venue quote asset -> the schema's currency. The schema's currencies are the two the app displays; a contract quoted
+ * in the USDT stablecoin is carried as USD, at par (ADR-170; the market spec of its venue still says USDT, GAPS #202 e).
+ */
+const SCHEMA_CURRENCIES: Readonly<Record<string, SchemaInstrument["quoteCurrency"]>> = { USD: "USD", INR: "INR", USDT: "USD" };
 
 /** A venue record cannot be expressed in the shared schema (unsupported underlying, kind, currency, missing spot). */
 export class SchemaAdapterError extends Error {
@@ -73,7 +77,8 @@ export function toSchemaInstrument(inst: Instrument): SchemaInstrument {
     throw new SchemaAdapterError(inst.symbol, "contract kind is not an option or future");
   const kind: SchemaInstrumentKind = inst.kind;
   const underlying = schemaUnderlying(inst.symbol, inst.underlying);
-  if (!SCHEMA_CURRENCIES.includes(inst.quoteAsset)) {
+  const quoteCurrency = Object.hasOwn(SCHEMA_CURRENCIES, inst.quoteAsset) ? SCHEMA_CURRENCIES[inst.quoteAsset] : undefined;
+  if (quoteCurrency === undefined) {
     throw new SchemaAdapterError(inst.symbol, `quote asset ${inst.quoteAsset} is not a supported currency`);
   }
   const isOption = kind === "call" || kind === "put";
@@ -89,7 +94,7 @@ export function toSchemaInstrument(inst: Instrument): SchemaInstrument {
     kind,
     contractSize: inst.contractValue,
     tickSize: inst.tickSize,
-    quoteCurrency: inst.quoteAsset as SchemaInstrument["quoteCurrency"],
+    quoteCurrency,
     venueProductId: inst.id,
     isActive: inst.state === "live",
   };
@@ -135,7 +140,7 @@ export function toSchemaQuote(q: Quote, fallbackSpot?: string | null): SchemaQuo
       gamma: q.greeks.gamma,
       theta: q.greeks.theta,
       vega: q.greeks.vega,
-      rho: q.greeks.rho,
+      ...(q.greeks.rho === undefined ? {} : { rho: q.greeks.rho }),
     };
     out.greeks = greeks;
   }

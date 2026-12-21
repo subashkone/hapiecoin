@@ -57,6 +57,8 @@ const RawEnv = z.object({
   DELTA_REST_URL: z.url().default("https://api.india.delta.exchange"),
   /** Deribit public REST (ADR-067, data-only); read only when API_VENUES lists deribit. */
   DERIBIT_REST_URL: z.url().default("https://www.deribit.com/api/v2"),
+  /** ADR-170: Bybit's public REST (no key), the market data of the CoinSwitch preview venue; read only when API_VENUES lists coinswitch. */
+  BYBIT_REST_URL: z.url().default("https://api.bybit.com"),
   /** Venues whose public market data this API reads (IV snapshots, settlement spot, rule ticks), comma-separated (ADR-070). */
   API_VENUES: z.string().default("delta_india"),
   /** Egress IP users must whitelist at the exchange (HC-SH-036). Placeholder until the production egress is fixed. */
@@ -352,7 +354,7 @@ export function loadConfig(
     deltaRestUrl: e.DELTA_REST_URL,
     deltaTradingRestUrl: e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL,
     ...tradingEnvOf(e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL),
-    venueRestUrls: { delta_india: e.DELTA_REST_URL, deribit: e.DERIBIT_REST_URL },
+    venueRestUrls: { delta_india: e.DELTA_REST_URL, deribit: e.DERIBIT_REST_URL, coinswitch: e.BYBIT_REST_URL },
     apiVenues,
     trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS },
     autopilotLive: autopilotLiveOf(e.AUTOPILOT_LIVE, e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL, e.NODE_ENV === "test"),

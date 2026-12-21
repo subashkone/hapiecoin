@@ -2213,6 +2213,34 @@
   "evidence": "ADR-169 (20 Dec 2026): packages/venues/src/port/adapter.ts (preview, shortLabel, isOffered, offeredVenues), apps/gateway/src/feed/market-data.ts (marketDataUrls), apps/api/src/venues.ts (requireOffered), apps/web/src/lib/venue.ts (offeredVenueCores, venueOffered), apps/web/src/lib/store.ts, apps/web/src/lib/strategy/share.ts, apps/web/src/components/header/widgets.tsx; test: packages/venues/src/port/conformance.test.ts HC-SH-149, apps/gateway/src/feed/market-data.test.ts HC-SH-149, apps/api/src/venues.test.ts HC-SH-149, apps/api/src/venue-preview.test.ts HC-SH-149, apps/web/src/lib/venue-preview.test.tsx HC-SH-149"
  },
  {
+  "id": "HC-SH-150",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · CoinSwitch (preview)",
+  "feature": "CoinSwitch BTC, ETH and XAUT option chains behind the venue port, a preview, data-only venue read from Bybit's public market data",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Hidden unless the gateway, the API and the web build name it. Named, the header has a CoinSwitch button whose tooltip says it is a preview, data-only, and that its prices come from Bybit's public market data, in USDT. Chains, expiries, strikes, marks, IV and the venue's greeks come from Bybit's public REST and its option stream; the spot from the index on every ticker, or the perpetual's on a second stream when no chain is open. No key is used, no order can be built for it, and Autopilot, proposals and playbook records leave it out",
+  "evidence": "ADR-170 (21 Dec 2026): packages/venues/src/bybit/ (raw, normalize, rest, ws, market-data), packages/venues/src/port/coinswitch.ts, coinswitch-clients.ts, apps/gateway/src/feed/market-data.ts, apps/api/src/venues.ts (establishedVenues, called in autopilot.ts, proposals.ts, playbooks.ts), apps/web/src/lib/venue.ts (venueTitle, listedVenue); fixtures spec/fixtures/bybit-*.json; test: packages/venues/src/bybit/normalize.test.ts HC-SH-150, rest.test.ts HC-SH-150, ws.test.ts HC-SH-150, market-data.test.ts HC-SH-150, packages/venues/src/port/coinswitch.test.ts HC-SH-150, apps/gateway/src/feed/market-data.test.ts HC-SH-150, apps/api/src/venues.test.ts HC-SH-150, apps/web/src/lib/venue-coinswitch.test.tsx HC-SH-150"
+ },
+ {
+  "id": "HC-SH-151",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · venue switch",
+  "feature": "A screen that asks for a venue not offered here is told so: \"… is not available on HapieCoin yet\"",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Adjust or Load in Builder on a strategy of a venue this build does not offer shows a notice naming the venue, before anything is asked, and leaves the workspace, the workbench and any open question as they are. The API says the same sentence when it refuses a strategy, an exchange or an alert on such a venue",
+  "evidence": "ADR-170 (21 Dec 2026): apps/web/src/lib/store.ts (venueRefused, requestVenue, openAdjust), apps/web/src/components/header/VenueSwitchDialog.tsx, apps/web/src/lib/venue.ts (notOfferedNote); test: apps/web/src/lib/venue-coinswitch.test.tsx HC-SH-151"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",

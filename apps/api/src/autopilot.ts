@@ -57,6 +57,7 @@ import { autopilotRuns, autopilotSettings, brokers, instrumentMarks, ivSnapshots
 import { AUTOPILOT_NOT_IN_PLAN, AUTOPILOT_UNRESTRICTED, type AutopilotScope, activeSubscription, autopilotPlanRefusal, autopilotScope, freePlan } from "./entitlements.js";
 import { PLAYBOOK_ASSETS } from "./playbooks.js";
 import { newId } from "./routes/shared.js";
+import { establishedVenues } from "./venues.js";
 
 export interface AutopilotDeps {
   db: Db;
@@ -393,6 +394,9 @@ export const AUTOPILOT_ASSETS: readonly PlaybookAsset[] = [...PLAYBOOK_ASSETS, "
 /** One pass over every venue, underlying, playbook and trader with Autopilot on. */
 export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]): Promise<AutopilotReport> {
   const report: AutopilotReport = { entered: 0, skipped: 0, noted: 0, failed: 0 };
+  // ADR-170: Autopilot never enters a trade on a venue still being built, whatever list it is handed
+  const open = establishedVenues(venues);
+  if (open.length === 0) return report;
   const nowMs = (deps.now ?? Date.now)();
   const at = new Date(nowMs);
   const maxOpen = deps.maxOpen ?? AUTOPILOT_MAX_OPEN;
@@ -432,7 +436,7 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
   /** Null when the plan lets this trader enter this strategy, else the reason for the log. */
   const outsidePlan = async (t: Trader, playbookId: string): Promise<string | null> => autopilotPlanRefusal(await scopeOf(t), playbookId, isSavedId(playbookId));
 
-  for (const venue of venues) {
+  for (const venue of open) {
     const adapter = getVenue(venue);
     const venueLots = defaultLotSizes(adapter) as Record<string, string>;
     for (const asset of AUTOPILOT_ASSETS) {
@@ -443,7 +447,7 @@ export async function runAutopilot(deps: AutopilotDeps, venues: readonly Venue[]
         const days = live ? [...(await eodDaysCached(deps.db, venue, asset)).filter((d) => d.day < live.day), live] : [];
         const calendar = calendarFor(adapter.calendar.settlementHourUtc(asset));
         const saved = await savedOf();
-        if (saved.unreadable.length > 0 && asset === AUTOPILOT_ASSETS[0] && venue === venues[0]) deps.logger.warn({ ids: saved.unreadable }, "autopilot left out saved strategies whose settings cannot be read");
+        if (saved.unreadable.length > 0 && asset === AUTOPILOT_ASSETS[0] && venue === open[0]) deps.logger.warn({ ids: saved.unreadable }, "autopilot left out saved strategies whose settings cannot be read");
         const playbooks: readonly Playbook[] = saved.playbooks.length === 0 ? AUTOPILOT_PLAYBOOKS : [...AUTOPILOT_PLAYBOOKS, ...saved.playbooks];
         for (const p of playbooks) {
           if (!p.assets.includes(asset) || (p.clock && !p.clock.venues.includes(venue))) continue;

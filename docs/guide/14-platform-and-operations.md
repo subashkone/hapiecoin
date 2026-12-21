@@ -1,6 +1,6 @@
 # Platform and operations
 
-Part of the [HapieCoin feature guide](README.md). 13 traced features on 12 screens; 13 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 15 traced features on 14 screens; 15 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -63,6 +63,18 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | ID | Feature | How it behaves | Status | Tested by |
 |---|---|---|---|---|
 | HC-SH-122 | Deribit BTC and ETH option chains behind the venue port, data-only | packages/venues gains a Deribit adapter (public REST and JSON-RPC socket, no key): inverse coin contracts are converted to USD per underlying unit with the index at the adapter, greeks pass through, names round-trip, settlement 08:00 UTC; VENUES lists deribit; the gateway opens one session per venue in GATEWAY_VENUES and routes chain:deribit:* topics to it (healthz feed.venues); the API accepts Deribit exchanges and paper strategies but refuses API keys and live orders for a data-only venue with a 409 | built | unit (venues) |
+
+### Venues · preview switch
+
+| ID | Feature | How it behaves | Status | Tested by |
+|---|---|---|---|---|
+| HC-SH-149 | A venue still being built is hidden and refused unless it is named; no venue is left to another venue's settings | A venue marked preview in the port is offered only where it is named: the header chip lists it only when the build names it (NEXT_PUBLIC_PREVIEW_VENUES), a remembered workspace or a shared link on it opens the default venue or is refused, and the API refuses a new strategy, exchange or alert on it unless API_VENUES lists it. The gateway has one set of endpoints per venue and throws for a venue it has none for. No venue is a preview today, so nothing changes for a user | built | unit (Vitest) |
+
+### Venues · CoinSwitch (preview)
+
+| ID | Feature | How it behaves | Status | Tested by |
+|---|---|---|---|---|
+| HC-SH-150 | CoinSwitch BTC, ETH and XAUT option chains behind the venue port, a preview, data-only venue read from Bybit's public market data | Hidden unless the gateway, the API and the web build name it. Named, the header has a CoinSwitch button whose tooltip says it is a preview, data-only, and that its prices come from Bybit's public market data, in USDT. Chains, expiries, strikes, marks, IV and the venue's greeks come from Bybit's public REST and its option stream; the spot from the index on every ticker, or the perpetual's on a second stream when no chain is open. No key is used, no order can be built for it, and Autopilot, proposals and playbook records leave it out | built | unit (Vitest) |
 
 ### Venues · API per venue
 

@@ -9,7 +9,8 @@
  * fractions (0.42 = 42 %); greeks are plain numbers (pure math inputs); timestamps are epoch ms.
  */
 
-export type Venue = "delta" | "deribit";
+/** The venue a record belongs to. "coinswitch" records are read from Bybit's public market data (ADR-170). */
+export type Venue = "delta" | "deribit" | "coinswitch";
 
 export type InstrumentKind = "call" | "put" | "future" | "perpetual" | "other";
 
@@ -55,7 +56,8 @@ export interface Greeks {
   gamma: number;
   theta: number;
   vega: number;
-  rho: number;
+  /** Absent when the venue sends none (Bybit's option tickers carry delta, gamma, vega and theta only). */
+  rho?: number | undefined;
 }
 
 export interface Quote {

@@ -133,6 +133,12 @@ export interface VenueCore {
    * hidden and refused everywhere else. Absent on a venue every user already has.
    */
   readonly preview?: boolean;
+  /**
+   * Where the venue's market data is read from when that is not the venue itself (ADR-170: CoinSwitch's option book
+   * is read from "Bybit's public market data"). Shown wherever the venue is named, so no price is passed off as
+   * coming from somewhere it does not. Absent when the venue is its own source.
+   */
+  readonly dataSource?: string;
   readonly underlyings: readonly Underlying[];
   readonly markets: Readonly<Partial<Record<Underlying, MarketSpec>>>;
   readonly symbols: SymbolCodec;

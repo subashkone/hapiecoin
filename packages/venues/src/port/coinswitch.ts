@@ -1,0 +1,90 @@
+/**
+ * CoinSwitch options behind the venue port, the browser-safe core (ADR-170). A PREVIEW venue (ADR-169): hidden and
+ * refused unless it is named. Data-only: no trading factory, so `tradingClientOf` refuses it and no order can be
+ * built for it. Its option book is Bybit's, and HapieCoin reads it from Bybit's public market data (`dataSource`),
+ * so no CoinSwitch key is used for a price. Linear contracts of one coin, quoted and settled in USDT, European,
+ * settling at 08:00 UTC. The index arrives on every ticker, so there is no spot fallback.
+ */
+import type { Underlying } from "@hapiecoin/schema";
+import { BYBIT_SETTLEMENT_HOUR_UTC, bybitPerpetual, formatBybitOption, isBybitOption, parseBybitOption, parseBybitPerpetual } from "../bybit/normalize.js";
+import { expiryCodeToDate } from "../delta/normalize.js";
+import { isSchemaInstrument, schemaInstrumentId, toSchemaChainRows, toSchemaChainSnapshot, toSchemaInstrument, toSchemaQuote } from "../schema-adapter.js";
+import { type MarketSpec, type VenueCore, ownMarket } from "./adapter.js";
+
+function market(underlying: Underlying, lotSize: string, tickSize: string): MarketSpec {
+  return {
+    underlying,
+    quoteCcy: "USDT",
+    settleCcy: "USDT",
+    /** One coin per contract; the size of an order is entered in the coin. */
+    multiplier: "1",
+    /** The venue's smallest order (`minOrderQty`), so a lot defaults to that. */
+    lotSize,
+    /** The finest price step; BTC and ETH step up to a coarser one above a price (GAPS #202 f). */
+    tickSize,
+    exerciseStyle: "european",
+    settlementHourUtc: BYBIT_SETTLEMENT_HOUR_UTC,
+    timezone: "UTC",
+    isInverse: false,
+    perpetualSymbol: bybitPerpetual(underlying),
+  };
+}
+
+/**
+ * From spec/fixtures/bybit-instruments-*.json (21 Dec 2026): BTC orders from 0.01 in steps of 0.01, tick 1 under a
+ * price of 100 and 5 above; ETH from 0.1, tick 0.01 under 5 and 0.1 above; XAUT from 0.1, tick 0.1. The venue also
+ * lists SOL, which is not one of the app's underlyings.
+ */
+export const COINSWITCH_MARKETS: Readonly<Partial<Record<Underlying, MarketSpec>>> = {
+  BTC: market("BTC", "0.01", "1"),
+  ETH: market("ETH", "0.1", "0.01"),
+  XAUT: market("XAUT", "0.1", "0.1"),
+};
+
+function settlementHour(): number {
+  return BYBIT_SETTLEMENT_HOUR_UTC;
+}
+
+export const COINSWITCH_CORE: VenueCore = {
+  id: "coinswitch",
+  label: "CoinSwitch",
+  preview: true,
+  dataSource: "Bybit's public market data",
+  underlyings: ["BTC", "ETH", "XAUT"],
+  markets: COINSWITCH_MARKETS,
+  symbols: {
+    isOption: isBybitOption,
+    parseOption: parseBybitOption,
+    formatOption: formatBybitOption,
+    perpetual: bybitPerpetual,
+    parsePerpetual: parseBybitPerpetual,
+  },
+  calendar: {
+    settlementHourUtc: settlementHour,
+    expirySettlementIso: (code) => new Date(`${expiryCodeToDate(code)}T08:00:00.000Z`).toISOString(),
+  },
+  /** Data-only: nothing is traded here yet, so the fee defaults are zero (the venue's own charge is not known). */
+  fees: { feePct: "0", gstPct: "0", feeCapPct: "0", basis: "spot-notional" },
+  feeRule: null, // its fee schedule has not been read, so the backtest charges nothing here
+  capabilities: {
+    options: true,
+    perpetuals: true,
+    liveTrading: false,
+    greeksFromVenue: true,
+    oiInCompactTicker: true,
+    spotFallback: null,
+  },
+  schema: {
+    isSupported: isSchemaInstrument,
+    instrumentId: (symbol) => schemaInstrumentId(symbol, "coinswitch"),
+    instrument: toSchemaInstrument,
+    quote: toSchemaQuote,
+    chainRows: toSchemaChainRows,
+    chainSnapshot: toSchemaChainSnapshot,
+  },
+};
+
+/** Spec lookup for the port helpers (own keys only). */
+export function coinswitchMarket(underlying: string): MarketSpec | undefined {
+  return ownMarket(COINSWITCH_MARKETS, underlying);
+}

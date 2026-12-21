@@ -124,6 +124,17 @@ export type { DeribitTickerInterval, DeribitWsClientOptions, DeribitWsEvents } f
 export { DeribitMarketData, createDeribitMarketData } from "./deribit/market-data.js";
 export type { DeribitMarketDataOptions } from "./deribit/market-data.js";
 
+// ADR-170: CoinSwitch options, data-only, read from Bybit's public market data
+export * as bybitRaw from "./bybit/raw.js";
+export { BYBIT_SETTLEMENT_HOUR_UTC, BYBIT_TRADING, bybitPerpetual, bybitPerpetualId, finestTick, formatBybitOption, isBybitOption, linearToQuote, parseBybitOption, parseBybitPerpetual, restOptionTick, toBybitInstrument, toBybitPerpetual, toBybitQuote, wsOptionTick } from "./bybit/normalize.js";
+export type { BybitOptionTick, ParsedBybitOption } from "./bybit/normalize.js";
+export { BybitRestClient } from "./bybit/rest.js";
+export type { BybitRestClientOptions } from "./bybit/rest.js";
+export { BYBIT_HEARTBEAT_TIMEOUT_MS, BYBIT_MAX_TOPICS, BYBIT_PING_MS, BYBIT_TOPICS_PER_REQUEST, BybitWsClient } from "./bybit/ws.js";
+export type { BybitWsClientOptions, BybitWsEvents } from "./bybit/ws.js";
+export { BybitMarketData, createBybitMarketData, linearStreamOf } from "./bybit/market-data.js";
+export type { BybitMarketDataOptions } from "./bybit/market-data.js";
+
 export {
   SCHEMA_VENUE,
   schemaVenueOf,
@@ -162,6 +173,8 @@ export type {
 export { DEFAULT_VENUE, VENUE_REGISTRY, getVenue, listVenues } from "./port/registry.js";
 export { DELTA_INDIA, deltaIndiaRest } from "./port/delta-india-clients.js";
 export { DERIBIT, deribitRest } from "./port/deribit-clients.js";
+export { COINSWITCH, coinswitchRest } from "./port/coinswitch-clients.js";
+export { COINSWITCH_CORE, COINSWITCH_MARKETS, coinswitchMarket } from "./port/coinswitch.js";
 export { DERIBIT_CORE, DERIBIT_MARKETS, deribitLabelToExpiryCode, deribitMarket } from "./port/deribit.js";
 export { DELTA_INDIA_CORE, DELTA_INDIA_MARKETS, formatDeltaOption, parseDeltaPerpetual } from "./port/delta-india.js";
 export { VENUE_CORES, getVenueCore, listVenueCores } from "./port/core.js";

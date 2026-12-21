@@ -1,6 +1,6 @@
 # Workspace chrome, settings and dialogs
 
-Part of the [HapieCoin feature guide](README.md). 122 traced features on 27 screens; 121 built and tested, 1 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 123 traced features on 27 screens; 122 built and tested, 1 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -321,6 +321,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | ID | Feature | How it behaves | Status | Tested by |
 |---|---|---|---|---|
 | HC-SH-124 | Header venue chip: the workspace follows the chosen venue (chains, quotes, expiries, lot sizes, create bodies), data-only venues gated | the workspace store owns the venue (persisted, unknown ids fall back to Delta India); switching clears the Builder after a confirm when legs exist and moves the asset to one the venue lists; useChain / useChains / useLegQuotes, the chain panel and the option details subscribe on the venue; expiries come from the gateway's feed.venues[id] with that venue's settlement hour; market history sends venue=; lot sizes take the venue's listed lot off the default; the trade-mode dialog blocks Live on a data-only venue with the plain reason, the exchange form names its venue; loading a strategy, opening the workbench or a share link switches to the strategy's venue first; strategy figures use the strategy's venue lot size and settlement hour; the API refuses an asset the venue does not list; spot stays the default venue's index (GAPS #86) | built | unit (web) |
+| HC-SH-151 | A screen that asks for a venue not offered here is told so: "… is not available on HapieCoin yet" | Adjust or Load in Builder on a strategy of a venue this build does not offer shows a notice naming the venue, before anything is asked, and leaves the workspace, the workbench and any open question as they are. The API says the same sentence when it refuses a strategy, an exchange or an alert on such a venue | built | unit (Vitest) |
 
 ### Venues · spot per venue
 

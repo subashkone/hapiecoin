@@ -3,9 +3,13 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { type FetchLike, VenueCapabilityError, getVenueCore } from "@hapiecoin/venues";
+import { runAutopilot } from "./autopilot.js";
 import { loadConfig } from "./config.js";
+import type { Db } from "./db/client.js";
+import { refreshPlaybookRecords } from "./playbooks.js";
+import { detectProposals } from "./proposals.js";
 import { HttpError } from "./security/errors.js";
-import { createVenueClients, notOfferedReason, requireOffered } from "./venues.js";
+import { createVenueClients, establishedVenues, notOfferedReason, requireOffered } from "./venues.js";
 
 const BASE = { NODE_ENV: "test", BETTER_AUTH_SECRET: "0123456789abcdef0123456789abcdef", CREDENTIALS_ENC_KEY: Buffer.alloc(32, 1).toString("base64") };
 const fixture = (name: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../spec/fixtures/${name}`, import.meta.url)), "utf-8"));
@@ -127,5 +131,46 @@ describe("HC-SH-149 a preview venue is used only where this API serves it (ADR-1
     expect((thrown as HttpError).message).toBe("Somewhere is not available on HapieCoin yet");
     expect(notOfferedReason(preview, ["delta_india", "deribit"])).toBeNull();
     expect(() => requireOffered(preview, ["deribit"])).not.toThrow();
+  });
+});
+
+describe("HC-SH-150 Autopilot, proposals and playbook records leave a preview venue out (ADR-170)", () => {
+  it("keeps every venue a user has, in the order given, and drops CoinSwitch while it is a preview", () => {
+    expect(establishedVenues(["delta_india"])).toEqual(["delta_india"]);
+    expect(establishedVenues(["deribit", "delta_india"])).toEqual(["deribit", "delta_india"]);
+    expect(establishedVenues(["delta_india", "coinswitch", "deribit"])).toEqual(["delta_india", "deribit"]);
+    expect(establishedVenues(["coinswitch"])).toEqual([]);
+  });
+
+  it("the three engines leave a preview venue out themselves: handed only CoinSwitch, none of them reads anything", async () => {
+    // a database that fails on any use: an engine that looked at the venue would have to read its chain or its traders
+    const untouched = new Proxy({}, { get: (_target, key) => { throw new Error(`database read: ${String(key)}`); } }) as unknown as Db;
+    const logger = { info: () => undefined, warn: () => undefined };
+    expect(await runAutopilot({ db: untouched, logger }, ["coinswitch"])).toEqual({ entered: 0, skipped: 0, noted: 0, failed: 0 });
+    expect(await detectProposals({ db: untouched, logger, telegram: null, webUrl: "https://x.example", telegramCap: 3 }, ["coinswitch"])).toEqual({ created: 0, skipped: 0, noRecord: 0, noData: 0 });
+    expect(await refreshPlaybookRecords({ db: untouched, logger }, ["coinswitch"])).toEqual({ computed: 0, skipped: 0, noData: 0, failed: 0 });
+    // the same database does fail an engine that is handed a venue every user has, so the three checks above can fail
+    await expect(runAutopilot({ db: untouched, logger }, ["delta_india", "coinswitch"])).rejects.toThrow("database read");
+    await expect(detectProposals({ db: untouched, logger, telegram: null, webUrl: "https://x.example", telegramCap: 3 }, ["coinswitch", "delta_india"])).rejects.toThrow("database read");
+  });
+
+  it("CoinSwitch is refused at create until API_VENUES names it, and is read from Bybit's public REST when it does", async () => {
+    const core = getVenueCore("coinswitch");
+    expect(notOfferedReason(core, ["delta_india"])).toBe("CoinSwitch is not available on HapieCoin yet");
+    expect(notOfferedReason(core, ["delta_india", "coinswitch"])).toBeNull();
+    const config = loadConfig({ ...BASE, API_VENUES: "delta_india,coinswitch" }, { warn: () => undefined });
+    expect(config.venueRestUrls.coinswitch).toBe("https://api.bybit.com");
+    expect(loadConfig({ ...BASE, BYBIT_REST_URL: "https://api.bybit.example" }, { warn: () => undefined }).venueRestUrls.coinswitch).toBe("https://api.bybit.example");
+    const asked: string[] = [];
+    const clients = createVenueClients(config, { fetch: (input) => {
+      asked.push(new URL(input).host);
+      return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(JSON.stringify({ retCode: 0, result: { list: [] }, time: 1 })) });
+    } });
+    expect(clients.venues).toEqual(["delta_india", "coinswitch"]);
+    expect(clients.restFor("coinswitch")).not.toBeNull();
+    expect(() => clients.tradingFor("coinswitch")).toThrowError(VenueCapabilityError); // data-only: no trading client was built
+    expect(await clients.liveSpot("BTC", "coinswitch")).toBeNull(); // an empty list has no spot
+    expect(asked).toContain("api.bybit.com");
+    expect(await clients.marginInputs("BTC", "coinswitch")).toBeNull(); // nothing is traded here, so no margin is asked for
   });
 });

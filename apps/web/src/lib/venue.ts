@@ -53,16 +53,19 @@ export function perpetualSymbolOf(asset: string, venue: string = readVenue()): s
   return ownMarket(getVenueCore(venue).markets, asset)?.perpetualSymbol ?? null;
 }
 
-/** `venue` when it lists `asset`, else null: the spot subscription of a pair the venue does not trade is skipped (Deribit has no XAUT). */
+/**
+ * `venue` when it lists `asset` and is offered here, else null: the spot subscription of a pair the venue does not trade
+ * is skipped (Deribit has no XAUT), and so is every subscription of a preview venue this build does not name (ADR-170).
+ */
 export function listedVenue(venue: VenueId, asset: string): VenueId | null {
-  return ownMarket(getVenueCore(venue).markets, asset) === undefined ? null : venue;
+  return ownMarket(getVenueCore(venue).markets, asset) === undefined || !venueOffered(venue) ? null : venue;
 }
 
 /**
  * The venues the static per-venue hook tables enumerate (`usePaperBook`, `AlertEngine`: one `useSpot` / `useLegQuotes` per venue and
  * asset, hook counts must be static). `satisfies` pins the tuple: when `VENUES` grows this line stops compiling and those tables get their row.
  */
-export const HOOK_VENUES = VENUES satisfies readonly ["delta_india", "deribit"];
+export const HOOK_VENUES = VENUES satisfies readonly ["delta_india", "deribit", "coinswitch"];
 
 /** ADR-169 (HC-SH-149): the preview venues this build names (`NEXT_PUBLIC_PREVIEW_VENUES`); none unless it says so. */
 export function previewVenuesEnabled(): string[] {
@@ -82,6 +85,30 @@ export function venueOffered(venue: string, enabled: readonly string[] = preview
 /** True when the venue serves data only: chains, analysis and paper trading, no API keys, no live orders (ADR-067). */
 export function dataOnly(venue: string): boolean {
   return !getVenueCore(venue).capabilities.liveTrading;
+}
+
+/**
+ * What a venue is, in one line, for its chip's tooltip (ADR-170): its name, what it cannot do, and where its prices
+ * come from and in what currency when that is not the venue itself and not USD. "Delta Exchange India",
+ * "Deribit (data-only)", "CoinSwitch (preview, data-only) · prices from Bybit's public market data, in USDT".
+ */
+export function venueTitle(venue: string): string {
+  const core = getVenueCore(venue);
+  const tags = [...(core.preview === true ? ["preview"] : []), ...(dataOnly(venue) ? ["data-only"] : [])];
+  const quoted = [...new Set(Object.values(core.markets).map((m) => m.quoteCcy))].filter((c) => c !== "USD");
+  const source = [...(core.dataSource === undefined ? [] : [`prices from ${core.dataSource}`]), ...(quoted.length > 0 ? [`in ${quoted.join(" and ")}`] : [])];
+  return `${core.label}${tags.length > 0 ? ` (${tags.join(", ")})` : ""}${source.length > 0 ? ` · ${source.join(", ")}` : ""}`;
+}
+
+/** The sentence shown when a venue was switched to: what it is for, and where its prices come from when that is not the venue. */
+export function venueSwitchedNote(venue: string): string {
+  const core = getVenueCore(venue);
+  return `Venue switched.${dataOnly(venue) ? " Data-only: chains, analysis and paper trading." : ""}${core.dataSource === undefined ? "" : ` Prices from ${core.dataSource}.`}`;
+}
+
+/** The sentence shown when a screen asks for a venue that is not offered here (HC-SH-151): the API says the same at create. */
+export function notOfferedNote(venue: string): string {
+  return `${getVenueCore(venue).label} is not available on HapieCoin yet`;
 }
 
 /** The plain sentence the UI shows wherever a live path is refused on a data-only venue (mirrors the API's 409). */

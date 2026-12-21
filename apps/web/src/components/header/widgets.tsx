@@ -5,7 +5,7 @@ import { Plug, Tooltip, Wallet, cn, toast } from "@hapiecoin/ui";
 import { TradingEnvTag } from "@/components/trading/TradingEnvTag";
 import { UNDERLYINGS, type Underlying } from "@hapiecoin/schema";
 import { type VenueId, getVenueCore, shortLabelOf } from "@hapiecoin/venues/core";
-import { dataOnly, offeredVenueCores, perpetualSymbolOf } from "@/lib/venue";
+import { offeredVenueCores, perpetualSymbolOf, venueSwitchedNote, venueTitle } from "@/lib/venue";
 import { useCredential, useSettings, useUpdateSettings } from "@/lib/api/queries";
 import { useCurrentAccount } from "@/lib/accounts";
 import { useLivePositions } from "@/lib/api/live";
@@ -62,7 +62,7 @@ export function VenueSwitch() {
   const requestVenue = useUiStore((s) => s.requestVenue);
   const pick = (id: VenueId) => {
     if (id === venue) return;
-    requestVenue(id, () => toast(getVenueCore(id).label, { description: dataOnly(id) ? "Venue switched. Data-only: chains, analysis and paper trading." : "Venue switched." }));
+    requestVenue(id, () => toast(getVenueCore(id).label, { description: venueSwitchedNote(id) }));
   };
   return (
     <div className="hidden flex-col leading-tight md:flex" data-testid="header-venue" data-venue={venue}>
@@ -75,7 +75,7 @@ export function VenueSwitch() {
             type="button"
             aria-selected={c.id === venue}
             data-testid={`venue-${c.id}`}
-            title={dataOnly(c.id) ? `${c.label} (data-only)` : c.label}
+            title={venueTitle(c.id)}
             onClick={() => pick(c.id)}
             className={cn("rounded-sm px-2 py-0.5 text-2xs transition-colors", c.id === venue ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
           >

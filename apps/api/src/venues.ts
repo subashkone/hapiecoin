@@ -38,6 +38,16 @@ export function notOfferedReason(venue: Pick<VenueCore, "id" | "label" | "previe
   return isOffered(venue, apiVenues) ? null : `${venue.label} is not available on HapieCoin yet`;
 }
 
+/**
+ * ADR-170 (HC-SH-150): the venues the engines that act for a trader or speak to one run on, which is every venue of
+ * API_VENUES that is not a preview. Autopilot never enters a trade on a venue still being built, and no playbook
+ * record or proposal (a Telegram line to a trader) is made for one. The jobs that only read a venue's market data
+ * (IV snapshots, settlement spot, rule ticks, chain history) keep the whole list.
+ */
+export function establishedVenues(apiVenues: readonly Venue[]): Venue[] {
+  return apiVenues.filter((venue) => getVenue(venue).preview !== true);
+}
+
 /** Refuses (400) a strategy, an exchange or an alert on a venue this API does not offer. */
 export function requireOffered(venue: Pick<VenueCore, "id" | "label" | "preview">, apiVenues: readonly string[]): void {
   const why = notOfferedReason(venue, apiVenues);

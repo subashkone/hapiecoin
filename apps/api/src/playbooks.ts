@@ -14,6 +14,7 @@ import { and, eq } from "drizzle-orm";
 import { eodDaysCached } from "./chain-eod.js";
 import type { Db } from "./db/client.js";
 import { playbookRecords } from "./db/schema.js";
+import { establishedVenues } from "./venues.js";
 
 export const PLAYBOOK_ASSETS: readonly Underlying[] = ["BTC", "ETH"];
 
@@ -54,7 +55,8 @@ export function computePlaybookRecord(p: Playbook, days: readonly EodDay[], venu
 export async function refreshPlaybookRecords(deps: PlaybookRecordDeps, venues: readonly Venue[]): Promise<{ computed: number; skipped: number; noData: number; failed: number }> {
   const now = new Date(deps.now?.() ?? Date.now());
   const totals = { computed: 0, skipped: 0, noData: 0, failed: 0 };
-  for (const venue of venues) {
+  // ADR-170: no record is kept for a venue still being built (a record is what a proposal is made from)
+  for (const venue of establishedVenues(venues)) {
     for (const asset of PLAYBOOK_ASSETS) {
       const days = await eodDaysCached(deps.db, venue, asset);
       const latest = days.at(-1)?.day;

@@ -1,0 +1,137 @@
+{
+ "BTCUSDT": {
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+   "category": "linear",
+   "list": [
+    {
+     "symbol": "BTCUSDT",
+     "lastPrice": "45541.80",
+     "indexPrice": "45561.17",
+     "markPrice": "45541.40",
+     "prevPrice24h": "46424.80",
+     "price24hPcnt": "-0.01902",
+     "highPrice24h": "47497.30",
+     "lowPrice24h": "45460.70",
+     "prevPrice1h": "45725.90",
+     "openInterest": "65186.416",
+     "openInterestValue": "2968680645.62",
+     "singleOpenInterest": "32593.208",
+     "singleOpenInterestValue": "1484340322.81",
+     "turnover24h": "3598971921.2338",
+     "volume24h": "77568.1140",
+     "fundingRate": "0.00000678",
+     "nextFundingTime": "1797840000000",
+     "predictedDeliveryPrice": "",
+     "basisRate": "",
+     "deliveryFeeRate": "",
+     "deliveryTime": "0",
+     "ask1Size": "0.826",
+     "bid1Price": "45541.80",
+     "ask1Price": "45541.90",
+     "bid1Size": "7.830",
+     "basis": "",
+     "preOpenPrice": "",
+     "preQty": "",
+     "curPreListingPhase": "",
+     "fundingIntervalHour": "8",
+     "basisRateYear": "",
+     "fundingCap": "0.00333"
+    }
+   ]
+  },
+  "retExtInfo": {},
+  "time": 1797825879432
+ },
+ "ETHUSDT": {
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+   "category": "linear",
+   "list": [
+    {
+     "symbol": "ETHUSDT",
+     "lastPrice": "1503.37",
+     "indexPrice": "1504.26",
+     "markPrice": "1503.45",
+     "prevPrice24h": "1546.82",
+     "price24hPcnt": "-0.028089",
+     "highPrice24h": "1584.85",
+     "lowPrice24h": "1492.38",
+     "prevPrice1h": "1499.56",
+     "openInterest": "829556.12",
+     "openInterestValue": "1247196148.61",
+     "singleOpenInterest": "414778.06",
+     "singleOpenInterestValue": "623598074.31",
+     "turnover24h": "1612362480.2295",
+     "volume24h": "1048681.3900",
+     "fundingRate": "0.0000105",
+     "nextFundingTime": "1797840000000",
+     "predictedDeliveryPrice": "",
+     "basisRate": "",
+     "deliveryFeeRate": "",
+     "deliveryTime": "0",
+     "ask1Size": "2.19",
+     "bid1Price": "1503.36",
+     "ask1Price": "1503.37",
+     "bid1Size": "105.19",
+     "basis": "",
+     "preOpenPrice": "",
+     "preQty": "",
+     "curPreListingPhase": "",
+     "fundingIntervalHour": "8",
+     "basisRateYear": "",
+     "fundingCap": "0.00333"
+    }
+   ]
+  },
+  "retExtInfo": {},
+  "time": 1797825879565
+ },
+ "XAUTUSDT": {
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+   "category": "linear",
+   "list": [
+    {
+     "symbol": "XAUTUSDT",
+     "lastPrice": "3638.70",
+     "indexPrice": "3641.67",
+     "markPrice": "3638.78",
+     "prevPrice24h": "3638.16",
+     "price24hPcnt": "0.000148",
+     "highPrice24h": "3670.26",
+     "lowPrice24h": "3626.72",
+     "prevPrice1h": "3634.59",
+     "openInterest": "32712.384",
+     "openInterestValue": "119033168.65",
+     "singleOpenInterest": "16356.192",
+     "singleOpenInterestValue": "59516584.33",
+     "turnover24h": "8441534.7871",
+     "volume24h": "2314.1510",
+     "fundingRate": "-0.00012541",
+     "nextFundingTime": "1797840000000",
+     "predictedDeliveryPrice": "",
+     "basisRate": "",
+     "deliveryFeeRate": "",
+     "deliveryTime": "0",
+     "ask1Size": "0.525",
+     "bid1Price": "3638.70",
+     "ask1Price": "3638.71",
+     "bid1Size": "2.032",
+     "basis": "",
+     "preOpenPrice": "",
+     "preQty": "",
+     "curPreListingPhase": "",
+     "fundingIntervalHour": "4",
+     "basisRateYear": "",
+     "fundingCap": "0.0058"
+    }
+   ]
+  },
+  "retExtInfo": {},
+  "time": 1797825879903
+ }
+}

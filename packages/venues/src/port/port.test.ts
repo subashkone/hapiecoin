@@ -12,6 +12,8 @@ import { loadProductsFixture, loadTickersFixture } from "../test-support/fixture
 import { UnknownVenueError, VenueCapabilityError, defaultLotSizes, marketOf, ownMarket, tradingClientOf } from "./adapter.js";
 import type { VenueAdapter } from "./adapter.js";
 import { DEFAULT_VENUE, VENUE_CORES, getVenueCore, listVenueCores } from "./core.js";
+import { COINSWITCH } from "./coinswitch-clients.js";
+import { COINSWITCH_CORE } from "./coinswitch.js";
 import { DELTA_INDIA } from "./delta-india-clients.js";
 import { DERIBIT } from "./deribit-clients.js";
 import { DERIBIT_CORE } from "./deribit.js";
@@ -24,10 +26,10 @@ const options = products.filter((p) => p.contract_type === "call_options" || p.c
 
 describe("HC-SH-118 [VENUES] registry", () => {
   it("lists Delta India under its schema id and resolves the default venue", () => {
-    expect(Object.keys(VENUE_REGISTRY)).toEqual(["delta_india", "deribit"]);
+    expect(Object.keys(VENUE_REGISTRY)).toEqual(["delta_india", "deribit", "coinswitch"]);
     expect(DEFAULT_VENUE).toBe("delta_india");
     expect(getVenue(DEFAULT_VENUE)).toBe(DELTA_INDIA);
-    expect(listVenues()).toEqual([DELTA_INDIA, DERIBIT]);
+    expect(listVenues()).toEqual([DELTA_INDIA, DERIBIT, COINSWITCH]);
     expect(DELTA_INDIA.id).toBe("delta_india");
     expect(DELTA_INDIA.label).toBe("Delta Exchange India");
   });
@@ -35,7 +37,7 @@ describe("HC-SH-118 [VENUES] registry", () => {
   it("HC-SH-119 the browser-safe core lists the same venues without any client factory (ADR-064)", () => {
     expect(Object.keys(VENUE_CORES)).toEqual(Object.keys(VENUE_REGISTRY));
     expect(getVenueCore(DEFAULT_VENUE)).toBe(DELTA_INDIA_CORE);
-    expect(listVenueCores()).toEqual([DELTA_INDIA_CORE, DERIBIT_CORE]);
+    expect(listVenueCores()).toEqual([DELTA_INDIA_CORE, DERIBIT_CORE, COINSWITCH_CORE]);
     expect("rest" in DELTA_INDIA_CORE).toBe(false);
     expect("marketData" in DELTA_INDIA_CORE).toBe(false);
     expect("trading" in DELTA_INDIA_CORE).toBe(false);
