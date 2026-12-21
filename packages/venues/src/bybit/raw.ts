@@ -118,6 +118,22 @@ export type RawLinearTicker = z.infer<typeof RawLinearTicker>;
 
 export const RawLinearTickersResponse = z.object({ result: z.object({ list: z.array(RawLinearTicker) }), time: z.number() });
 
+/**
+ * GET /v5/market/delivery-price?category=option&baseCoin=BTC: one row per option that is settling. The venue lists a
+ * contract only while it is "Delivering", from 08:00 to 12:00 UTC on its expiry day. `deliveryPrice` is the settlement
+ * price of the underlying, the same on every option of one expiry.
+ */
+export const RawDeliveryPrice = z.object({
+  symbol: z.string(),
+  deliveryPrice: z.string(),
+});
+export type RawDeliveryPrice = z.infer<typeof RawDeliveryPrice>;
+
+/** The rows are read one by one, like the instrument list. */
+export const RawDeliveryPricesResponse = z.object({
+  result: z.object({ list: z.array(z.unknown()), nextPageCursor: z.string().optional() }),
+});
+
 /** A stream push: `{ topic: "tickers.<symbol>", type, ts, data }`. */
 export const RawWsPush = z.object({
   topic: z.string(),

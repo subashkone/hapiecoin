@@ -63,9 +63,15 @@ export const COINSWITCH_CORE: VenueCore = {
     settlementHourUtc: settlementHour,
     expirySettlementIso: (code) => new Date(`${expiryCodeToDate(code)}T08:00:00.000Z`).toISOString(),
   },
-  /** Data-only: nothing is traded here yet, so the fee defaults are zero (the venue's own charge is not known). */
-  fees: { feePct: "0", gstPct: "0", feeCapPct: "0", basis: "spot-notional" },
-  feeRule: null, // its fee schedule has not been read, so the backtest charges nothing here
+  // The fee, PROVISIONAL (ADR-171, HC-TR-342). What is known: the owner's CoinSwitch account reported a taker rate of
+  // 0.01 % for BTC options on 20 Dec 2026 (its fee-rate endpoint, read-only), and the venue's options list a
+  // delivery fee rate of 0.015 % (BTC, ETH) or 0.02 % (XAUT); the rule is one per venue, so it takes the higher. What is NOT known, and so is set to the side that does not understate it: the cap
+  // on a fee as a share of the premium (none assumed: a fee stops only at the premium itself), whether GST is added
+  // (18 % assumed, as on Delta Exchange India), the perpetual's rate (Bybit's published base taker rate, 0.055 %),
+  // and whether CoinSwitch adds a charge of its own or withholds TDS (neither is modelled). `feeNote` says so on screen.
+  fees: { feePct: "0.01", gstPct: "18", feeCapPct: "100", basis: "spot-notional" },
+  feeRule: { optionPct: 0.0001, optionCapOfPremium: 1, futurePct: 0.00055, gstPct: 0.18, settlementFee: true, settlementPct: 0.0002 },
+  feeNote: "Not confirmed by CoinSwitch: the rate is the one an account reported; the premium cap, GST and settlement fee are assumptions, and any charge CoinSwitch adds is not included",
   capabilities: {
     options: true,
     perpetuals: true,

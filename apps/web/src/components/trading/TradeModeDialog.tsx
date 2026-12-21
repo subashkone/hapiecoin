@@ -11,6 +11,8 @@ import { accountsOf } from "@/lib/accounts";
 import { useUiStore } from "@/lib/store";
 import { emitTour } from "@/lib/tour";
 import { type FeeEstimate, feeFor } from "@/lib/strategy/paper";
+import { feeNoteOf } from "@/lib/venue";
+import { QuoteCurrencyTag } from "./QuoteCurrencyTag";
 
 export interface TradeLegView {
   id: string;
@@ -41,6 +43,8 @@ export interface TradeModeProps {
   connected: boolean;
   /** The plain sentence that blocks Live on a data-only venue (ADR-067 / ADR-069); null on a trading venue. */
   dataOnly?: string | null | undefined;
+  /** The venue the trade is on (HC-SH-152, HC-TR-342): names its currency when that is not US dollars, and says when its fee rule is not confirmed. */
+  venue?: string | undefined;
   priceModeLabel: string;
   /** Preselect Live and disable the Paper card (Go live from a paper strategy). */
   lockLive?: boolean | undefined;
@@ -88,6 +92,8 @@ export function TradeModeDialog(p: TradeModeProps) {
   }, [p.open, p.lockLive]);
   const broker = p.brokers.find((b) => b.id === brokerId);
   const fees = feeFor(p.legs, p.spot ?? 0, p.lotSize, broker);
+  // HC-TR-342: a venue whose fee rule is provisional says so under the estimate
+  const feeNote = p.venue === undefined ? null : feeNoteOf(p.venue);
   const np = netPremium(p.legs, p.lotSize);
   const live = mode === "live";
   const liveBlocked = live && (!p.connected || Boolean(p.dataOnly));
@@ -143,7 +149,13 @@ export function TradeModeDialog(p: TradeModeProps) {
             <div>{feeLine(broker)}</div>
             <div>
               → est. <b>{fmtMoney(fees.total, p.money)}</b> for {p.legs.length} {p.legs.length === 1 ? "leg" : "legs"} ({fmtMoney(fees.fee, p.money)} fee{fees.gst ? ` + ${fmtMoney(fees.gst, p.money)} GST` : ""})
+              <QuoteCurrencyTag venue={p.venue} className="ml-1" />
             </div>
+            {feeNote !== null ? (
+              <div className="text-muted-foreground" data-testid="fee-note">
+                {feeNote}
+              </div>
+            ) : null}
           </div>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-2xs">
             <dt className="text-muted-foreground">Legs</dt>

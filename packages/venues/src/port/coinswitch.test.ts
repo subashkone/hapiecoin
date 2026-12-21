@@ -72,12 +72,33 @@ describe("HC-SH-150 [VENUES] CoinSwitch is a preview, data-only venue with no tr
     }
   });
 
-  it("keeps the calendar at 08:00 UTC for every coin, and has zero fee defaults and no fee rule", () => {
+  it("keeps the calendar at 08:00 UTC for every coin", () => {
     expect(COINSWITCH_CORE.calendar.settlementHourUtc("BTC")).toBe(8);
     expect(COINSWITCH_CORE.calendar.settlementHourUtc("anything")).toBe(8);
     expect(COINSWITCH_CORE.calendar.expirySettlementIso("080127", "XAUT")).toBe("2027-01-08T08:00:00.000Z");
-    expect(COINSWITCH_CORE.fees).toEqual({ feePct: "0", gstPct: "0", feeCapPct: "0", basis: "spot-notional" });
-    expect(COINSWITCH_CORE.feeRule).toBeNull();
+  });
+
+  it("HC-TR-342 carries a provisional fee rule and says what is not confirmed about it", () => {
+    // the rate an account reported (0.01 %), no cap below the premium itself, 18 % GST, 0.02 % at an in-the-money settlement, Bybit's base rate on the perpetual
+    expect(COINSWITCH_CORE.feeRule).toEqual({ optionPct: 0.0001, optionCapOfPremium: 1, futurePct: 0.00055, gstPct: 0.18, settlementFee: true, settlementPct: 0.0002 });
+    // the exchange profile a trader's own "CoinSwitch" exchange starts from says the same in percent
+    expect(COINSWITCH_CORE.fees).toEqual({ feePct: "0.01", gstPct: "18", feeCapPct: "100", basis: "spot-notional" });
+    expect(Number(COINSWITCH_CORE.fees.feePct) / 100).toBe(COINSWITCH_CORE.feeRule?.optionPct);
+    expect(Number(COINSWITCH_CORE.fees.gstPct) / 100).toBe(COINSWITCH_CORE.feeRule?.gstPct);
+    expect(Number(COINSWITCH_CORE.fees.feeCapPct) / 100).toBe(COINSWITCH_CORE.feeRule?.optionCapOfPremium);
+    expect(COINSWITCH_CORE.feeNote).toBe("Not confirmed by CoinSwitch: the rate is the one an account reported; the premium cap, GST and settlement fee are assumptions, and any charge CoinSwitch adds is not included");
+    // the delivery rate is the venue's own: 0.015 % on every recorded BTC and ETH option, 0.02 % on every XAUT one.
+    // The rule is one per venue, so it carries the higher of them and overstates BTC and ETH by a third of that fee
+    const listed = (coin: "btc" | "eth" | "xaut") => new Set((loadBybitInstrumentsFixture(coin) as { result: { list: { deliveryFeeRate: string }[] } }).result.list.map((r) => Number(r.deliveryFeeRate)));
+    expect(listed("btc")).toEqual(new Set([0.00015]));
+    expect(listed("eth")).toEqual(new Set([0.00015]));
+    expect(listed("xaut")).toEqual(new Set([0.0002]));
+    expect(COINSWITCH_CORE.feeRule?.settlementPct).toBe(Math.max(...listed("btc"), ...listed("eth"), ...listed("xaut")));
+    // a venue whose rule was read from its published schedule carries no such note, and no rate of its own at settlement
+    expect(getVenueCore("delta_india").feeNote).toBeUndefined();
+    expect(getVenueCore("delta_india").feeRule).toEqual({ optionPct: 0.0001, optionCapOfPremium: 0.035, futurePct: 0.0005, gstPct: 0.18, settlementFee: true });
+    expect(getVenueCore("deribit").feeNote).toBeUndefined();
+    expect(getVenueCore("deribit").feeRule).toBeNull();
   });
 
   it("crosses the schema bridge: the venue id on every record, a USDT quote carried as USD, no rho made up", () => {
@@ -120,6 +141,29 @@ describe("HC-SH-150 [VENUES] CoinSwitch is a preview, data-only venue with no tr
     expect(await rest.tickers("SOL", { perpetuals: true })).toEqual([]); // not one of the venue's markets here: no request
     expect(fetch.calls).toHaveLength(before);
     expect(rest.candles).toBeUndefined();
+  });
+
+  it("HC-TR-343 reads the venue's delivery price of an expiry for its own coins, and asks nothing for another", async () => {
+    const calls: URL[] = [];
+    const settling: FetchLike = (input) => {
+      const url = new URL(input);
+      calls.push(url);
+      const coin = url.searchParams.get("baseCoin");
+      const list = coin === "BTC" ? [{ symbol: "BTC-21DEC26-45000-C-USDT", deliveryPrice: "45512.34000000", deliveryTime: "1797840000000" }] : [];
+      return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(JSON.stringify({ retCode: 0, result: { category: "option", list, nextPageCursor: "" }, time: NOW })) });
+    };
+    const rest = coinswitchRest({ baseUrl: "https://api.bybit.example", fetch: settling });
+    expect(await rest.deliveryPrice?.("BTC", "2026-12-21")).toBe("45512.34");
+    expect(calls[0]?.pathname).toBe("/v5/market/delivery-price");
+    expect(Object.fromEntries(calls[0]?.searchParams ?? [])).toEqual({ category: "option", baseCoin: "BTC", settleCoin: "USDT", limit: "200" });
+    expect(await rest.deliveryPrice?.("BTC", "2026-12-22")).toBeNull(); // not the day it lists
+    expect(await rest.deliveryPrice?.("ETH", "2026-12-21")).toBeNull(); // nothing listed for the coin
+    const before = calls.length;
+    expect(await rest.deliveryPrice?.("SOL", "2026-12-21")).toBeNull();
+    expect(calls).toHaveLength(before); // not one of the venue's markets here: no request
+    // the venues that publish no delivery price here have no such read, so their legs settle as they always have
+    expect(getVenue("delta_india").rest({ baseUrl: "https://x.example", fetch: settling }).deliveryPrice).toBeUndefined();
+    expect(getVenue("deribit").rest({ baseUrl: "https://x.example", fetch: settling }).deliveryPrice).toBeUndefined();
   });
 
   it("reads a coin's instrument list once a minute for its tickers, not on every read; a failed read is not kept", async () => {

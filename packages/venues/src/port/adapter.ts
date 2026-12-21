@@ -97,6 +97,8 @@ export interface VenueFeeRule {
   gstPct: number;
   /** Whether an option that settles in the money pays the taker fee again at settlement. */
   settlementFee: boolean;
+  /** The rate an in-the-money option pays at settlement when the venue's delivery fee is a rate of its own (HC-TR-342); absent, the option rate stands. */
+  settlementPct?: number | undefined;
 }
 
 export interface VenueCapabilities {
@@ -146,6 +148,12 @@ export interface VenueCore {
   readonly fees: FeeDefaults;
   /** The published fee rule (ADR-099); null when the venue has not been read (Deribit, data-only). */
   readonly feeRule: VenueFeeRule | null;
+  /**
+   * What is not confirmed about the fee rule above, in one sentence (HC-TR-342). Present only on a venue whose rule is
+   * provisional: the cards and the trade dialog of that venue show it, so an estimate built on unconfirmed terms is
+   * not read there as the venue's own charge. Absent on a venue whose rule was read from its published schedule.
+   */
+  readonly feeNote?: string;
   readonly capabilities: VenueCapabilities;
   readonly schema: SchemaBridge;
 }
@@ -165,6 +173,12 @@ export interface VenueRestOptions {
 export interface VenueRest {
   products: () => Promise<Instrument[]>;
   tickers: (underlying: string, opts?: { perpetuals?: boolean }) => Promise<Quote[]>;
+  /**
+   * The venue's own delivery (settlement) price of the options of `underlying` that expire on `expiryDate`
+   * ("YYYY-MM-DD"), as a decimal string (HC-TR-343); null while the venue has not published it, or no longer lists it.
+   * Absent on a venue that publishes none here: its paper legs settle at the index recorded nearest the expiry.
+   */
+  deliveryPrice?: (underlying: string, expiryDate: string) => Promise<string | null>;
   /** Public candle history by venue symbol (ADR-098: the chain history backfill); absent on a venue without one. Unix seconds. */
   candles?: (params: { symbol: string; resolution: CandleResolution; start: number; end: number }) => Promise<Candle[]>;
 }

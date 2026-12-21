@@ -100,6 +100,20 @@ export function venueTitle(venue: string): string {
   return `${core.label}${tags.length > 0 ? ` (${tags.join(", ")})` : ""}${source.length > 0 ? ` · ${source.join(", ")}` : ""}`;
 }
 
+/**
+ * The currency a venue's prices and P&L are in when that is not US dollars (HC-SH-152): "USDT" on a venue that quotes
+ * and settles in the stablecoin, null on a venue quoted in US dollars (nothing needs saying there).
+ */
+export function quoteCcyOf(venue: string): string | null {
+  const quoted = [...new Set(Object.values(getVenueCore(venue).markets).map((m) => m.quoteCcy))].filter((c) => c !== "USD");
+  return quoted.length > 0 ? quoted.join(" / ") : null;
+}
+
+/** What is not confirmed about a venue's fee rule (HC-TR-342); null on a venue whose rule was read from its published schedule, or that has none. */
+export function feeNoteOf(venue: string): string | null {
+  return getVenueCore(venue).feeNote ?? null;
+}
+
 /** The sentence shown when a venue was switched to: what it is for, and where its prices come from when that is not the venue. */
 export function venueSwitchedNote(venue: string): string {
   const core = getVenueCore(venue);
