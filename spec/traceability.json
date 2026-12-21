@@ -2199,6 +2199,20 @@
   "evidence": "ADR-164 (3 Dec 2026): apps/web/src/lib/api/billing.ts (useAutopilotInPlan), apps/web/src/components/header/AppHeader.tsx, apps/web/src/components/shell/CommandPalette.tsx; test: apps/web/src/components/header/AppHeader.test.tsx HC-SH-148, apps/web/src/components/shell/shell.test.tsx HC-SH-148"
  },
  {
+  "id": "HC-SH-149",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · preview switch",
+  "feature": "A venue still being built is hidden and refused unless it is named; no venue is left to another venue's settings",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "A venue marked preview in the port is offered only where it is named: the header chip lists it only when the build names it (NEXT_PUBLIC_PREVIEW_VENUES), a remembered workspace or a shared link on it opens the default venue or is refused, and the API refuses a new strategy, exchange or alert on it unless API_VENUES lists it. The gateway has one set of endpoints per venue and throws for a venue it has none for. No venue is a preview today, so nothing changes for a user",
+  "evidence": "ADR-169 (20 Dec 2026): packages/venues/src/port/adapter.ts (preview, shortLabel, isOffered, offeredVenues), apps/gateway/src/feed/market-data.ts (marketDataUrls), apps/api/src/venues.ts (requireOffered), apps/web/src/lib/venue.ts (offeredVenueCores, venueOffered), apps/web/src/lib/store.ts, apps/web/src/lib/strategy/share.ts, apps/web/src/components/header/widgets.tsx; test: packages/venues/src/port/conformance.test.ts HC-SH-149, apps/gateway/src/feed/market-data.test.ts HC-SH-149, apps/api/src/venues.test.ts HC-SH-149, apps/api/src/venue-preview.test.ts HC-SH-149, apps/web/src/lib/venue-preview.test.tsx HC-SH-149"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",

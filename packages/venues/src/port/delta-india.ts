@@ -71,6 +71,7 @@ function settlementHour(underlying: string): number {
 export const DELTA_INDIA_CORE: VenueCore = {
   id: SCHEMA_VENUE,
   label: "Delta Exchange India",
+  shortLabel: "Delta India",
   underlyings: ["BTC", "ETH", "XAUT"],
   markets: DELTA_INDIA_MARKETS,
   symbols: {

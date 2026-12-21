@@ -126,6 +126,13 @@ export interface SchemaBridge {
 export interface VenueCore {
   readonly id: VenueId;
   readonly label: string;
+  /** The name a chip or a one-line message uses ("Delta India"); the label when absent. */
+  readonly shortLabel?: string;
+  /**
+   * True for a venue still being built (ADR-169, HC-SH-149): it is offered only where it is named (`isOffered`), and
+   * hidden and refused everywhere else. Absent on a venue every user already has.
+   */
+  readonly preview?: boolean;
   readonly underlyings: readonly Underlying[];
   readonly markets: Readonly<Partial<Record<Underlying, MarketSpec>>>;
   readonly symbols: SymbolCodec;
@@ -202,6 +209,29 @@ export function ownMarket(markets: VenueCore["markets"], underlying: string): Ma
 export function tradingClientOf(adapter: VenueAdapter, options: DeltaTradingClientOptions): DeltaTradingClient {
   if (adapter.trading === undefined) throw new VenueCapabilityError(adapter.id, "trading client");
   return adapter.trading(options);
+}
+
+/** The name a chip or a one-line message uses for a venue: its short label, else its label. */
+export function shortLabelOf(venue: Pick<VenueCore, "label" | "shortLabel">): string {
+  return venue.shortLabel ?? venue.label;
+}
+
+/** A comma-separated list of venue ids from an environment value: trimmed, empties dropped, absent means none. */
+export function parseVenueList(raw: string | undefined): string[] {
+  return (raw ?? "").split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
+/**
+ * ADR-169 (HC-SH-149): a venue every user has is always offered; a preview venue only where `enabled` names it. The
+ * caller says what "named" means for it: the API passes API_VENUES, the web client its own public list.
+ */
+export function isOffered(venue: Pick<VenueCore, "id" | "preview">, enabled: readonly string[]): boolean {
+  return venue.preview !== true || enabled.includes(venue.id);
+}
+
+/** The venues of `venues` that are offered under `enabled`, in their order. */
+export function offeredVenues<T extends Pick<VenueCore, "id" | "preview">>(venues: readonly T[], enabled: readonly string[]): T[] {
+  return venues.filter((v) => isOffered(v, enabled));
 }
 
 /** Default lot size per schema underlying: the venue's lot where it lists the market, "1" elsewhere (the value the routes fell back to before the port). */

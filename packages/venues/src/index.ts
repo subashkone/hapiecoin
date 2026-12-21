@@ -165,7 +165,7 @@ export { DERIBIT, deribitRest } from "./port/deribit-clients.js";
 export { DERIBIT_CORE, DERIBIT_MARKETS, deribitLabelToExpiryCode, deribitMarket } from "./port/deribit.js";
 export { DELTA_INDIA_CORE, DELTA_INDIA_MARKETS, formatDeltaOption, parseDeltaPerpetual } from "./port/delta-india.js";
 export { VENUE_CORES, getVenueCore, listVenueCores } from "./port/core.js";
-export { UnknownVenueError, VenueCapabilityError, defaultLotSizes, marketOf, ownMarket, tradingClientOf } from "./port/adapter.js";
+export { UnknownVenueError, VenueCapabilityError, defaultLotSizes, isOffered, marketOf, offeredVenues, ownMarket, parseVenueList, shortLabelOf, tradingClientOf } from "./port/adapter.js";
 export type {
   ExerciseStyle,
   FeeDefaults,

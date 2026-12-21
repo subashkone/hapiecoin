@@ -1,8 +1,9 @@
 // Shareable strategy links (HC-WS-105, 106): the legs, lots and entry prices are encoded in the URL itself as
 // base64url JSON, so nothing is uploaded and no account is needed to open one. `decodeShare` validates every field
 // before the legs reach the store; a link that fails validation opens nothing.
-import { type Underlying, VENUES, type Venue as VenueId } from "@hapiecoin/schema";
+import type { Underlying, Venue as VenueId } from "@hapiecoin/schema";
 import { DEFAULT_VENUE } from "@hapiecoin/venues/core";
+import { venueOffered } from "../venue";
 import { type LegKind, type LegSide, MAX_ACTIVE_LEGS, type NewLegInput, type StrategyLeg } from "./legs";
 
 export const SHARE_VERSION = 1;
@@ -80,7 +81,7 @@ export function decodeShare(code: string): SharedStrategy | null {
     legs.push({ asset: w.a as Underlying, kind: kind as LegKind, side: side as LegSide, strike: strike, expiry: expiry, lots, price: price, ...(iv === undefined ? {} : { iv: iv }) });
   }
   const name = typeof w.n === "string" ? w.n.trim().slice(0, MAX_NAME) : "";
-  if (w.e !== undefined && !(VENUES as readonly string[]).includes(w.e)) return null;
+  if (w.e !== undefined && !venueOffered(w.e)) return null; // an unknown venue, or a preview one this build does not name (ADR-169)
   return { asset: w.a as Underlying, venue: (w.e as VenueId | undefined) ?? DEFAULT_VENUE, name, legs };
 }
 

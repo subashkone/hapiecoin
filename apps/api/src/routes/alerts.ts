@@ -10,6 +10,7 @@
  *   POST   /v1/alerts/{id}/trigger  the condition was met at `value`: mark triggered, send the email (HC-SH-096)
  */
 import { Alert, AlertCreate, AlertList, AlertPatch, AlertTrigger, Id, MAX_ALERTS } from "@hapiecoin/schema";
+import { getVenueCore } from "@hapiecoin/venues";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq } from "drizzle-orm";
 import { auditFrom } from "../audit.js";
@@ -18,6 +19,7 @@ import { alerts, strategies, users } from "../db/schema.js";
 import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
 import { requireUser } from "../security/guards.js";
+import { requireOffered } from "../venues.js";
 import { type AppDeps, cookieAuth, errorResponses, jsonContent, newId } from "./shared.js";
 
 type AlertRow = typeof alerts.$inferSelect;
@@ -82,6 +84,7 @@ export function registerAlertRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps, now
         strategyName = s.name;
         venue = s.venue; // ADR-065: a P&L alert watches its strategy's venue
       }
+      requireOffered(getVenueCore(venue), deps.config.apiVenues); // ADR-169: a preview venue only where this API serves it
       const at = now();
       const id = newId("alr");
       const [row] = await db

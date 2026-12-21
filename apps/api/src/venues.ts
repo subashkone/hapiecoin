@@ -4,10 +4,11 @@
  * them into `deps` and the background jobs; the test harness gives tests a fake per trading venue.
  */
 import type { Underlying, Venue } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, VenueCapabilityError, type VenueAdapter, type VenueRest, getVenue, listVenues, tradingClientOf } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, VenueCapabilityError, type VenueAdapter, type VenueCore, type VenueRest, getVenue, isOffered, listVenues, tradingClientOf } from "@hapiecoin/venues";
 import type { Config } from "./config.js";
 import type { MarketSource } from "./iv-snapshot.js";
 import type { RulesTick } from "./rules-engine.js";
+import { errors } from "./security/errors.js";
 
 import type { MarginInputsSource, MarginParams } from "./margin.js";
 
@@ -26,6 +27,21 @@ export interface VenueClients {
   tick(asset: Underlying, venue: string): Promise<RulesTick | null>;
   /** HC-TR-257: the margin parameters the venue lists for `asset`'s live contracts, with its spot; null for a venue this API does not read. */
   marginInputs: MarginInputsSource;
+}
+
+/**
+ * ADR-169 (HC-SH-149): why a venue cannot be used on this API; null when it can. A venue every user has is never
+ * refused here. A preview venue (one still being built) is served only when API_VENUES names it, because only then are
+ * its settlement spot, rule ticks and IV history read: a strategy on it anywhere else could not be valued or settled.
+ */
+export function notOfferedReason(venue: Pick<VenueCore, "id" | "label" | "preview">, apiVenues: readonly string[]): string | null {
+  return isOffered(venue, apiVenues) ? null : `${venue.label} is not available on HapieCoin yet`;
+}
+
+/** Refuses (400) a strategy, an exchange or an alert on a venue this API does not offer. */
+export function requireOffered(venue: Pick<VenueCore, "id" | "label" | "preview">, apiVenues: readonly string[]): void {
+  const why = notOfferedReason(venue, apiVenues);
+  if (why !== null) throw errors.badRequest(why);
 }
 
 /** The product list is read at most this often for margin parameters: an Autopilot pass enters dozens of trades at once. */

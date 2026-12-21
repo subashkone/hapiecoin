@@ -21,7 +21,7 @@ export type {
   VenueCore,
   VenueId,
 } from "./adapter.js";
-export { UnknownVenueError, VenueCapabilityError, defaultLotSizes, marketOf, ownMarket } from "./adapter.js";
+export { UnknownVenueError, VenueCapabilityError, defaultLotSizes, isOffered, marketOf, offeredVenues, ownMarket, parseVenueList, shortLabelOf } from "./adapter.js";
 export { InvalidExpiryError, InvalidSymbolError } from "../errors.js";
 export { DELTA_INDIA_CORE, DELTA_INDIA_MARKETS, formatDeltaOption, parseDeltaPerpetual } from "./delta-india.js";
 export { DERIBIT_CORE, DERIBIT_MARKETS } from "./deribit.js";

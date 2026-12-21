@@ -13,7 +13,7 @@ import type {
   Quote as VenueQuote,
   VenueMarketDataOptions,
 } from "@hapiecoin/venues";
-import { DEFAULT_VENUE, getVenue } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, UnknownVenueError, getVenue } from "@hapiecoin/venues";
 
 export interface MarketDataLike {
   /** Load the instrument list and seed quotes over REST; safe to call again to refresh. */
@@ -46,11 +46,25 @@ export interface MarketDataConfig {
   DERIBIT_WS_INTERVAL: "100ms" | "agg2";
 }
 
-/** The endpoints a venue's session dials, from the gateway config. */
-export function marketDataUrls(config: MarketDataConfig, venue: VenueId): { restUrl: string; wsUrl: string; channel: string } {
-  return venue === "deribit"
-    ? { restUrl: config.DERIBIT_REST_URL, wsUrl: config.DERIBIT_WS_URL, channel: config.DERIBIT_WS_INTERVAL }
-    : { restUrl: config.DELTA_REST_URL, wsUrl: config.DELTA_WS_URL, channel: config.DELTA_WS_CHANNEL };
+export interface MarketDataEndpoints {
+  restUrl: string;
+  wsUrl: string;
+  channel: string;
+}
+
+/**
+ * One entry per venue (ADR-169, HC-SH-149). `Record<VenueId, ...>` stops compiling when the schema's venue list
+ * grows, so a new venue gets its own endpoints here or the gateway does not build: it is never left to another's.
+ */
+const ENDPOINTS: Record<VenueId, (config: MarketDataConfig) => MarketDataEndpoints> = {
+  delta_india: (config) => ({ restUrl: config.DELTA_REST_URL, wsUrl: config.DELTA_WS_URL, channel: config.DELTA_WS_CHANNEL }),
+  deribit: (config) => ({ restUrl: config.DERIBIT_REST_URL, wsUrl: config.DERIBIT_WS_URL, channel: config.DERIBIT_WS_INTERVAL }),
+};
+
+/** The endpoints a venue's session dials, from the gateway config; an id with no entry throws (it used to get Delta's). */
+export function marketDataUrls(config: MarketDataConfig, venue: VenueId): MarketDataEndpoints {
+  if (!Object.hasOwn(ENDPOINTS, venue)) throw new UnknownVenueError(venue);
+  return ENDPOINTS[venue](config);
 }
 
 /** The real session of `venue`. `overrides` lets tests inject `fetch` and `WebSocket` fakes. */
