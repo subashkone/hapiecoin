@@ -231,6 +231,7 @@ export function TradeFlow({ book }: { book: PaperBook }) {
         initialAccountId={target?.accountId ?? null}
         connected={connected}
         dataOnly={dataOnly(tradeVenue) ? dataOnlyNote(tradeVenue) : null}
+        venue={tradeVenue}
         priceModeLabel={customPrices ? "Custom (entered prices)" : `Live (${getVenueCore(tradeVenue).label})`}
         lockLive={flow.mode === "live"}
         onContinue={(m, b, f, a) => {

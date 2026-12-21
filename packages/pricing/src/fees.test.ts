@@ -73,3 +73,33 @@ describe("HC-TR-253 the fees of a whole trade from its stored legs", () => {
     expect(tradeFees([leg({ kind: "future", strike: 0, entryPrice: 60_000, exitPrice: 61_000, settled: true })], R).exit).toBe(0);
   });
 });
+
+describe("HC-TR-342 a venue whose delivery fee is a rate of its own", () => {
+  /** A rule in the shape of the provisional CoinSwitch one (ADR-171): 0.01 % per fill, no cap below the premium itself, 18 % GST, and a delivery rate of its own (0.015 % here) at an in-the-money settlement. */
+  const OWN: FeeRule = { optionPct: 0.0001, optionCapOfPremium: 1, futurePct: 0.00055, gstPct: 0.18, settlementFee: true, settlementPct: 0.00015 };
+
+  it("a settlement rate of its own is charged on an in-the-money expiry; without one the taker rate stands", () => {
+    // 0.1 BTC settling at 46 000 with 500 of value: 4 600 of notional at 0.015 % is 0.69 before tax
+    expect(settlementFee("call", 4_600, 50, OWN)).toBeCloseTo(4_600 * 0.00015 * 1.18, 10);
+    // the same leg under a rule without the rate pays the option rate, as every rule did before
+    expect(settlementFee("call", 4_600, 50, { ...OWN, settlementPct: undefined })).toBeCloseTo(4_600 * 0.0001 * 1.18, 10);
+    expect(settlementFee("call", 4_600, 50, R)).toBeCloseTo(fillFee("call", 4_600, 50, R), 12);
+  });
+
+  it("the settlement fee is still capped by the settlement value, pays nothing when worthless, and nothing where the venue charges none", () => {
+    // 0.30 of value: the rate would ask 0.69, the value caps it at 0.30
+    expect(settlementFee("put", 4_600, 0.3, OWN)).toBeCloseTo(0.3 * 1.18, 10);
+    expect(settlementFee("put", 4_600, 0, OWN)).toBe(0);
+    expect(settlementFee("future", 4_600, 50, OWN)).toBe(0);
+    expect(settlementFee("call", 4_600, 50, { ...OWN, settlementFee: false })).toBe(0);
+  });
+
+  it("a whole trade: the fills pay the option rate, the in-the-money expiry the delivery rate", () => {
+    // sold 0.1 of the 46 000 call at 2 550, settled 500 in the money
+    const legs: FeeLeg[] = [{ kind: "call", strike: 46_000, quantity: 0.1, entryPrice: 2_550, exitPrice: 500, settled: true }];
+    const fees = tradeFees(legs, OWN);
+    expect(fees.entry).toBeCloseTo(46_000 * 0.1 * 0.0001 * 1.18, 10);
+    expect(fees.exit).toBeCloseTo(46_500 * 0.1 * 0.00015 * 1.18, 10);
+    expect(fees.total).toBeCloseTo(fees.entry + fees.exit, 12);
+  });
+});

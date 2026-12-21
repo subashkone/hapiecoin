@@ -1332,5 +1332,15 @@
     "how": "Adjust or Load in Builder on a strategy of a venue this build does not offer shows a notice naming the venue, before anything is asked, and leaves the workspace, the workbench and any open question as they are. The API says the same sentence when it refuses a strategy, an exchange or an alert on such a venue",
     "evidence": "ADR-170 (21 Dec 2026): apps/web/src/lib/store.ts (venueRefused, requestVenue, openAdjust), apps/web/src/components/header/VenueSwitchDialog.tsx, apps/web/src/lib/venue.ts (notOfferedNote); test: apps/web/src/lib/venue-coinswitch.test.tsx HC-SH-151",
     "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A venue whose figures are not in US dollars names its currency: a USDT tag beside the header price, on its cards and in the trade dialog",
+    "how": "The app shows every figure with \"$\" or in rupees. On a venue that quotes and settles in USDT a small USDT tag sits beside the header price, on each paper and live card and under the trade dialog's fee estimate; its tooltip says the figures are in USDT, shown at 1 USDT = 1 USD and in rupees at the dollar rate. A venue quoted in US dollars shows no tag",
+    "evidence": "ADR-171 (21 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx, apps/web/src/lib/venue.ts (quoteCcyOf), apps/web/src/components/header/widgets.tsx, CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-coinswitch-paper.test.tsx HC-SH-152",
+    "test": "unit (Vitest)"
   }
 ]

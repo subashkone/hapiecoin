@@ -13,7 +13,8 @@ import { toPricingLegs } from "@/lib/pricing/legs";
 import { expiryExtremes } from "@hapiecoin/pricing";
 import { bookedOf, coverOf, openLegs, serverLegToLocal } from "@/lib/strategy/paper";
 import type { PaperBook } from "@/lib/strategy/usePaper";
-import { venueCalendar } from "@/lib/venue";
+import { feeNoteOf, venueCalendar } from "@/lib/venue";
+import { QuoteCurrencyTag } from "./QuoteCurrencyTag";
 
 /** Profit after fees as a share of the capital, one decimal; null without a positive capital figure. */
 export function returnOnCapital(net: number, capital: number | null): string | null {
@@ -59,6 +60,8 @@ export function CardFigures({ s, book, pnl, fees }: { s: Strategy; book: PaperBo
   const capital = margin ?? worstLoss;
   if (held.length === 0) return null;
   const money = book.money;
+  // HC-TR-342: a venue whose fee rule is provisional says so beside every fee figure
+  const feeNote = feeNoteOf(s.venue);
   const pop = result && Number.isFinite(result.pop) ? `${(result.pop * 100).toFixed(0)}%` : "—";
   const net = pnl - (fees ?? 0);
   // the capital of an open card is what is still held, while its P&L carries the legs already closed: no ratio of the two
@@ -85,6 +88,7 @@ export function CardFigures({ s, book, pnl, fees }: { s: Strategy; book: PaperBo
         </div>
       )}
       <div className="micro mt-1 flex flex-wrap gap-x-3 gap-y-0.5 normal-case tracking-normal" data-testid="card-money" data-capital={margin !== null ? "margin" : cover === "covered" ? (capital !== null ? "worst-loss" : undefined) : cover}>
+        <QuoteCurrencyTag venue={s.venue} />
         <span
           title={
             margin !== null
@@ -100,9 +104,9 @@ export function CardFigures({ s, book, pnl, fees }: { s: Strategy; book: PaperBo
           capital <b className="num">{capital !== null ? fmtMoney(capital, money) : "—"}</b>
           {margin !== null ? " min. margin est." : cover === "uncovered" ? " sold without cover" : cover === "futures" ? " futures margin" : capital !== null ? " worst loss" : ""}
         </span>
-        <span title={fees === null ? "This exchange's fee schedule is not in HapieCoin, so no fee is taken off" : closed ? "Estimated exchange fees and GST on every entry and exit of this trade; an option that expired worthless paid no exit fee" : "Estimated exchange fees and GST paid so far; the exit fee is still to come"} data-testid="card-fees">
+        <span data-confirmed={fees !== null && feeNote !== null ? "false" : undefined} title={fees !== null && feeNote !== null ? feeNote : fees === null ? "This exchange's fee schedule is not in HapieCoin, so no fee is taken off" : closed ? "Estimated exchange fees and GST on every entry and exit of this trade; an option that expired worthless paid no exit fee" : "Estimated exchange fees and GST paid so far; the exit fee is still to come"} data-testid="card-fees">
           fees <b className="num">{fees !== null ? fmtMoney(fees, money) : "—"}</b>
-          {fees !== null ? " est." : " no fee schedule"}
+          {fees !== null ? (feeNote !== null ? " est., not confirmed" : " est.") : " no fee schedule"}
         </span>
         {fees !== null ? (
           <span title={closed ? "The result of this trade less its estimated fees" : "The running profit less the fees paid so far"} data-testid="card-net">

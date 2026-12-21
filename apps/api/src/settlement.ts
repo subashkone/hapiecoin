@@ -6,8 +6,11 @@
 // exchange settles it itself, HapieCoin does the bookkeeping, and an unreadable exchange books nothing on a guess.
 // Without a spot for the instant the leg stays open and is retried on the next pass. Never runs under NODE_ENV=test
 // unless a test calls `settleExpired` itself.
+// HC-TR-343 (ADR-171): a venue that publishes its own delivery price settles at that price instead of the recorded
+// spot, and the leg waits for it for a while before the recorded spot is taken. Every venue that publishes none
+// (Delta Exchange India and Deribit here) settles exactly as described above.
 import { type Underlying, type Venue, toDecimal } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, dateToExpiryCode, getVenue } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, type VenueRest, dateToExpiryCode, getVenue } from "@hapiecoin/venues";
 import { and, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import { writeAudit } from "./audit.js";
 import { ivSnapshots, strategies, strategyAdjustments, strategyLegs } from "./db/schema.js";
@@ -18,9 +21,24 @@ import { addDecimal, closeLegRow, disarmRules, freshTotal } from "./routes/strat
 /** Legs settle this long after the instant, so a snapshot taken at the minute can land first. */
 export const SETTLEMENT_GRACE_MS = 2 * 60_000;
 
+/**
+ * How long a leg waits for its venue's own delivery price before it settles at the recorded spot instead (HC-TR-343).
+ * Shorter than the 30 minutes in which `snapshotSpotSource` may still read the venue's live spot, so a leg whose
+ * delivery price never comes has that fallback open to it when the wait ends.
+ */
+export const DELIVERY_WAIT_MS = 20 * 60_000;
+
+/**
+ * What a venue says its delivery price is (HC-TR-343): the price, "pending" when the venue publishes one and has not
+ * yet (or could not be read), or "none" when it publishes no delivery price here.
+ */
+export type DeliveryAnswer = { price: number } | "pending" | "none";
+
 export interface SettlementSource {
   /** The underlying's spot at the settlement instant on `venue` (the default venue when absent), or null when nothing trustworthy is known yet. */
   spotAt(asset: Underlying, settlementMs: number, venue?: Venue): Promise<number | null>;
+  /** The venue's own delivery price at the instant (HC-TR-343). A source without this settles every leg at `spotAt`, as before. */
+  deliveryAt?(asset: Underlying, settlementMs: number, venue: Venue): Promise<DeliveryAnswer>;
 }
 
 export interface SettlementReport {
@@ -84,9 +102,22 @@ export async function settleExpired(
   }
   const out: SettlementReport = { strategies: due.size, settled: 0, archived: 0, skipped: 0 };
   const spots = new Map<string, number | null>();
+  /** The instants that settle at their venue's own delivery price (HC-TR-343): the note of the settlement names it. */
+  const delivered = new Set<string>();
+  const spotKey = (asset: Underlying, ms: number, venue: Venue): string => `${venue}:${asset}:${ms}`;
+  const settlementPrice = async (asset: Underlying, ms: number, venue: Venue): Promise<number | null> => {
+    const answer: DeliveryAnswer = source.deliveryAt ? await source.deliveryAt(asset, ms, venue) : "none";
+    if (answer !== "none" && answer !== "pending") {
+      delivered.add(spotKey(asset, ms, venue));
+      return answer.price;
+    }
+    // the venue will publish its own price: the leg waits for it, and takes the recorded spot only when it has not come
+    if (answer === "pending" && nowMs - ms < DELIVERY_WAIT_MS) return null;
+    return source.spotAt(asset, ms, venue);
+  };
   const spotFor = async (asset: Underlying, ms: number, venue: Venue): Promise<number | null> => {
-    const key = `${venue}:${asset}:${ms}`;
-    if (!spots.has(key)) spots.set(key, await source.spotAt(asset, ms, venue));
+    const key = spotKey(asset, ms, venue);
+    if (!spots.has(key)) spots.set(key, await settlementPrice(asset, ms, venue));
     return spots.get(key) ?? null;
   };
   for (const { strategy, legs } of due.values()) {
@@ -164,7 +195,7 @@ export async function settleExpired(
         const pnl = await closeLegRow(deps, strategy, leg, price, undefined, lotSize, at, "expired");
         batchPnl = addDecimal(batchPnl, pnl);
         booked += 1;
-        notes.push(`${leg.symbol} at ${price} (spot ${toDecimal(spot, 2)})`);
+        notes.push(`${leg.symbol} at ${price} (${delivered.has(spotKey(strategy.asset, settlementMs, strategy.venue)) ? "delivery price" : "spot"} ${toDecimal(spot, 2)})`);
       }
       if (booked === 0) continue;
       out.settled += booked;
@@ -258,6 +289,28 @@ export function snapshotSpotSource(
         if (spot !== null && spot > 0) return spot;
       }
       return null;
+    },
+  };
+}
+
+/**
+ * HC-TR-343: `base` with the delivery price of every venue whose public REST publishes one (`VenueRest.deliveryPrice`).
+ * A venue this API does not read, or whose REST has no such read, answers "none" and settles at `base`'s spot as it
+ * always has. A read that fails, or a price not yet listed, is "pending": the settler waits, then falls back.
+ */
+export function withVenueDelivery(base: SettlementSource, restFor: (venue: string) => Pick<VenueRest, "deliveryPrice"> | null): SettlementSource {
+  return {
+    spotAt: (asset, settlementMs, venue) => base.spotAt(asset, settlementMs, venue),
+    async deliveryAt(asset, settlementMs, venue) {
+      const rest = restFor(venue);
+      if (!rest?.deliveryPrice) return "none";
+      try {
+        const text = await rest.deliveryPrice(asset, new Date(settlementMs).toISOString().slice(0, 10));
+        const price = text === null ? Number.NaN : Number(text);
+        return Number.isFinite(price) && price > 0 ? { price } : "pending";
+      } catch {
+        return "pending";
+      }
     },
   };
 }

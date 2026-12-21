@@ -179,3 +179,12 @@ export function loadBybitLinearTickersFixture(): Record<string, unknown> {
 export function loadBybitWsFrames(): { option: Record<string, unknown>[]; linear: Record<string, unknown>[] } {
   return loadJson("bybit-ws-frames.json") as { option: Record<string, unknown>[]; linear: Record<string, unknown>[] };
 }
+
+/**
+ * /v5/market/delivery-price?category=option&baseCoin=…&settleCoin=USDT recorded at 08:00:28 UTC on 21 Dec 2026, the
+ * first poll after that day's expiry: BTC (62 rows), ETH (70) and XAUT (56), every row of the 21DEC26 expiry and one
+ * delivery price per coin; `BTC_without_settleCoin` is the same request without the settle coin (the same 62 rows).
+ */
+export function loadBybitDeliveryPriceFixture(): Record<"BTC" | "ETH" | "XAUT" | "BTC_without_settleCoin", { result: { list: { symbol: string; deliveryPrice: string; deliveryTime: string }[] } }> {
+  return loadJson("bybit-delivery-price.json") as ReturnType<typeof loadBybitDeliveryPriceFixture>;
+}

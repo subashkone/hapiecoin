@@ -18,6 +18,12 @@ export interface FeeRule {
   gstPct: number;
   /** Whether an option that settles in the money pays the taker fee again at settlement. */
   settlementFee: boolean;
+  /**
+   * The rate an in-the-money option pays at settlement, as a fraction of its notional, on a venue whose delivery fee
+   * is a rate of its own (HC-TR-342: Bybit lists one on every option, 0.00015 or 0.0002 by coin). Absent, the option rate above stands, as
+   * it always has. Read only while `settlementFee` is true.
+   */
+  settlementPct?: number | undefined;
 }
 
 /**
@@ -29,10 +35,15 @@ export function fillFee(kind: LegKind, notional: number, premium: number, rule: 
   return base * (1 + rule.gstPct);
 }
 
-/** The fee an option leg pays when it settles: the taker fee on its settlement value when in the money, nothing when worthless or when the venue charges none. */
+/**
+ * The fee an option leg pays when it settles: the taker fee on its settlement value when in the money, nothing when
+ * worthless or when the venue charges none. A venue with a delivery rate of its own (`settlementPct`) charges that
+ * rate on the notional instead, under the same cap of the settlement value and the same tax.
+ */
 export function settlementFee(kind: LegKind, notional: number, settlementValue: number, rule: FeeRule): number {
   if (kind === "future" || !rule.settlementFee || settlementValue <= 0) return 0;
-  return fillFee(kind, notional, settlementValue, rule);
+  if (rule.settlementPct === undefined) return fillFee(kind, notional, settlementValue, rule);
+  return Math.min(Math.abs(notional) * rule.settlementPct, settlementValue * rule.optionCapOfPremium) * (1 + rule.gstPct);
 }
 
 /** One filled leg of a trade as the fee estimate reads it (HC-TR-253). Prices per unit of the underlying. */

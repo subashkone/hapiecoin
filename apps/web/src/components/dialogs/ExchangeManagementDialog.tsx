@@ -30,6 +30,16 @@ import type { DialogProps } from "./SettingsDialogs";
 type FormState = { name: string; feePct: string; gstPct: string; feeCapPct: string };
 const EMPTY: FormState = { name: "", feePct: "0.05", gstPct: "18", feeCapPct: "10" };
 
+/**
+ * What the Add exchange form starts with (HC-TR-342). A venue that carries a fee rule starts from its own fee
+ * defaults: Delta Exchange India's are the three figures above, so its form is what it always was, and CoinSwitch
+ * starts from its own. A venue without a rule (Deribit) keeps the figures above, as before.
+ */
+export function brokerFormDefaults(venue: string): FormState {
+  const core = getVenueCore(venue);
+  return core.feeRule === null ? EMPTY : { name: "", feePct: core.fees.feePct, gstPct: core.fees.gstPct, feeCapPct: core.fees.feeCapPct };
+}
+
 /** The create / update body; an exchange belongs to the venue it is created on (the workspace venue, ADR-069). */
 export function validateBrokerForm(f: FormState, venue: Broker["venue"] = currentVenueId()): { nameError?: string; body?: Omit<Broker, "id" | "scope"> } {
   if (!f.name.trim()) return { nameError: "Exchange name is required" };
@@ -40,13 +50,13 @@ export function validateBrokerForm(f: FormState, venue: Broker["venue"] = curren
 function BrokerForm({ initial, onDone, onCancel }: { initial?: Broker; onDone: () => void; onCancel: () => void }) {
   const create = useCreateBroker();
   const update = useUpdateBroker();
-  const [f, setF] = useState<FormState>(
-    initial ? { name: initial.name, feePct: initial.feePct, gstPct: initial.gstPct, feeCapPct: initial.feeCapPct } : EMPTY,
+  const workspaceVenue = useVenueId();
+  const venue = initial?.venue ?? workspaceVenue;
+  const [f, setF] = useState<FormState>(() =>
+    initial ? { name: initial.name, feePct: initial.feePct, gstPct: initial.gstPct, feeCapPct: initial.feeCapPct } : brokerFormDefaults(venue),
   );
   const [nameError, setNameError] = useState<string | undefined>();
   const busy = create.isPending || update.isPending;
-  const workspaceVenue = useVenueId();
-  const venue = initial?.venue ?? workspaceVenue;
   const submit = () => {
     const v = validateBrokerForm(f, venue);
     if (v.nameError || !v.body) {

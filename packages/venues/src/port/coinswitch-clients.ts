@@ -42,6 +42,8 @@ export function coinswitchRest(options: VenueRestOptions): VenueRest {
       }
       return quotes;
     },
+    // HC-TR-343: the price the venue settles an expiry at, while it publishes it (08:00 to 12:00 UTC on the expiry day)
+    deliveryPrice: (underlying: string, expiryDate: string): Promise<string | null> => (UNDERLYINGS.includes(underlying) ? client.getDeliveryPrice(underlying, expiryDate) : Promise.resolve(null)),
   };
 }
 

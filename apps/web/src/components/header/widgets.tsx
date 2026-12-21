@@ -2,6 +2,7 @@
 // Desk-header widgets: asset switch (HC-SH-003), futures price + 24h with flash (HC-SH-004, 005),
 // feed status text (HC-SH-006), exchange chip (HC-SH-007), wallet placeholder (HC-SH-008).
 import { Plug, Tooltip, Wallet, cn, toast } from "@hapiecoin/ui";
+import { QuoteCurrencyTag } from "@/components/trading/QuoteCurrencyTag";
 import { TradingEnvTag } from "@/components/trading/TradingEnvTag";
 import { UNDERLYINGS, type Underlying } from "@hapiecoin/schema";
 import { type VenueId, getVenueCore, shortLabelOf } from "@hapiecoin/venues/core";
@@ -107,6 +108,7 @@ export function FuturesPrice() {
           {fmtPct(c)}
         </span>
         <span className="hidden text-3xs text-muted-foreground md:inline">24h</span>
+        <QuoteCurrencyTag venue={venue} />
       </span>
     </div>
   );

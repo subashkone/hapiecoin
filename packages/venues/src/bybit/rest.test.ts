@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VenueApiError, VenueHttpError, VenueSchemaError } from "../errors.js";
 import type { FetchLike } from "../http.js";
-import { loadBybitInstrumentsFixture, loadBybitLinearInstrumentsFixture, loadBybitLinearTickersFixture, loadBybitTickersFixture } from "../test-support/fixtures.js";
+import { loadBybitDeliveryPriceFixture, loadBybitInstrumentsFixture, loadBybitLinearInstrumentsFixture, loadBybitLinearTickersFixture, loadBybitTickersFixture } from "../test-support/fixtures.js";
 import { bybitPerpetualId } from "./normalize.js";
 import { BybitRestClient } from "./rest.js";
 
@@ -141,6 +141,76 @@ describe("HC-SH-150 [VENUES] Bybit public REST", () => {
     await expect(notJson.rest.getInstruments("BTC")).rejects.toBeInstanceOf(VenueSchemaError);
     const down = client(() => ({ status: 503, text: "unavailable" }));
     await expect(down.rest.getInstruments("BTC")).rejects.toBeInstanceOf(VenueHttpError);
+  });
+
+  it("HC-TR-343 [VENUES] the recorded reply of 21 Dec 2026: one delivery price per coin for the expiry of the day, every row of it the same", async () => {
+    const recorded = loadBybitDeliveryPriceFixture();
+    const served = client((url) => ({ body: recorded[(url.searchParams.get("baseCoin") ?? "") as "BTC" | "ETH" | "XAUT"] }));
+    expect(await served.rest.getDeliveryPrice("BTC", "2026-12-21")).toBe("46006.18354271");
+    expect(await served.rest.getDeliveryPrice("eth", "2026-12-21")).toBe("1522.59780978");
+    expect(await served.rest.getDeliveryPrice("XAUT", "2026-12-21")).toBe("3637.07274028");
+    expect(await served.rest.getDeliveryPrice("BTC", "2026-12-22")).toBeNull(); // only the expiry that is settling is listed
+    expect(served.calls.every((u) => u.searchParams.get("settleCoin") === "USDT")).toBe(true);
+    // what the read relies on, held by the recording: every row is an option of this form, of the asked coin, settling
+    // at 08:00 UTC that day, and all rows of one expiry carry one price
+    for (const coin of ["BTC", "ETH", "XAUT"] as const) {
+      const rows = recorded[coin].result.list;
+      expect(rows.length, coin).toBeGreaterThan(50);
+      expect(new Set(rows.map((r) => r.deliveryPrice)).size, coin).toBe(1);
+      expect(new Set(rows.map((r) => r.deliveryTime)), coin).toEqual(new Set([String(Date.UTC(2026, 11, 21, 8))]));
+      expect(rows.every((r) => r.symbol.startsWith(`${coin}-21DEC26-`) && r.symbol.endsWith("-USDT")), coin).toBe(true);
+    }
+    // the request without the settle coin listed the same rows that day; the read names it all the same
+    expect(recorded.BTC_without_settleCoin.result.list).toEqual(recorded.BTC.result.list);
+  });
+
+  it("HC-TR-343 [VENUES] the delivery price of an expiry is read from the public endpoint; none listed gives null", async () => {
+    const row = (symbol: string, deliveryPrice: string) => ({ symbol, deliveryPrice, deliveryTime: "1797840000000" });
+    const listed = client(() => ({ body: { retCode: 0, result: { category: "option", list: [row("BTC-21DEC26-44000-P-USDT", "45512.34000000"), row("BTC-21DEC26-45000-C-USDT", "45512.34000000")], nextPageCursor: "" } } }));
+    expect(await listed.rest.getDeliveryPrice("btc", "2026-12-21")).toBe("45512.34");
+    expect(listed.calls[0]?.pathname).toBe("/v5/market/delivery-price");
+    expect(Object.fromEntries(listed.calls[0]?.searchParams ?? [])).toEqual({ category: "option", baseCoin: "BTC", settleCoin: "USDT", limit: "200" }); // the endpoint lists USDC options unless told otherwise
+    expect(await listed.rest.getDeliveryPrice("BTC", "2026-12-22")).toBeNull(); // another day: nothing of it is listed
+
+    const none = client(() => ({ body: { retCode: 0, result: { category: "option", list: [], nextPageCursor: "" } } })); // outside 08:00 to 12:00 UTC
+    expect(await none.rest.getDeliveryPrice("BTC", "2026-12-21")).toBeNull();
+
+    // rows that cannot be read, a name of another form, and a price that is no figure or not above zero are passed over
+    const noisy = client(() => ({ body: { retCode: 0, result: { list: ["noise", { symbol: "BTC-21DEC26-44000-P-USDT" }, row("BTC-21DEC26-44000-P", "45000"), row("BTC-21DEC26-44000-P-USDT", "0"), row("BTC-21DEC26-44000-P-USDT", "n/a"), row("BTC-21DEC26-46000-C-USDT", "45512.5")] } } }));
+    expect(await noisy.rest.getDeliveryPrice("BTC", "2026-12-21")).toBe("45512.5");
+    const unusable = client(() => ({ body: { retCode: 0, result: { list: [row("BTC-21DEC26-44000-P-USDT", "0")] } } }));
+    expect(await unusable.rest.getDeliveryPrice("BTC", "2026-12-21")).toBeNull();
+    // a row of another coin never answers for this one, whatever the endpoint lists
+    const otherCoin = client(() => ({ body: { retCode: 0, result: { list: [row("ETH-21DEC26-1500-C-USDT", "1502.5"), row("BTC-21DEC26-45000-C-USDT", "45512.34")] } } }));
+    expect(await otherCoin.rest.getDeliveryPrice("ETH", "2026-12-21")).toBe("1502.5");
+    expect(await otherCoin.rest.getDeliveryPrice("BTC", "2026-12-21")).toBe("45512.34");
+    expect(await otherCoin.rest.getDeliveryPrice("XAUT", "2026-12-21")).toBeNull();
+    // the time of a row is not read, so its type cannot fail the read
+    const numericTime = client(() => ({ body: { retCode: 0, result: { list: [{ symbol: "BTC-21DEC26-45000-C-USDT", deliveryPrice: "45512.34", deliveryTime: 1797840000000 }] } } }));
+    expect(await numericTime.rest.getDeliveryPrice("BTC", "2026-12-21")).toBe("45512.34");
+    // a list in which no row can be read is a changed API: an error, never "not published yet"
+    const changed = client(() => ({ body: { retCode: 0, result: { list: [{ symbol: "BTC-21DEC26-45000-C-USDT", price: "45512.34" }, {}] } } }));
+    const shape = await changed.rest.getDeliveryPrice("btc", "2026-12-21").catch((e: unknown) => e);
+    expect(shape).toBeInstanceOf(VenueSchemaError);
+    expect((shape as VenueSchemaError).message).toContain("deliveryPrice");
+    const otherNames = client(() => ({ body: { retCode: 0, result: { list: [row("BTC-21DEC26-45000-C", "45512.34")] } } })); // USDC-settled names: not this venue's options
+    const names = await otherNames.rest.getDeliveryPrice("BTC", "2026-12-21").catch((e: unknown) => e);
+    expect(names).toBeInstanceOf(VenueSchemaError);
+    expect((names as VenueSchemaError).message).toContain("BASE-DMMMYY-STRIKE-C|P-USDT");
+
+    // the expiry may sit on a later page; the cursor is followed, and at most ten pages are read
+    const paged = client((url) => {
+      const cursor = url.searchParams.get("cursor");
+      return { body: { retCode: 0, result: { list: cursor === null ? [row("BTC-22DEC26-44000-P-USDT", "45000")] : [row("BTC-21DEC26-44000-P-USDT", "45512.34")], nextPageCursor: cursor === null ? "next" : "" } } };
+    });
+    expect(await paged.rest.getDeliveryPrice("BTC", "2026-12-21")).toBe("45512.34");
+    expect(paged.calls.map((u) => u.searchParams.get("cursor"))).toEqual([null, "next"]);
+    const endless = client(() => ({ body: { retCode: 0, result: { list: [], nextPageCursor: "again" } } }));
+    expect(await endless.rest.getDeliveryPrice("BTC", "2026-12-21")).toBeNull();
+    expect(endless.calls).toHaveLength(10);
+
+    const refused = client(() => ({ body: { retCode: 10001, retMsg: "params error" } }));
+    await expect(refused.rest.getDeliveryPrice("BTC", "2026-12-21")).rejects.toBeInstanceOf(VenueApiError);
   });
 
   it("stamps a quote with the real clock when none is injected", async () => {

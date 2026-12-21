@@ -27,7 +27,7 @@ import { RazorpayHttpClient } from "./razorpay.js";
 import { MemoryRateStore, type RateStore, RedisRateStore } from "./security/rate-store.js";
 import { createKeyring } from "./vault.js";
 import { startIvSnapshotter } from "./iv-snapshot.js";
-import { snapshotSpotSource, startSettler } from "./settlement.js";
+import { snapshotSpotSource, startSettler, withVenueDelivery } from "./settlement.js";
 import { startExitAttention } from "./exit-attention.js";
 import { startRulesEngine } from "./rules-engine.js";
 import { startFillsIngest } from "./verified.js";
@@ -175,7 +175,8 @@ if (config.settlementMs !== 0)
     start: () =>
       startSettler(
         deps,
-        snapshotSpotSource(deps, (u, v) => clients.liveSpot(u, v)), // ADR-070: the strategy's venue names the spot
+        // ADR-070: the strategy's venue names the spot; HC-TR-343: a venue that publishes a delivery price settles at it
+        withVenueDelivery(snapshotSpotSource(deps, (u, v) => clients.liveSpot(u, v)), (venue) => clients.restFor(venue)),
         config.settlementMs,
       ),
   });

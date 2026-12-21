@@ -2241,6 +2241,20 @@
   "evidence": "ADR-170 (21 Dec 2026): apps/web/src/lib/store.ts (venueRefused, requestVenue, openAdjust), apps/web/src/components/header/VenueSwitchDialog.tsx, apps/web/src/lib/venue.ts (notOfferedNote); test: apps/web/src/lib/venue-coinswitch.test.tsx HC-SH-151"
  },
  {
+  "id": "HC-SH-152",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · CoinSwitch (preview)",
+  "feature": "A venue whose figures are not in US dollars names its currency: a USDT tag beside the header price, on its cards and in the trade dialog",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "The app shows every figure with \"$\" or in rupees. On a venue that quotes and settles in USDT a small USDT tag sits beside the header price, on each paper and live card and under the trade dialog's fee estimate; its tooltip says the figures are in USDT, shown at 1 USDT = 1 USD and in rupees at the dollar rate. A venue quoted in US dollars shows no tag",
+  "evidence": "ADR-171 (21 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx, apps/web/src/lib/venue.ts (quoteCcyOf), apps/web/src/components/header/widgets.tsx, CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-coinswitch-paper.test.tsx HC-SH-152"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",
@@ -10169,6 +10183,35 @@
   "test": "unit (web)",
   "acceptance": "Under the sum of a coin, a card whose strategy holds more than one trade lists each trade on its own line, nearest expiry first: the expiry, how many of its options are open and its own profit or loss, or \"waiting for prices\". A saved strategy set to hold several expiries reads \"In 2 trades, of 2 at most\"",
   "evidence": "ADR-168: apps/web/src/components/autopilot/AutopilotPage.tsx; test: apps/web/src/components/autopilot/autopilot-saved.test.tsx HC-TR-341, apps/web/src/components/autopilot/autopilot-page.test.tsx HC-TR-222"
+ },
+ {
+  "id": "HC-TR-342",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Desk · Paper Trades panel",
+  "feature": "A venue whose fee rule is not confirmed says so on its cards and in the trade dialog: CoinSwitch's cards read \"fees … est., not confirmed\"",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "The CoinSwitch preview venue carries a provisional fee rule: 0.01 % of the notional a fill (the rate an account reported), no cap below the premium itself, 18 % GST, and the venue's delivery rate on an in-the-money settlement. Its cards show the fees and the result after them like any other card, marked \"est., not confirmed\" with a tooltip that says what is assumed; the trade dialog prints the same sentence under its estimate, and Add exchange starts from the venue's own fee figures. Delta Exchange India's cards read \"est.\" as before and Deribit's \"no fee schedule\"",
+  "evidence": "ADR-171 (21 Dec 2026): packages/pricing/src/fees.ts (settlementPct), packages/venues/src/port/coinswitch.ts (feeRule, feeNote), apps/web/src/components/trading/CardFigures.tsx, TradeModeDialog.tsx, apps/web/src/components/dialogs/ExchangeManagementDialog.tsx (brokerFormDefaults); test: packages/pricing/src/fees.test.ts HC-TR-342, packages/venues/src/port/coinswitch.test.ts HC-TR-342, apps/web/src/lib/venue-coinswitch-paper.test.tsx HC-TR-342"
+ },
+ {
+  "id": "HC-TR-343",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "screen": "Trading · Paper and Live tabs",
+  "feature": "A leg on a venue that publishes its delivery price settles at that price, and the settlement note says which price it was",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "At expiry the settler asks the venue for its own delivery price. CoinSwitch's is read from Bybit's public endpoint, which lists it from 08:00 to 12:00 UTC on the expiry day: the leg settles at it and the Details history reads \"(delivery price …)\". While it is not published the leg waits, up to 20 minutes past the instant, then settles at the index recorded nearest the expiry and the note reads \"(spot …)\". Delta Exchange India and Deribit publish none here and settle at the recorded index at once, as before",
+  "evidence": "ADR-171 (21 Dec 2026): apps/api/src/settlement.ts (withVenueDelivery, DELIVERY_WAIT_MS), packages/venues/src/bybit/rest.ts (getDeliveryPrice), packages/venues/src/port/coinswitch-clients.ts (deliveryPrice); test: apps/api/src/settlement-delivery.test.ts HC-TR-343, packages/venues/src/bybit/rest.test.ts HC-TR-343, packages/venues/src/port/coinswitch.test.ts HC-TR-343"
  },
  {
   "id": "HC-AC-001",

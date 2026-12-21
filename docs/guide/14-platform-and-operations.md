@@ -1,6 +1,6 @@
 # Platform and operations
 
-Part of the [HapieCoin feature guide](README.md). 15 traced features on 14 screens; 15 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 16 traced features on 14 screens; 16 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -75,6 +75,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | ID | Feature | How it behaves | Status | Tested by |
 |---|---|---|---|---|
 | HC-SH-150 | CoinSwitch BTC, ETH and XAUT option chains behind the venue port, a preview, data-only venue read from Bybit's public market data | Hidden unless the gateway, the API and the web build name it. Named, the header has a CoinSwitch button whose tooltip says it is a preview, data-only, and that its prices come from Bybit's public market data, in USDT. Chains, expiries, strikes, marks, IV and the venue's greeks come from Bybit's public REST and its option stream; the spot from the index on every ticker, or the perpetual's on a second stream when no chain is open. No key is used, no order can be built for it, and Autopilot, proposals and playbook records leave it out | built | unit (Vitest) |
+| HC-SH-152 | A venue whose figures are not in US dollars names its currency: a USDT tag beside the header price, on its cards and in the trade dialog | The app shows every figure with "$" or in rupees. On a venue that quotes and settles in USDT a small USDT tag sits beside the header price, on each paper and live card and under the trade dialog's fee estimate; its tooltip says the figures are in USDT, shown at 1 USDT = 1 USD and in rupees at the dollar rate. A venue quoted in US dollars shows no tag | built | unit (Vitest) |
 
 ### Venues · API per venue
 
