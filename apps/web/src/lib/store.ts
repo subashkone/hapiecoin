@@ -20,7 +20,7 @@ import {
   removeLeg as removeLegPure,
 } from "./strategy/legs";
 import { type AdjustDraft, newDraft } from "./adjust/model";
-import { bindVenueSource } from "./venue";
+import { bindVenueSource, venueOffered } from "./venue";
 
 /** Orders or saved plans a trader would lose if the draft went away (lots-after entries equal to the leg's lots are dropped by the hook, so a key means an order). */
 export function hasAdjustWork(a: AdjustDraft | null): boolean {
@@ -363,6 +363,7 @@ export const useUiStore = create<UiState>()(
       venueSwitch: null,
       requestVenue: (venue, then) => {
         const s = get();
+        if (!venueOffered(venue)) return; // ADR-169: a preview venue this build does not name is never opened, whoever asks
         if (venue === s.venue) {
           then?.();
           return;
@@ -532,7 +533,11 @@ export const useUiStore = create<UiState>()(
         // ADR-162 (HC-SH-147): a pause lasts until the page is loaded again, because every load opens the feed; one an older browser remembered is dropped
         delete raw["feedPaused"];
         const p = raw as Partial<UiState>;
-        const venue = (VENUES as readonly string[]).includes(p.venue ?? "") ? (p.venue as VenueId) : DEFAULT_VENUE;
+        const known = (VENUES as readonly string[]).includes(p.venue ?? "");
+        const venue = known && venueOffered(p.venue ?? "") ? (p.venue as VenueId) : DEFAULT_VENUE;
+        // ADR-169 (HC-SH-149): a remembered venue this build no longer offers leaves its Builder behind, because its legs
+        // name that venue's symbols; a value from before the venue was stored is the default venue's and keeps them
+        const left = known && venue !== p.venue;
         const tabs: WorkspaceTab[] = ["chain", "builder", "paper", "live", "journal", "screener"];
         const atabs: AnalysisTab[] = ["payoff", "scenarios", "greeks", "vol", "structure", "ladder", "backtest", "replay", "playbooks"];
         return {
@@ -553,12 +558,12 @@ export const useUiStore = create<UiState>()(
           accountId: typeof p.accountId === "string" && p.accountId ? p.accountId : null,
           saveDraftRequest: false,
           chainColumns: p.chainColumns === undefined ? current.chainColumns : normaliseLayout(p.chainColumns),
-          legs: p.legs === undefined ? current.legs : normaliseLegsByAsset(p.legs),
+          legs: left || p.legs === undefined ? current.legs : normaliseLegsByAsset(p.legs),
           // a browser that persisted lots under an older default (10) gets the new default once; later choices stick
           chainLots: p.lotsDefault === DEFAULT_LOTS && typeof p.chainLots === "number" && Number.isInteger(p.chainLots) && p.chainLots > 0 ? p.chainLots : current.chainLots,
           lotsDefault: DEFAULT_LOTS,
           optionDetail: null,
-          strategy: p.strategy === undefined ? current.strategy : normaliseMetaByAsset(p.strategy),
+          strategy: left || p.strategy === undefined ? current.strategy : normaliseMetaByAsset(p.strategy),
           adminCols: p.adminCols && typeof p.adminCols === "object" ? p.adminCols : {},
           watchlist: Array.isArray(p.watchlist) ? p.watchlist.filter((x): x is string => typeof x === "string") : [],
           templatesStrip: p.templatesStrip !== false,

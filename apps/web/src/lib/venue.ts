@@ -5,7 +5,8 @@
  */
 import { type TradingCalendar, calendarFor } from "@hapiecoin/pricing";
 import { type Underlying, VENUES } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, type ExerciseStyle, type VenueCore, type VenueId, defaultLotSizes, getVenueCore, ownMarket } from "@hapiecoin/venues/core";
+import { DEFAULT_VENUE, type ExerciseStyle, type VenueCore, type VenueId, defaultLotSizes, getVenueCore, isOffered, listVenueCores, offeredVenues, ownMarket, parseVenueList } from "@hapiecoin/venues/core";
+import { publicEnv } from "./env";
 
 let readVenue: () => VenueId = () => DEFAULT_VENUE;
 
@@ -62,6 +63,21 @@ export function listedVenue(venue: VenueId, asset: string): VenueId | null {
  * asset, hook counts must be static). `satisfies` pins the tuple: when `VENUES` grows this line stops compiling and those tables get their row.
  */
 export const HOOK_VENUES = VENUES satisfies readonly ["delta_india", "deribit"];
+
+/** ADR-169 (HC-SH-149): the preview venues this build names (`NEXT_PUBLIC_PREVIEW_VENUES`); none unless it says so. */
+export function previewVenuesEnabled(): string[] {
+  return parseVenueList(publicEnv().NEXT_PUBLIC_PREVIEW_VENUES);
+}
+
+/** The venues the client offers, in registry order: every venue a user already has, a preview venue only when this build names it. */
+export function offeredVenueCores(enabled: readonly string[] = previewVenuesEnabled(), cores: readonly VenueCore[] = listVenueCores()): VenueCore[] {
+  return offeredVenues(cores, enabled);
+}
+
+/** True when `venue` is a venue the client knows and offers; an unknown id is not offered. */
+export function venueOffered(venue: string, enabled: readonly string[] = previewVenuesEnabled(), cores: readonly VenueCore[] = listVenueCores()): boolean {
+  return cores.some((c) => c.id === venue && isOffered(c, enabled));
+}
 
 /** True when the venue serves data only: chains, analysis and paper trading, no API keys, no live orders (ADR-067). */
 export function dataOnly(venue: string): boolean {

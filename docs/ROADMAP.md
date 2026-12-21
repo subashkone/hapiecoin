@@ -91,6 +91,7 @@ The server enters paper trades by itself from playbooks, with their exits armed.
 41. ⏸ Telegram messages for Autopilot entries and exits · deferred by the owner (21 Nov 2026)
 42. ⏸ Not yet tested: calendar spreads, strikes by expected move, skipping announcement days, a trend filter on the sold side, timed exits
 43. ⏸ Any live step: Autopilot would trade through its own sub-account, after the paper record confirms a strategy; not started
+44. 🔨 CoinSwitch options as a second Indian exchange (the owner's word, 16 and 20 Dec 2026; docs/research/indian-options-venues.md). 🔨 step 1 (ADR-169, HC-SH-149) a new venue enters as a preview, hidden and refused unless named, and no shared code falls back to Delta; no CoinSwitch code, nothing a user sees changes → ⬜ step 2 the data-only adapter behind the switch (first decide where the chain is read from: CoinSwitch needs a signed key for prices, Bybit's public feed has the same book) → ⬜ step 3 paper trading → ⏸ step 4 keys, positions and fills read-only, step 5 live orders on the owner's account at the smallest size, step 6 customers: all three wait for CoinSwitch's written permission and for the trading port (GAPS #202)
 
 ## Done this week
 - ✅ Trade lifecycle item 1 (PR #47, ADR-059)

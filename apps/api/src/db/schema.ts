@@ -6,7 +6,7 @@
  * Money-shaped values (fee percentages, conversion rate, lot sizes) are stored as decimal strings in
  * text/jsonb columns, never as floats (brief: decimal strings cross package boundaries).
  */
-import { type AutopilotRunDetail, type AutopilotStrategy, DEFAULT_MINDFUL, type SavedApproval, type SavedBacktest, type SavedBacktestResolution, type SavedBacktestRun, type SavedDefinition, type MindfulSettings, type PlanIntervals, type PlaybookRecord, type ProposalLeg } from "@hapiecoin/schema";
+import { type AutopilotRunDetail, type AutopilotStrategy, DEFAULT_MINDFUL, type SavedApproval, type SavedBacktest, type SavedBacktestResolution, type SavedBacktestRun, type SavedDefinition, type MindfulSettings, type PlanIntervals, type PlaybookRecord, type ProposalLeg, VENUES } from "@hapiecoin/schema";
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, customType, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
@@ -192,7 +192,7 @@ export const brokers = pgTable(
     scope: text("scope", { enum: ["GLOBAL", "USER"] }).notNull(),
     ownerId: text("owner_id").references(() => users.id, { onDelete: "cascade" }),
     /** ADR-065: the venue this row belongs to; every row so far is Delta India. */
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     ...timestamps,
   },
   (t) => [index("brokers_owner_id_idx").on(t.ownerId)],
@@ -344,7 +344,7 @@ export const strategies = pgTable(
     /** Why it closed (ADR-059 §2.4); null while active or for an archived draft. */
     closeReason: text("close_reason", { enum: ["expired", "squared_off", "stopped", "target", "outside_app"] }),
     /** ADR-065: the venue this row belongs to; every row so far is Delta India. */
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     /** ADR-108: the playbook whose entry Autopilot took to open this paper trade; null for a trade the trader opened. */
     autopilotPlaybookId: text("autopilot_playbook_id"),
     /** ADR-110: the structure Autopilot entered (every leg's side, kind, strike and expiry); null on a trader's own trade and on rows from before it. */
@@ -662,7 +662,7 @@ export const alerts = pgTable(
     lastValue: text("last_value"),
     triggeredAt: timestamp("triggered_at", { withTimezone: true }),
     /** ADR-065: the venue this row belongs to; every row so far is Delta India. */
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -683,7 +683,7 @@ export const ivSnapshots = pgTable(
     atmStrike: text("atm_strike").notNull(),
     front: boolean("front").notNull().default(false),
     /** ADR-065: the venue this row belongs to; every row so far is Delta India. */
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
   },
   (t) => [index("iv_snapshots_asset_ts_idx").on(t.venue, t.asset, t.ts), index("iv_snapshots_front_idx").on(t.venue, t.asset, t.front, t.ts)],
 );
@@ -699,7 +699,7 @@ export const instrumentMarks = pgTable(
     mark: text("mark").notNull(),
     markIv: text("mark_iv"),
     /** ADR-065: the venue this row belongs to; every row so far is Delta India. */
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
   },
   (t) => [index("instrument_marks_symbol_ts_idx").on(t.venue, t.symbol, t.ts), index("instrument_marks_ts_idx").on(t.ts)],
 );
@@ -815,7 +815,7 @@ export const chainEod = pgTable(
   "chain_eod",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     asset: text("asset", { enum: ["BTC", "ETH", "XAUT"] }).notNull(),
     /** UTC calendar day, YYYY-MM-DD. */
     day: text("day").notNull(),
@@ -837,7 +837,7 @@ export const chainEodBackfill = pgTable(
   "chain_eod_backfill",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     asset: text("asset", { enum: ["BTC", "ETH", "XAUT"] }).notNull(),
     /** The expiry date scanned, YYYY-MM-DD. */
     expiry: text("expiry").notNull(),
@@ -858,7 +858,7 @@ export const playbookRecords = pgTable(
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
     playbookId: text("playbook_id").notNull(),
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     asset: text("asset", { enum: ["BTC", "ETH", "XAUT"] }).notNull(),
     computedAt: timestamp("computed_at", { withTimezone: true }).notNull(),
     /** The recorded range the record covers (YYYY-MM-DD); null when nothing was recorded. */
@@ -881,7 +881,7 @@ export const playbookProposals = pgTable(
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
     playbookId: text("playbook_id").notNull(),
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull().default("delta_india"),
+    venue: text("venue", { enum: VENUES }).notNull().default("delta_india"),
     asset: text("asset", { enum: ["BTC", "ETH", "XAUT"] }).notNull(),
     /** The recorded day the plan enters on (YYYY-MM-DD). */
     day: text("day").notNull(),
@@ -934,7 +934,7 @@ export const autopilotRuns = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     playbookId: text("playbook_id").notNull(),
-    venue: text("venue", { enum: ["delta_india", "deribit"] }).notNull(),
+    venue: text("venue", { enum: VENUES }).notNull(),
     asset: text("asset", { enum: ["BTC", "ETH", "XAUT"] }).notNull(),
     kind: text("kind", { enum: ["entered", "skipped", "noted"] }).notNull(),
     reason: text("reason").notNull(),

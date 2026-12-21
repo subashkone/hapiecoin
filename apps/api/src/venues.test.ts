@@ -2,9 +2,10 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { type FetchLike, VenueCapabilityError } from "@hapiecoin/venues";
+import { type FetchLike, VenueCapabilityError, getVenueCore } from "@hapiecoin/venues";
 import { loadConfig } from "./config.js";
-import { createVenueClients } from "./venues.js";
+import { HttpError } from "./security/errors.js";
+import { createVenueClients, notOfferedReason, requireOffered } from "./venues.js";
 
 const BASE = { NODE_ENV: "test", BETTER_AUTH_SECRET: "0123456789abcdef0123456789abcdef", CREDENTIALS_ENC_KEY: Buffer.alloc(32, 1).toString("base64") };
 const fixture = (name: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../spec/fixtures/${name}`, import.meta.url)), "utf-8"));
@@ -99,5 +100,32 @@ describe("HC-SH-125 [API] venue clients (ADR-070)", () => {
     expect(clients.restFor("deribit")).toBeNull();
     expect(await clients.tick("BTC", "deribit")).toBeNull();
     expect(clients.sources).toHaveLength(1);
+  });
+});
+
+describe("HC-SH-149 a preview venue is used only where this API serves it (ADR-169)", () => {
+  const preview = { ...getVenueCore("deribit"), label: "Somewhere", preview: true };
+
+  it("never refuses Delta India or Deribit, the venues every user has, whatever API_VENUES names", () => {
+    for (const id of ["delta_india", "deribit"]) {
+      const core = getVenueCore(id);
+      expect(notOfferedReason(core, []), id).toBeNull();
+      expect(() => requireOffered(core, ["delta_india"]), id).not.toThrow();
+    }
+  });
+
+  it("refuses a preview venue with a 400 that names it, until API_VENUES lists its id", () => {
+    expect(notOfferedReason(preview, ["delta_india"])).toBe("Somewhere is not available on HapieCoin yet");
+    let thrown: unknown;
+    try {
+      requireOffered(preview, ["delta_india"]);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(HttpError);
+    expect((thrown as HttpError).status).toBe(400);
+    expect((thrown as HttpError).message).toBe("Somewhere is not available on HapieCoin yet");
+    expect(notOfferedReason(preview, ["delta_india", "deribit"])).toBeNull();
+    expect(() => requireOffered(preview, ["deribit"])).not.toThrow();
   });
 });

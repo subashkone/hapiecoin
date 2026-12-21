@@ -3,6 +3,7 @@
  * USER brokers belong to the user who created them. Deleting a broker that stored credentials reference is refused.
  */
 import { Broker, BrokerScope, DecimalString, Id, VENUES, Venue, isNonNegativeDecimal, paginated } from "@hapiecoin/schema";
+import { getVenueCore } from "@hapiecoin/venues";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, count, eq, or } from "drizzle-orm";
 import { auditFrom } from "../audit.js";
@@ -10,6 +11,7 @@ import { brokerCredentials, brokers } from "../db/schema.js";
 import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { HttpError, errors } from "../security/errors.js";
 import { requireUser } from "../security/guards.js";
+import { requireOffered } from "../venues.js";
 import { type AppDeps, cookieAuth, errorResponses, jsonContent, newId } from "./shared.js";
 
 const NonNegativeDecimal = DecimalString.refine(isNonNegativeDecimal, { message: "must not be negative" });
@@ -121,6 +123,7 @@ export function registerBrokerRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps): v
       const body = c.req.valid("json");
       if (body.scope === "GLOBAL" && me.role !== "admin")
         throw errors.forbidden("Only admins can add a global exchange");
+      requireOffered(getVenueCore(body.venue), deps.config.apiVenues); // ADR-169: a preview venue only where this API serves it
       const [row] = await deps.db
         .insert(brokers)
         .values({

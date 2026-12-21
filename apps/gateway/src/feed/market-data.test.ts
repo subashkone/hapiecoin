@@ -1,6 +1,7 @@
+import { VENUES, type Venue } from "@hapiecoin/schema";
 import type { FetchLike, Quote } from "@hapiecoin/venues";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DeribitMarketData } from "@hapiecoin/venues";
+import { DeribitMarketData, UnknownVenueError } from "@hapiecoin/venues";
 import { FakeWebSocket } from "../test-support/fake-ws.js";
 import { NOW, loadJson } from "../test-support/fixtures.js";
 import { createMarketData, marketDataUrls } from "./market-data.js";
@@ -96,5 +97,22 @@ describe("HC-SH-122 [GATEWAY] createMarketData per venue (ADR-067)", () => {
     const md = createMarketData(config, "deribit", { WebSocket: FakeWebSocket, fetch: () => Promise.reject(new Error("offline")) });
     expect(md).toBeInstanceOf(DeribitMarketData);
     expect((md as DeribitMarketData).ws.interval).toBe("agg2");
+  });
+});
+
+describe("HC-SH-149 [GATEWAY] every venue has its own endpoints (ADR-169)", () => {
+  const config = { DELTA_REST_URL: "https://delta.example", DELTA_WS_URL: "wss://delta.example", DELTA_WS_CHANNEL: "ticker" as const, DERIBIT_REST_URL: "https://deribit.example/api/v2", DERIBIT_WS_URL: "wss://deribit.example/ws", DERIBIT_WS_INTERVAL: "agg2" as const };
+
+  it("gives each venue of the schema its own endpoints, none shared with another", () => {
+    const all = VENUES.map((v) => marketDataUrls(config, v));
+    expect(new Set(all.map((e) => e.restUrl)).size).toBe(VENUES.length);
+    expect(new Set(all.map((e) => e.wsUrl)).size).toBe(VENUES.length);
+  });
+
+  it("throws for an id it has no entry for, where it used to answer with the Delta endpoints", () => {
+    for (const id of ["coinswitch", "toString", "constructor"]) {
+      expect(() => marketDataUrls(config, id as Venue), id).toThrowError(UnknownVenueError);
+      expect(() => createMarketData(config, id as Venue), id).toThrowError(UnknownVenueError);
+    }
   });
 });

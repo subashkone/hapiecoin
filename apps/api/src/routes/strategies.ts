@@ -46,6 +46,7 @@ import { brokerCredentials, brokers, strategies, strategyAdjustments, strategyLe
 import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
 import { requireUser } from "../security/guards.js";
+import { requireOffered } from "../venues.js";
 import { type AppDeps, cookieAuth, errorResponses, jsonContent, newId, errorMessage } from "./shared.js";
 import { type OrderRow, type PlanLeg, lotSizeFor as lotSizeOf, openCredential, ordersOf, placeEntries, placeExit, planLegs, preview, toOrder, tradingBlockedReason, type SyncedExitFill, requireLiveConfirm } from "./live-exec.js";
 
@@ -373,6 +374,7 @@ export function registerStrategyRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps):
     async (c) => {
       const me = currentUser(c);
       const body = c.req.valid("json");
+      requireOffered(getVenueCore(body.venue), deps.config.apiVenues); // ADR-169: a preview venue only where this API serves it
       if (!(getVenueCore(body.venue).underlyings as readonly string[]).includes(body.asset)) throw errors.badRequest(`${body.asset} is not listed on ${getVenueCore(body.venue).label}`); // ADR-069
       const id = newId("strat");
       await db.insert(strategies).values({ id, userId: me.id, name: body.name, asset: body.asset, venue: body.venue, status: "draft", templateName: body.templateName });

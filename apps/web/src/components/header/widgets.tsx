@@ -4,8 +4,8 @@
 import { Plug, Tooltip, Wallet, cn, toast } from "@hapiecoin/ui";
 import { TradingEnvTag } from "@/components/trading/TradingEnvTag";
 import { UNDERLYINGS, type Underlying } from "@hapiecoin/schema";
-import { type VenueId, getVenueCore, listVenueCores } from "@hapiecoin/venues/core";
-import { dataOnly, perpetualSymbolOf } from "@/lib/venue";
+import { type VenueId, getVenueCore, shortLabelOf } from "@hapiecoin/venues/core";
+import { dataOnly, offeredVenueCores, perpetualSymbolOf } from "@/lib/venue";
 import { useCredential, useSettings, useUpdateSettings } from "@/lib/api/queries";
 import { useCurrentAccount } from "@/lib/accounts";
 import { useLivePositions } from "@/lib/api/live";
@@ -57,8 +57,6 @@ export function AssetSwitch() {
 }
 
 /** The venue chip (ADR-069, HC-SH-124): every chain, symbol, lot size and create body follows it; switching clears the Builder, so the store asks first when legs exist (VenueSwitchDialog). */
-const SHORT_LABEL: Partial<Record<VenueId, string>> = { delta_india: "Delta India" };
-
 export function VenueSwitch() {
   const venue = useUiStore((s) => s.venue);
   const requestVenue = useUiStore((s) => s.requestVenue);
@@ -70,7 +68,7 @@ export function VenueSwitch() {
     <div className="hidden flex-col leading-tight md:flex" data-testid="header-venue" data-venue={venue}>
       <span className="micro hidden text-[9.5px] md:block">Venue</span>
       <div role="tablist" aria-label="Venue" className="inline-flex overflow-hidden rounded border border-border bg-muted p-0.5">
-        {listVenueCores().map((c) => (
+        {offeredVenueCores().map((c) => (
           <button
             key={c.id}
             role="tab"
@@ -81,7 +79,7 @@ export function VenueSwitch() {
             onClick={() => pick(c.id)}
             className={cn("rounded-sm px-2 py-0.5 text-2xs transition-colors", c.id === venue ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
           >
-            {SHORT_LABEL[c.id] ?? c.label}
+            {shortLabelOf(c)}
           </button>
         ))}
       </div>
