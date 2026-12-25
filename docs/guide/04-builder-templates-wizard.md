@@ -1,6 +1,6 @@
 # Strategy Builder, templates and the wizard
 
-Part of the [HapieCoin feature guide](README.md). 73 traced features on 7 screens; 73 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 74 traced features on 7 screens; 74 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -77,6 +77,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-103 | Builder toolbar restyle | Live price / Custom price pill (dot / square marker, no glyph emoji), Basket switch, New and Clear as ghost buttons; Save draft / Save & trade on the left, amber Paper trade (primary, kbd P) and outline Live trade on the right, margin est. footnote | built | unit (pricing) · e2e (Playwright) · security |
 | HC-TR-104 | Keyboard: P = Paper trade | Pressing P on /desk with the builder visible and legs present (focus outside inputs, no dialog open) starts the paper-trade flow | built | e2e (Playwright) |
 | HC-TR-105 | Sub-tab info line | Builder \| Templates tabs show "N legs · 25 Sep 26 · 19d · status" on the right (no duplicate lot/basis info) | built | e2e (Playwright) |
+| HC-TR-344 | The Builder's fee estimate comes from the selected exchange: a profile of that exchange, else the exchange's own fee settings, never another exchange's profile | The fee box under the legs reads the exchange profile chosen last when it belongs to the selected exchange, else the first profile of that exchange, else the exchange's own fee settings (CoinSwitch: 0.01 %, GST 18 %, no cap below the premium). Where the exchange's fee rule is provisional the box says "not confirmed", also when the figures sit in a profile. With no profile and no settings of its own (Deribit) it reads "no exchange configured", shows "—" for the fee and says the total is the premium only. On Delta Exchange India with its own profiles the box reads as it always did. The workbench's fee line follows the same rule for a strategy whose profile was deleted | built | unit (Vitest) |
 
 ### Desk · Select Option from Chain (modal) · `/desk`
 

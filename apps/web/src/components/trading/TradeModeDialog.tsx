@@ -10,7 +10,8 @@ import { fmtMoney, type MoneyFormat } from "@/lib/money";
 import { accountsOf } from "@/lib/accounts";
 import { useUiStore } from "@/lib/store";
 import { emitTour } from "@/lib/tour";
-import { type FeeEstimate, feeFor } from "@/lib/strategy/paper";
+import { getVenueCore } from "@hapiecoin/venues/core";
+import { type FeeEstimate, type FeeProfile, feeFor } from "@/lib/strategy/paper";
 import { feeNoteOf } from "@/lib/venue";
 import { QuoteCurrencyTag } from "./QuoteCurrencyTag";
 
@@ -45,6 +46,12 @@ export interface TradeModeProps {
   dataOnly?: string | null | undefined;
   /** The venue the trade is on (HC-SH-152, HC-TR-342): names its currency when that is not US dollars, and says when its fee rule is not confirmed. */
   venue?: string | undefined;
+  /**
+   * Set when the trade's venue has no exchange profile at all (HC-TR-345, ADR-172): the dialog says so and offers a way
+   * forward instead of an empty select. `offer` is the venue's own fee settings, added in one click; null on a venue
+   * that carries none. `setup` is false when Exchange Setup would create on another venue than the trade's.
+   */
+  noProfile?: { offer: FeeProfile | null; busy: boolean; error: string | null; setup: boolean; onAdd: () => void } | null | undefined;
   priceModeLabel: string;
   /** Preselect Live and disable the Paper card (Go live from a paper strategy). */
   lockLive?: boolean | undefined;
@@ -97,6 +104,7 @@ export function TradeModeDialog(p: TradeModeProps) {
   const np = netPremium(p.legs, p.lotSize);
   const live = mode === "live";
   const liveBlocked = live && (!p.connected || Boolean(p.dataOnly));
+  const venueLabel = p.venue === undefined ? "this exchange" : getVenueCore(p.venue).label;
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
       <DialogContent className="sm:max-w-[560px]" data-testid="trade-mode">
@@ -114,7 +122,12 @@ export function TradeModeDialog(p: TradeModeProps) {
                   {mode === m ? <span className="ml-auto text-profit" aria-hidden data-testid="mode-check">✓</span> : null}
                 </b>
                 <span className="mt-1 block text-2xs text-muted-foreground">{m === "live" ? "Real money. Orders are placed on the exchange at market with real funds." : "Simulated positions tracked at live market prices. No real orders are placed."}</span>
-                <span className="micro mt-1 block">{m === "live" ? (p.connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected") : "fees simulated"} · {fmtMoney(fees.total, p.money)} est.</span>
+                {m === "live" && p.dataOnly ? (
+                  // HC-TR-345: the connection is another venue's; here Live does not exist, so the card says that and nothing else
+                  <span className="micro mt-1 block" data-testid="mode-live-unavailable">not available on {venueLabel}</span>
+                ) : (
+                  <span className="micro mt-1 block">{m === "live" ? (p.connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected") : "fees simulated"} · {fmtMoney(fees.total, p.money)} est.</span>
+                )}
               </button>
             ))}
           </div>
@@ -128,7 +141,32 @@ export function TradeModeDialog(p: TradeModeProps) {
                 </option>
               ))}
             </select>
-            {err ? <div className="mt-1 text-2xs text-loss">Please select an exchange</div> : null}
+            {err && !brokerId ? <div className="mt-1 text-2xs text-loss">Please select an exchange</div> : null}
+            {p.noProfile ? (
+              <div className="mt-2 rounded border border-warning/40 bg-warning-bg p-2 text-2xs" data-testid="trade-no-exchange">
+                <b>No exchange is set up for {venueLabel} yet</b>
+                <div>A trade needs one: it holds the fee settings its fees are worked out from.</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {p.noProfile.offer ? (
+                    <Button size="sm" loading={p.noProfile.busy} onClick={p.noProfile.onAdd} data-testid="trade-add-exchange">
+                      Add {p.noProfile.offer.name} · fee {p.noProfile.offer.feePct}% · GST {p.noProfile.offer.gstPct}% · cap {p.noProfile.offer.feeCapPct}%
+                    </Button>
+                  ) : null}
+                  {p.noProfile.setup ? (
+                    <Button size="sm" variant="outline" onClick={() => { p.onOpenChange(false); openSettings("exchanges"); }} data-testid="trade-open-exchanges">
+                      {p.noProfile.offer ? "Set your own fees" : "Open Exchange Setup"}
+                    </Button>
+                  ) : null}
+                </div>
+                {!p.noProfile.offer && !p.noProfile.setup ? (
+                  // neither button applies: say where the form is, so the block is never a dead end
+                  <div className="mt-1" data-testid="trade-no-exchange-hint">
+                    Switch the exchange in the header to {venueLabel}, then add one in Exchange Setup.
+                  </div>
+                ) : null}
+                {p.noProfile.error !== null ? <div className="mt-1 text-loss" data-testid="trade-add-exchange-error">{p.noProfile.error}</div> : null}
+              </div>
+            ) : null}
             {mine.length > 1 ? (
               <div className="mt-2">
                 <div className="micro mb-1">Account</div>
@@ -149,7 +187,7 @@ export function TradeModeDialog(p: TradeModeProps) {
             <div>{feeLine(broker)}</div>
             <div>
               → est. <b>{fmtMoney(fees.total, p.money)}</b> for {p.legs.length} {p.legs.length === 1 ? "leg" : "legs"} ({fmtMoney(fees.fee, p.money)} fee{fees.gst ? ` + ${fmtMoney(fees.gst, p.money)} GST` : ""})
-              <QuoteCurrencyTag venue={p.venue} className="ml-1" />
+              <QuoteCurrencyTag venue={p.venue} shown={p.money.currency} className="ml-1" />
             </div>
             {feeNote !== null ? (
               <div className="text-muted-foreground" data-testid="fee-note">
@@ -181,7 +219,7 @@ export function TradeModeDialog(p: TradeModeProps) {
               </Button>
             </div>
           ) : null}
-          {live ? (
+          {live && p.dataOnly ? null : live ? (
             <div className="mt-3 rounded border border-loss/40 p-2 text-2xs" data-testid="trade-real-money">
               <b className="text-loss">Real Money Trading</b>
               <div>Orders will be placed on Delta Exchange with real funds. Prices may differ from estimates. You may lose money.</div>

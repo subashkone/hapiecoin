@@ -6,7 +6,7 @@ import { emitTour } from "@/lib/tour";
 import { type Strategy, toDecimal } from "@hapiecoin/schema";
 import { toast } from "@hapiecoin/ui";
 import { useEffect, useMemo, useState } from "react";
-import { useBrokers, useCredential, useSettings } from "@/lib/api/queries";
+import { useBrokers, useCreateBroker, useCredential, useSettings } from "@/lib/api/queries";
 import { type MindfulPauseInfo, mindfulFor, refusedMindful, serverMindful } from "@/lib/strategy/mindful";
 import { useConnectionStatus } from "@/lib/gateway/hooks";
 import { useLivePositions } from "@/lib/api/live";
@@ -15,7 +15,7 @@ import { newIdempotencyKey, useLivePlace, useLivePreview } from "@/lib/api/live"
 import { handleUpgradeRequired } from "@/lib/api/upgrade";
 import type { LivePreview } from "@hapiecoin/schema";
 import { useUiStore } from "@/lib/store";
-import { type FeeEstimate, localLegToInput, openLegs } from "@/lib/strategy/paper";
+import { type FeeEstimate, feeProfileFor, localLegToInput, openLegs } from "@/lib/strategy/paper";
 import { guessTemplateName } from "@/lib/strategy/templates";
 import type { PaperBook } from "@/lib/strategy/usePaper";
 import { useStrategyAnalysis } from "@/lib/strategy/useStrategyAnalysis";
@@ -40,7 +40,7 @@ export function TradeFlow({ book }: { book: PaperBook }) {
   const builder = useStrategyAnalysis("builder");
   const meta = useUiStore((s) => s.strategy[s.asset]);
   const { data: strategies } = useStrategies();
-  const { data: brokers } = useBrokers();
+  const { data: brokers, refetch: refetchBrokers } = useBrokers();
   const { data: credential } = useCredential();
   const { data: settings } = useSettings();
   const feedLive = useConnectionStatus() === "open";
@@ -50,6 +50,8 @@ export function TradeFlow({ book }: { book: PaperBook }) {
   const start = useStartStrategy();
   const livePreview = useLivePreview();
   const livePlace = useLivePlace();
+  // HC-TR-345 (ADR-172): the one-click exchange of a venue with no profile; declared here because the flow effect below resets it
+  const { mutate: addProfile, reset: resetAddProfile, isPending: addingProfile, error: addProfileError } = useCreateBroker();
   const [venue, setVenue] = useState<LivePreview | null>(null);
   const [idemKey, setIdemKey] = useState("");
   const [step, setStep] = useState<"mode" | "preview" | "name">("mode");
@@ -68,8 +70,9 @@ export function TradeFlow({ book }: { book: PaperBook }) {
       setVenue(null);
       setMindful(null);
       setIdemKey(newIdempotencyKey());
+      resetAddProfile(); // a refusal of an earlier flow's one-click exchange does not follow into this one
     }
-  }, [flow]);
+  }, [flow, resetAddProfile]);
 
   const target: Strategy | null = flow?.strategyId ? strategies?.find((s) => s.id === flow.strategyId) ?? null : null;
   const fromBuilder = flow !== null && flow.strategyId === null;
@@ -77,6 +80,21 @@ export function TradeFlow({ book }: { book: PaperBook }) {
   // the trade runs on the strategy's venue, else the workspace venue the Builder legs were built on (ADR-069)
   const tradeVenue = target ? target.venue : workspaceVenue;
   const venueBrokers = useMemo(() => (brokers ?? []).filter((b) => b.venue === tradeVenue), [brokers, tradeVenue]);
+  // HC-TR-345 (ADR-172): a venue with no profile at all gets a way forward in the dialog, once the list has loaded
+  const venueOffer = useMemo(() => feeProfileFor(tradeVenue, [], null), [tradeVenue]);
+  const noProfile =
+    brokers === undefined || venueBrokers.length > 0
+      ? null
+      : {
+          offer: venueOffer,
+          busy: addingProfile,
+          error: addProfileError ? addProfileError.message : null,
+          setup: tradeVenue === workspaceVenue,
+          onAdd: () => {
+            // a refusal may hide a profile that was made (a lost reply): read the list again so a second click cannot make a twin
+            if (venueOffer) addProfile({ name: venueOffer.name, feePct: venueOffer.feePct, gstPct: venueOffer.gstPct, feeCapPct: venueOffer.feeCapPct, venue: tradeVenue }, { onError: () => void refetchBrokers() });
+          },
+        };
   const legs: TradeLegView[] = useMemo(() => {
     if (target) return openLegs(target).map((l) => ({ id: l.id, kind: l.kind, side: l.side, strike: l.strike, expiry: l.expiry, symbol: l.symbol, lots: l.lots, price: book.priceOf(target, l)?.toString() ?? l.price }));
     return builder.legs.map((l) => ({ id: l.id, kind: l.kind, side: l.side, strike: l.strike, expiry: l.expiry, symbol: l.symbol, lots: l.lots, price: builder.priceFor(l) }));
@@ -227,6 +245,7 @@ export function TradeFlow({ book }: { book: PaperBook }) {
         lotSize={lotSize}
         money={money}
         brokers={venueBrokers}
+        noProfile={noProfile}
         accounts={credential?.items ?? []}
         initialAccountId={target?.accountId ?? null}
         connected={connected}

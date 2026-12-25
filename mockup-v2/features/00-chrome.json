@@ -1342,5 +1342,15 @@
     "how": "The app shows every figure with \"$\" or in rupees. On a venue that quotes and settles in USDT a small USDT tag sits beside the header price, on each paper and live card and under the trade dialog's fee estimate; its tooltip says the figures are in USDT, shown at 1 USDT = 1 USD and in rupees at the dollar rate. A venue quoted in US dollars shows no tag",
     "evidence": "ADR-171 (21 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx, apps/web/src/lib/venue.ts (quoteCcyOf), apps/web/src/components/header/widgets.tsx, CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-coinswitch-paper.test.tsx HC-SH-152",
     "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The currency tag beside a rupee amount reads \"from USDT\"",
+    "how": "With rupees as the display currency a figure of a USDT exchange is shown in rupees, so the tag beside it on a card and in the trade dialog reads \"from USDT\" and its tooltip says the amount was converted (1 USDT = 1 USD, then the dollar rate). Beside a dollar figure, and beside the header price, which is never converted, it stays \"USDT\". An exchange quoted in US dollars shows no tag in either currency",
+    "evidence": "ADR-172 (25 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx (shown), CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-SH-153",
+    "test": "unit (Vitest)"
   }
 ]

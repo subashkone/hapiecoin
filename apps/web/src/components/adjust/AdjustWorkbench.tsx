@@ -13,7 +13,7 @@ import { useAdjustWorkbench } from "@/lib/adjust/useAdjustWorkbench";
 import { fmtMoney } from "@/lib/money";
 import { useUiStore } from "@/lib/store";
 import { marginEstimate } from "@/lib/strategy/analysis";
-import { MAX_OPEN_LEGS_UI, feeFor } from "@/lib/strategy/paper";
+import { MAX_OPEN_LEGS_UI, feeFor, feeProfileFor } from "@/lib/strategy/paper";
 import type { PaperBook } from "@/lib/strategy/usePaper";
 import { type PickerKind, type PickerRow, usePickerChain } from "@/components/builder/ChainPickerBody";
 import { ModePill } from "@/components/trading/StrategyDetailsDialog";
@@ -77,7 +77,8 @@ export function AdjustWorkbench({ book }: { book: PaperBook }) {
   // HC-TR-096 model: fees on what the change trades (new legs, added lots, trimmed lots), at the mark
   const fees = useMemo(() => {
     if (!w || w.a.spot === null) return null;
-    const broker = (brokers ?? []).find((b) => b.id === w.strategy.brokerId) ?? brokers?.[0];
+    // ADR-172: the strategy's own profile, else one of its venue, else the venue's fee settings; never another venue's profile
+    const broker = feeProfileFor(w.strategy.venue, brokers, w.strategy.brokerId);
     const traded: { id: string; kind: string; lots: number; price: string }[] = [];
     for (const l of w.open) {
       const after = lotsAfterOf(w.draft, l);

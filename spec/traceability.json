@@ -2255,6 +2255,20 @@
   "evidence": "ADR-171 (21 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx, apps/web/src/lib/venue.ts (quoteCcyOf), apps/web/src/components/header/widgets.tsx, CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-coinswitch-paper.test.tsx HC-SH-152"
  },
  {
+  "id": "HC-SH-153",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · CoinSwitch (preview)",
+  "feature": "The currency tag beside a rupee amount reads \"from USDT\"",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "With rupees as the display currency a figure of a USDT exchange is shown in rupees, so the tag beside it on a card and in the trade dialog reads \"from USDT\" and its tooltip says the amount was converted (1 USDT = 1 USD, then the dollar rate). Beside a dollar figure, and beside the header price, which is never converted, it stays \"USDT\". An exchange quoted in US dollars shows no tag in either currency",
+  "evidence": "ADR-172 (25 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx (shown), CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-SH-153"
+ },
+ {
   "id": "HC-PB-001",
   "area": "10-public",
   "areaName": "Public site & authentication",
@@ -10212,6 +10226,34 @@
   "test": "unit (Vitest)",
   "acceptance": "At expiry the settler asks the venue for its own delivery price. CoinSwitch's is read from Bybit's public endpoint, which lists it from 08:00 to 12:00 UTC on the expiry day: the leg settles at it and the Details history reads \"(delivery price …)\". While it is not published the leg waits, up to 20 minutes past the instant, then settles at the index recorded nearest the expiry and the note reads \"(spot …)\". Delta Exchange India and Deribit publish none here and settle at the recorded index at once, as before",
   "evidence": "ADR-171 (21 Dec 2026): apps/api/src/settlement.ts (withVenueDelivery, DELIVERY_WAIT_MS), packages/venues/src/bybit/rest.ts (getDeliveryPrice), packages/venues/src/port/coinswitch-clients.ts (deliveryPrice); test: apps/api/src/settlement-delivery.test.ts HC-TR-343, packages/venues/src/bybit/rest.test.ts HC-TR-343, packages/venues/src/port/coinswitch.test.ts HC-TR-343"
+ },
+ {
+  "id": "HC-TR-344",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "screen": "Desk · Strategy panel (Builder)",
+  "feature": "The Builder's fee estimate comes from the selected exchange: a profile of that exchange, else the exchange's own fee settings, never another exchange's profile",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "The fee box under the legs reads the exchange profile chosen last when it belongs to the selected exchange, else the first profile of that exchange, else the exchange's own fee settings (CoinSwitch: 0.01 %, GST 18 %, no cap below the premium). Where the exchange's fee rule is provisional the box says \"not confirmed\", also when the figures sit in a profile. With no profile and no settings of its own (Deribit) it reads \"no exchange configured\", shows \"—\" for the fee and says the total is the premium only. On Delta Exchange India with its own profiles the box reads as it always did. The workbench's fee line follows the same rule for a strategy whose profile was deleted",
+  "evidence": "ADR-172 (25 Dec 2026): apps/web/src/lib/strategy/paper.ts (feeProfileFor), apps/web/src/components/builder/BuilderPanel.tsx, apps/web/src/components/adjust/AdjustWorkbench.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-TR-344"
+ },
+ {
+  "id": "HC-TR-345",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "screen": "Desk · Select Trading Mode (dialog)",
+  "feature": "A trade on an exchange with no profile is told so and set up in one click; the Live card on a data-only exchange says Live is not available there",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "When the trade's exchange has no exchange profile the dialog says \"No exchange is set up for CoinSwitch yet\" under the empty select and offers \"Add CoinSwitch · fee 0.01% · GST 18% · cap 100%\", which creates a profile from the exchange's own fee settings and selects it, and \"Set your own fees\", which opens Exchange Setup. An exchange with no fee settings of its own (Deribit) is offered Exchange Setup only, and when the trade was opened from another exchange's workspace the block says to switch the exchange in the header first. A refused create is shown in the block and forgotten at the next trade. On a data-only exchange the Live card reads \"not available on CoinSwitch\" instead of the connection, the testnet tag and the estimate, and the real-money warning that names Delta Exchange is not shown; choosing Live still shows the data-only notice and Continue stays off. A Delta Exchange India trade sees none of this",
+  "evidence": "ADR-172 (25 Dec 2026): apps/web/src/components/trading/TradeModeDialog.tsx (noProfile, mode-live-unavailable), apps/web/src/components/trading/TradeFlow.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-TR-345"
  },
  {
   "id": "HC-AC-001",
