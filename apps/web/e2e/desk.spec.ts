@@ -122,8 +122,13 @@ test.describe("HC-SH desk header and live chain", () => {
     await expect(page.locator("[data-testid=chain-row][data-atm=true]")).toBeInViewport();
     // deltas keep flowing: the seq counter advances
     await expect(page.getByText(/seq [1-9]/)).toBeVisible({ timeout: 15_000 });
+    // the topic follows the chosen expiry, whatever its year (the fake gateway's expiries move with the real day: the
+    // second one was in 2027 from 25 Dec 2026, which a pattern with "2026-" in it could not match)
+    const nearest = await page.getByTestId("chain-panel").getAttribute("data-topic");
+    expect(nearest).toMatch(/^chain:delta_india:BTC:\d{4}-\d{2}-\d{2}$/);
     await chips.nth(1).click();
-    await expect(page.getByTestId("chain-panel")).toHaveAttribute("data-topic", /chain:delta_india:BTC:2026-/);
+    await expect(page.getByTestId("chain-panel")).not.toHaveAttribute("data-topic", nearest!);
+    await expect(page.getByTestId("chain-panel")).toHaveAttribute("data-topic", /^chain:delta_india:BTC:\d{4}-\d{2}-\d{2}$/);
   });
 
   test("HC-WS-110..112 options screener: every expiry's options ranked by premium per day, filters, the Expiries view, Buy into the Builder, Chain to the chain (ADR-076)", async ({ page }) => {
