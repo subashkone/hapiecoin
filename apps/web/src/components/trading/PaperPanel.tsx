@@ -8,7 +8,7 @@ import { AUTOPILOT_PAPER_ONLY_MESSAGE, type Strategy, type Underlying, UNDERLYIN
 import { Button, EmptyState, cn, toast } from "@hapiecoin/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { strategyKeys, useCreateStrategy, useDeleteStrategy, useStrategies } from "@/lib/api/strategies";
 import { useAccountPositions, useLiveCancelOrder, useLiveRepriceOrder, useLiveRetry, useLiveSync } from "@/lib/api/live";
 import { type AccountRef, accountKey, accountLabel, accountRefOf } from "@/lib/accounts";
@@ -34,6 +34,8 @@ import { TradingEnvTag } from "./TradingEnvTag";
 import { firedLabel, firedRule, rulesLine } from "./RuleDialog";
 import { CardFigures } from "./CardFigures";
 import { StopPaperDialog } from "./StopPaperDialog";
+import { ExchangeChips, useExchangeScope } from "./ExchangeChips";
+import { elsewhere, exchangeLabel, inScope } from "@/lib/strategy/exchange-scope";
 
 export const PAGE = 10;
 type SortKey = "pnl" | "date" | "name" | "expiry";
@@ -183,15 +185,24 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   const [life, setLife] = useState<Lifecycle>("open");
   const sort = life === "closed" ? closedSort : openSort;
   const setSort = life === "closed" ? setClosedSort : setOpenSort;
-  const all = useMemo(() => (data ?? []).filter((s) => s.status === kind), [data, kind]);
+  // HC-TR-346 (ADR-173): `every` and `everyClosed` are the tab's trades on every exchange; `all` and `closed` are the
+  // ones of the exchange the list shows (the header's, unless the trader picked another chip). With one exchange in
+  // play they are the same arrays. The list, its chips and its figures read the scoped pair; the checks that must not
+  // stop for a trade out of view (order polling, the out-of-sync read, a link to a trade) read every exchange.
+  const every = useMemo(() => (data ?? []).filter((s) => s.status === kind), [data, kind]);
   // closed = archived strategies that were traded in this mode; they stay on this tab under the Closed chip (ADR-059)
-  const closed = useMemo(() => (data ?? []).filter((s) => s.status === "archived" && s.tradingMode === kind), [data, kind]);
+  const everyClosed = useMemo(() => (data ?? []).filter((s) => s.status === "archived" && s.tradingMode === kind), [data, kind]);
+  const scope = useExchangeScope(useMemo(() => [...every, ...everyClosed], [every, everyClosed]));
+  const all = useMemo(() => inScope(every, scope.on), [every, scope.on]);
+  const closed = useMemo(() => inScope(everyClosed, scope.on), [everyClosed, scope.on]);
+  const scopedData = useMemo(() => (scope.on === null || data === undefined ? data : inScope(data, scope.on)), [data, scope.on]);
   // ADR-068: with several keys on an exchange the tab can be read per account (every strategy stays tagged with its key)
   const accounts = useMemo(() => credential?.items ?? [], [credential]);
   const [accountFilter, setAccountFilter] = useState<string | null>(null);
   const accountOf = useCallback((s: Strategy) => accountRefOf(s, accounts)?.accountId ?? null, [accounts]);
   const expiring = all.filter((s) => lifecycleOf(s) === "expiring"); // per render: the clock moves, the list does not
   const lifeRows = life === "closed" ? closed : life === "expiring" ? expiring : all;
+  const everyLifeRows = life === "closed" ? everyClosed : life === "expiring" ? every.filter((s) => lifecycleOf(s) === "expiring") : every;
   // HC-TR-250, HC-TR-251: the coin and who opened the trade. A group is offered only when it would split the tab
   // (two coins traded, at least one Autopilot trade), and each chip counts what it would show under the other filters.
   const [coin, setCoin] = useState<Underlying | null>(null);
@@ -213,7 +224,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   const clearFilters = () => { setCoin(null); setSource(null); setAccountFilter(null); setPage(1); };
   const accountRows = useMemo(() => lifeRows.filter((s) => passes(s)), [lifeRows, passes]);
   // ADR-029: the API reconciles pending orders in the background; while any are pending, poll the list so chips update
-  const anyPending = kind === "live" && all.some((s) => s.orders.some((o) => o.state === "pending"));
+  const anyPending = kind === "live" && every.some((s) => s.orders.some((o) => o.state === "pending"));
   useEffect(() => {
     if (!anyPending) return;
     const id = setInterval(() => void refetch(), 10_000);
@@ -250,10 +261,10 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   const [pin, setPin] = useState<string | null>(null);
   const [keepInView, setKeepInView] = useState(false);
   const [pinnedFor, setPinnedFor] = useState<string | null>(null);
-  if (linked && linked !== pinnedFor && workspaceTab === kind && (all.some((s) => s.id === linked) || closed.some((s) => s.id === linked))) {
+  if (linked && linked !== pinnedFor && workspaceTab === kind && (every.some((s) => s.id === linked) || everyClosed.some((s) => s.id === linked))) {
     // (state set while rendering, as React asks for state derived from a prop or a read: no effect, no extra paint)
     setPinnedFor(linked);
-    setLife(all.some((s) => s.id === linked) ? "open" : "closed");
+    setLife(every.some((s) => s.id === linked) ? "open" : "closed");
     setSearch("");
     clearFilters();
     setPin(linked);
@@ -261,6 +272,18 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   }
   // the pin holds only while the pane still follows that trade: a press on another card lets go of it
   const pinOn = pin !== null && paneSource?.kind === "strategy" && paneSource.id === pin ? pin : null;
+  // HC-TR-348: the trade a link names may sit on another exchange than the list shows: the list turns to that exchange,
+  // once per link (the choice lives in the store, so it is set after the paint, not during it; after that the chips
+  // and the header are the trader's again)
+  const pinVenue = pin !== null ? ((every.find((s) => s.id === pin) ?? everyClosed.find((s) => s.id === pin))?.venue ?? null) : null;
+  const scopeOn = scope.on;
+  const pickScope = scope.pick;
+  const turnedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (pin === null || pinVenue === null || turnedFor.current === pin) return;
+    turnedFor.current = pin;
+    if (scopeOn !== null && scopeOn !== pinVenue) pickScope(pinVenue);
+  }, [pin, pinVenue, scopeOn, pickScope]);
   const pinAt = pinOn ? rows.findIndex((s) => s.id === pinOn) : -1;
   if (pinAt >= 0 && Math.floor(pinAt / PAGE) + 1 !== current) setPage(Math.floor(pinAt / PAGE) + 1);
   const pinShown = pinOn !== null && slice.some((s) => s.id === pinOn);
@@ -288,9 +311,9 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
     },
     { total: 0, day: 0, open: 0 },
   );
-  const stopping = stopId ? all.find((s) => s.id === stopId) ?? null : null;
+  const stopping = stopId ? every.find((s) => s.id === stopId) ?? null : null; // (by id over every exchange: a chip pressed meanwhile must not lose the dialog's trade)
   // HC-TR-113 / 116 / 138: net greeks and the margin estimate across this tab's strategies, priced in the worker
-  const portfolio = usePortfolio(data, book, kind);
+  const portfolio = usePortfolio(scopedData, book, kind);
   // HC-TR-175 (ADR-068): every live strategy is compared with the positions of the account it trades through, one
   // read per distinct account; a strategy from before accounts on an exchange with several keys names none and is
   // left out of the check (its card says so)
@@ -299,16 +322,19 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   const batchBrokers = useMemo(() => (brokers ?? []).filter((b) => !dataOnly(b.venue)), [brokers]);
   const refs = useMemo(() => {
     const m = new Map<string, AccountRef>();
-    if (kind === "live") for (const s of all) {
+    if (kind === "live") for (const s of every) {
       const ref = accountRefOf(s, accounts);
       if (ref && ref.accountId !== null) m.set(accountKey(ref.brokerId, ref.accountId), ref);
     }
     return [...m.values()];
-  }, [all, accounts, kind]);
+  }, [every, accounts, kind]);
   const wallet = useAccountPositions(refs, kind === "live" && connected);
   // the wallet behind the tab: the settling-asset balance of every account the tab's strategies trade through (ADR-068)
-  const walletRows = [...wallet.byKey.values()].map((d) => ["USD", "USDT", "INR"].map((a) => d.balances.find((b) => b.asset === a)).find((b) => b !== undefined) ?? d.balances[0]).filter((r) => r !== undefined);
-  const walletAccounts = wallet.byKey.size;
+  // (under a scope, only the accounts the shown trades go through: the margin tile is about them)
+  const shownKeys = scope.on === null ? null : new Set(all.map((s) => accountRefOf(s, accounts)).filter((r): r is AccountRef => r !== null && r.accountId !== null).map((r) => accountKey(r.brokerId, r.accountId)));
+  const walletReads = shownKeys === null ? [...wallet.byKey.values()] : [...wallet.byKey.entries()].filter(([k]) => shownKeys.has(k)).map(([, d]) => d);
+  const walletRows = walletReads.map((d) => ["USD", "USDT", "INR"].map((a) => d.balances.find((b) => b.asset === a)).find((b) => b !== undefined) ?? d.balances[0]).filter((r) => r !== undefined);
+  const walletAccounts = walletReads.length;
   // HC-TR-160: the exchange's net position per contract against the open live legs; a stop, a manual close or a
   // liquidation on the exchange leaves a strategy out of sync until it is reconciled (HC-TR-161)
   // only a fresh, successful read counts: a venue that did not answer is 503 (never an empty list), and a stale
@@ -320,13 +346,28 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
     for (const ref of refs) {
       const read = wallet.byKey.get(accountKey(ref.brokerId, ref.accountId));
       if (!read) continue;
-      const mine = all.filter((s) => { const r = accountRefOf(s, accounts); return r !== null && r.accountId === ref.accountId && r.brokerId === ref.brokerId; });
+      const mine = every.filter((s) => { const r = accountRefOf(s, accounts); return r !== null && r.accountId === ref.accountId && r.brokerId === ref.brokerId; });
       for (const [id, rows] of driftFor(read.positions, mine, (a) => book.lotSizeOf(a), Date.now())) out.set(id, rows);
     }
     return out;
-  }, [driftReady, refs, wallet.byKey, wallet.updatedAt, all, accounts, book]); // updatedAt: an unchanged read still moves the clock past the settling window
+  }, [driftReady, refs, wallet.byKey, wallet.updatedAt, every, accounts, book]); // updatedAt: an unchanged read still moves the clock past the settling window
+  // the banner counts what the list shows; a trade out of view that needs the trader marks its exchange's chip (HC-TR-348)
+  const driftShown = scope.on === null ? drift.size : all.filter((s) => drift.has(s.id)).length;
+  const attention = (v: string): string | null => {
+    const mine = every.filter((s) => s.venue === v);
+    const n = { exit: mine.filter((s) => s.exitIncompleteAt).length, sync: mine.filter((s) => drift.has(s.id)).length, soon: mine.filter((s) => lifecycleOf(s) === "expiring").length };
+    const unread = kind === "live" && connected && wallet.error !== null && mine.length > 0; // the banner that says so sits in the list, which is out of view
+    const said = [...(n.exit ? [`${n.exit} with an exit incomplete`] : []), ...(n.sync ? [`${n.sync} out of sync with the exchange`] : []), ...(unread ? ["the exchange's positions could not be read, the out-of-sync check is paused"] : []), ...(n.soon ? [`${n.soon} expiring within a day`] : [])];
+    return said.length ? `${exchangeLabel(v)}: ${said.join(" · ")}` : null;
+  };
+  const scopeLabel = scope.on !== null ? exchangeLabel(scope.on) : null;
+  // what the scope leaves out, in words: under this status and the chips in force. And when the shown exchange holds
+  // no trade at all on this tab, under any status: a tab whose only trades are another exchange's closed ones must not
+  // read as an empty account (a status that is empty on every exchange is not the exchange's doing and says so itself)
+  const bare = life === "open" && all.length === 0 && closed.length === 0;
+  const outOfView = scope.on === null ? "" : elsewhere(everyLifeRows.filter((s) => passes(s)), scope.on) || (bare ? [elsewhere(everyClosed, scope.on)].filter(Boolean).map((t) => `${t}, under another status`).join("") : "");
   const [reconcileId, setReconcileId] = useState<string | null>(null);
-  const reconciling = reconcileId ? (all.find((s) => s.id === reconcileId) ?? null) : null;
+  const reconciling = reconcileId ? (every.find((s) => s.id === reconcileId) ?? null) : null;
   // the price a gone leg is booked at: the exchange's mark while it still quotes the contract, else the pane's mark
   // (the position is usually gone, so the venue has none), else the dialog falls back to the entry
   const markFor = (st: Strategy, o: StrategyOrder): string | null => {
@@ -356,6 +397,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
             );
           })}
         </div>
+        <ExchangeChips scope={scope} testId={kind} countOf={(v) => everyLifeRows.filter((s) => passes(s) && (v === null || s.venue === v)).length} attention={attention} onPick={() => turn(1)} />
         {coins.length > 1 ? (
           <div className="flex items-center gap-1" role="group" aria-label="Coin" data-testid={`${kind}-coins`}>
             <span className="micro">Coin</span>
@@ -402,12 +444,12 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
             Trade All → Live
           </Button>
         ) : (
-          <span className={cn("micro ml-auto rounded border px-1.5 py-0.5", connected ? "border-profit text-profit" : "border-border text-muted-foreground")} data-testid="live-exchange-chip">
-            {connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected"}
+          <span className={cn("micro ml-auto rounded border px-1.5 py-0.5", connected && !scope.dataOnly ? "border-profit text-profit" : "border-border text-muted-foreground")} data-testid="live-exchange-chip" data-state={scope.dataOnly ? "unavailable" : undefined}>
+            {scope.dataOnly ? `no live trading on ${exchangeLabel(scope.about!)}` : connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected"}
           </span>
         )}
       </div>
-      {kind === "live" ? <NetPositionsPanel money={money} /> : null}
+      {kind === "live" && !scope.dataOnly ? <NetPositionsPanel money={money} /> : null}
       <div className="grid grid-cols-2 gap-2 px-3 py-2 sm:grid-cols-3 2xl:grid-cols-6" data-testid={`${kind}-strip`} data-portfolio={portfolio.pending ? "pending" : portfolio.open ? "ready" : "empty"}>
         <div className="rounded border border-border px-2 py-1.5"><div className="micro">Total P&amp;L</div><div className={cn("num text-[15px] font-medium", totals.total >= 0 ? "text-profit" : "text-loss")} data-testid={`${kind}-total`}>{fmtMoney(totals.total, money, { signed: true })}</div><div className="micro">{all.length} {all.length === 1 ? "trade" : "trades"} · {totals.open} open {totals.open === 1 ? "leg" : "legs"}</div></div>
         <div className="rounded border border-border px-2 py-1.5"><div className="micro">Day P&amp;L</div><div className={cn("num text-[15px] font-medium", totals.day >= 0 ? "text-profit" : "text-loss")}>{fmtMoney(totals.day, money, { signed: true })}</div><div className="micro">vs previous close</div></div>
@@ -423,6 +465,8 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
           <EmptyState title="Could not load strategies" description="Check your connection and try again." action={<Button size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button>} />
         ) : rows.length === 0 && filtered && !q && lifeRows.length > 0 ? (
           <EmptyState title="No trades match these filters" description={`${[coinOn, sourceLabel, accountOnLabel].filter(Boolean).join(" · ")}: nothing under ${LIFE.find((l) => l.key === life)!.label}`} action={<Button size="sm" variant="outline" onClick={clearFilters} data-testid={`${kind}-filters-clear`}>Clear filters</Button>} className="py-12" data-testid={`${kind}-empty`} />
+        ) : scopeLabel !== null && !q && lifeRows.length === 0 && outOfView !== "" ? (
+          <EmptyState title={life === "closed" ? `No closed ${kind} trades on ${scopeLabel}` : life === "expiring" ? `Nothing expires within a day on ${scopeLabel}` : kind === "live" && scope.dataOnly ? `No live trades on ${scopeLabel}` : `No ${kind} trades on ${scopeLabel} yet`} description={`${kind === "live" && scope.dataOnly ? `${scopeLabel} is data-only on HapieCoin · ` : ""}${outOfView}`} action={<Button size="sm" variant="outline" onClick={() => { scope.pick("all"); turn(1); }} data-testid={`${kind}-exchanges-show-all`}>Show all exchanges</Button>} className="py-12" data-testid={`${kind}-empty`} />
         ) : rows.length === 0 ? (
           <EmptyState title={q ? `No matching ${kind} trades` : life === "closed" ? `No closed ${kind} trades yet` : life === "expiring" ? "Nothing expires within a day" : kind === "paper" ? "No paper trades yet" : "No live trades"} description={q ? "Try a different search" : life !== "open" ? "The Open chip shows what is running" : kind === "paper" ? "Click Paper trade in the Builder to begin" : "Go live from a paper card, or pick Live in the Builder's trade dialog."} className="py-12" data-testid={`${kind}-empty`} />
         ) : (
@@ -430,7 +474,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
             {summary !== null ? (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded border border-border px-2 py-1.5 text-2xs" title={life === "closed" ? "The closed trades listed below, added up at their closing prices; fees are estimated under the exchange's published rule" : feedLive ? "The trades listed below, added up at the live marks; fees are the estimated ones paid so far" : "The trades listed below, added up at the last prices seen; waiting for live prices"} data-testid={`${kind}-summary`} data-trades={summary.trades} data-won={life === "closed" ? summary.won : undefined}>
                 <span className="micro">Showing</span>
-                <b data-testid={`${kind}-summary-scope`}>{[coinOn ?? "All coins", ...(hasAuto ? [sourceLabel ?? "Autopilot and by me"] : []), ...(accountOnLabel ? [accountOnLabel] : []), ...(q ? [`matching "${search.trim()}"`] : [])].join(" · ")}</b>
+                <b data-testid={`${kind}-summary-scope`}>{[...(scope.offered ? [scopeLabel ?? "All exchanges"] : []), coinOn ?? "All coins", ...(hasAuto ? [sourceLabel ?? "Autopilot and by me"] : []), ...(accountOnLabel ? [accountOnLabel] : []), ...(q ? [`matching "${search.trim()}"`] : [])].join(" · ")}</b>
                 <span className="text-muted-foreground"><b className="num text-foreground">{summary.trades}</b> {life} {summary.trades === 1 ? "trade" : "trades"}{life === "closed" ? <> · <b className="num text-foreground">{summary.won}</b> won</> : null}</span>
                 <span className="ml-auto text-muted-foreground">before fees <b className="num text-foreground" data-testid={`${kind}-summary-total`}>{fmtMoney(summary.total, money, { signed: true })}</b> · fees est. <b className="num text-foreground" data-testid={`${kind}-summary-fees`}>{fmtMoney(summary.fees, money)}</b> · after fees <b className={cn("num", summary.net >= 0 ? "text-profit" : "text-loss")} data-testid={`${kind}-summary-net`}>{fmtMoney(summary.net, money, { signed: true })}</b></span>
               </div>
@@ -441,9 +485,9 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
                 <span className="text-muted-foreground">the out-of-sync check is paused until the next successful read · {wallet.error.message}</span>
               </div>
             ) : null}
-            {drift.size > 0 ? (
-              <div className="flex flex-wrap items-center gap-2 rounded border border-loss/50 bg-loss/5 px-2 py-1.5 text-2xs" data-testid="live-drift-banner" data-count={drift.size}>
-                <b className="text-loss">{drift.size} {drift.size === 1 ? "strategy is" : "strategies are"} out of sync with the exchange</b>
+            {driftShown > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 rounded border border-loss/50 bg-loss/5 px-2 py-1.5 text-2xs" data-testid="live-drift-banner" data-count={driftShown}>
+                <b className="text-loss">{driftShown} {driftShown === 1 ? "strategy is" : "strategies are"} out of sync with the exchange</b>
                 <span className="text-muted-foreground">a stop, a manual close or a liquidation changed a position outside HapieCoin · open the card and Reconcile</span>
               </div>
             ) : null}
@@ -485,7 +529,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
                   <div className="flex flex-wrap items-start gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium"><span className="truncate">{s.name}</span><ModePill status={s.status} />{s.autopilotPlaybookId ? <span className="rounded bg-info-bg px-1.5 py-0.5 text-2xs font-normal text-info" title="Autopilot opened this paper trade (it stays on paper)" data-testid="card-autopilot">Autopilot</span> : null}{kind === "live" ? <TradingEnvTag /> : null}{kind === "live" && accounts.length > 1 ? <span className={cn("micro rounded border px-1", accountRefOf(s, accounts)?.accountId ? "border-border" : "border-warning text-warning")} title={accountRefOf(s, accounts)?.accountId ? "The exchange key this strategy trades through (ADR-068)" : "Placed before accounts: name it by going live again, or its exits and the out-of-sync check cannot find its key"} data-testid="card-account" data-account-id={accountRefOf(s, accounts)?.accountId ?? ""}>{accountLabel(accounts, accountRefOf(s, accounts)?.accountId) ?? "no account named"}</span> : null}<AdjustedBadge s={s} />{drift.get(s.id) ? <span className="micro rounded border border-loss bg-loss/10 px-1 text-loss" title={driftTitle(drift.get(s.id)!)} data-testid="card-drift" data-state="out-of-sync">out of sync</span> : null}{kind === "live" && s.orderBatchId ? <span className="micro rounded border border-border px-1 font-mono" title={`Order batch ${s.orderBatchId}`} data-testid="card-batch">batch {s.orderBatchId.slice(-6)}</span> : null}</div>
-                      <div className="micro flex flex-wrap gap-2"><span className="rounded border border-border px-1">{s.asset}</span><span><b>{open.length}</b>/{s.legs.length} legs</span>{s.templateName ? <span>{s.templateName}</span> : null}</div>
+                      <div className="micro flex flex-wrap gap-2"><span className="rounded border border-border px-1">{s.asset}</span>{scope.offered && scope.on === null ? <span className="rounded border border-border px-1" title="The exchange this trade is on" data-testid="card-venue" data-venue={s.venue}>{exchangeLabel(s.venue)}</span> : null}<span><b>{open.length}</b>/{s.legs.length} legs</span>{s.templateName ? <span>{s.templateName}</span> : null}</div>
                       <div className="micro mt-0.5 flex flex-wrap gap-x-2 normal-case tracking-normal" data-testid="card-expiry" data-days={left ?? undefined}>
                         <span data-testid="card-started">started <b className="num">{fmtDateTime(s.startedAt)}</b></span>
                         {lc === "closed" ? (

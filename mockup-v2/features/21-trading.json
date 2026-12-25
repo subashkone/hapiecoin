@@ -3411,5 +3411,55 @@
     "how": "When the trade's exchange has no exchange profile the dialog says \"No exchange is set up for CoinSwitch yet\" under the empty select and offers \"Add CoinSwitch · fee 0.01% · GST 18% · cap 100%\", which creates a profile from the exchange's own fee settings and selects it, and \"Set your own fees\", which opens Exchange Setup. An exchange with no fee settings of its own (Deribit) is offered Exchange Setup only, and when the trade was opened from another exchange's workspace the block says to switch the exchange in the header first. A refused create is shown in the block and forgotten at the next trade. On a data-only exchange the Live card reads \"not available on CoinSwitch\" instead of the connection, the testnet tag and the estimate, and the real-money warning that names Delta Exchange is not shown; choosing Live still shows the data-only notice and Continue stays off. A Delta Exchange India trade sees none of this",
     "evidence": "ADR-172 (25 Dec 2026): apps/web/src/components/trading/TradeModeDialog.tsx (noProfile, mode-live-unavailable), apps/web/src/components/trading/TradeFlow.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-TR-345",
     "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Desk · Paper / Live tabs",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The Paper and Live lists show the trades of the exchange in the header; Exchange chips with counts lead to another exchange or to all",
+    "how": "With trades on more than one exchange the list shows the header's exchange and a group \"Exchange · All n · Delta India n · Deribit n\" appears beside the status chips, each count being what the chip would show under the other chips. A chip narrows the list and never switches the header; the header's own chip goes back to following the header. A venue switch and a reload start on the header's exchange again. With every trade on the header's exchange no chips are shown and nothing is narrowed",
+    "evidence": "ADR-173 (25 Dec 2026): apps/web/src/lib/strategy/exchange-scope.ts, apps/web/src/components/trading/ExchangeChips.tsx, apps/web/src/components/trading/PaperPanel.tsx, apps/web/src/lib/store.ts (listScope); test: apps/web/src/lib/exchange-scope.test.tsx HC-TR-346",
+    "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Desk · Paper / Live tabs",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The figures of the tab are the shown exchange's, a card names its exchange under \"All\", and the Live tab of a data-only exchange does not borrow Delta's connection",
+    "how": "Total P&L, Day P&L, Overall result, Net Δ and Margin used add up the trades of the exchange the list shows, and Trade All → Live offers those trades; under \"All\" they are the figures of every exchange and each card carries a tag with its exchange. The line that adds up the list starts with the exchange, or \"All exchanges\". When the list is about an exchange with no live trading the Live tab's chip reads \"no live trading on Deribit\" and the exchange's net positions are not shown",
+    "evidence": "ADR-173 (25 Dec 2026): apps/web/src/components/trading/PaperPanel.tsx (scopedData, card-venue, live-exchange-chip); test: apps/web/src/lib/exchange-scope.test.tsx HC-TR-347",
+    "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Desk · Paper / Live tabs",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "No trade on another exchange goes out of view silently",
+    "how": "A list the exchange leaves empty says \"No paper trades on CoinSwitch yet · 12 on Delta India\" with a \"Show all exchanges\" button, and a tab whose only trades are another exchange's closed ones says so under Open. The chip of an exchange out of view turns amber and says why when one of its trades has an exit that did not finish, is out of sync with the exchange or expires within a day, or when the exchange's positions could not be read. The poll for a pending live order and the out-of-sync check keep reading every exchange. A link that names a trade turns the list to that trade's exchange, once. A trade just placed turns the list to its own exchange unless \"All\" is picked. Trade All → Live offers only the shown exchange's paper trades. The count pills on the Paper and Live tabs count every exchange",
+    "evidence": "ADR-173 (25 Dec 2026): apps/web/src/components/trading/PaperPanel.tsx (every, attention, pinVenue, outOfView), apps/web/src/components/trading/ExchangeChips.tsx, apps/web/src/components/trading/TradeFlow.tsx (finish); test: apps/web/src/lib/exchange-scope.test.tsx HC-TR-348",
+    "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Desk · Journal panel",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "The Journal follows the exchange in the header",
+    "how": "The closed trades, the statistics, the equity curve and the closed legs are those of the exchange shown; the same Exchange chips lead to another exchange or to all, where each row names its exchange. With nothing closed on the exchange the journal says where the closed trades are. The verified P&L block is not shown on an exchange with no live trading. The CSV exports what is shown and gains a last column \"exchange\" only when the closed trades sit on more than one exchange",
+    "evidence": "ADR-173 (25 Dec 2026): apps/web/src/components/trading/JournalPanel.tsx, apps/web/src/lib/strategy/journal.ts (journalCsv exchangeOf); test: apps/web/src/lib/exchange-scope.test.tsx HC-TR-349",
+    "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Desk · Strategy panel (Templates)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "My strategies (drafts and the archive) follows the exchange in the header",
+    "how": "The drafts and the archived strategies of the header's exchange are listed; the same Exchange chips lead to another exchange or to all, where each row names its exchange. An exchange with none says where they are and offers \"Show all exchanges\". With every strategy on the header's exchange no chips are shown",
+    "evidence": "ADR-173 (25 Dec 2026): apps/web/src/components/builder/TemplatesPanel.tsx (mineScope); test: apps/web/src/lib/exchange-scope.test.tsx HC-TR-350",
+    "test": "unit (Vitest)"
   }
 ]

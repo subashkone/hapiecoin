@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 232 traced features on 35 screens; 232 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 235 traced features on 35 screens; 235 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -323,6 +323,9 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | ID | Feature | How it behaves | Status | Tested by |
 |---|---|---|---|---|
 | HC-TR-143 | Analysis pane follows the selected strategy card | Clicking a paper or live card (Enter on focus) makes Payoff / Greeks / Ladder show its open legs at entry premiums; the first card of the tab is followed by default and a new trade is followed after Paper trade / Go live; a source bar names the followed strategy with Back to Builder | built | unit (pricing) · e2e (Playwright) · security |
+| HC-TR-346 | The Paper and Live lists show the trades of the exchange in the header; Exchange chips with counts lead to another exchange or to all | With trades on more than one exchange the list shows the header's exchange and a group "Exchange · All n · Delta India n · Deribit n" appears beside the status chips, each count being what the chip would show under the other chips. A chip narrows the list and never switches the header; the header's own chip goes back to following the header. A venue switch and a reload start on the header's exchange again. With every trade on the header's exchange no chips are shown and nothing is narrowed | built | unit (Vitest) |
+| HC-TR-347 | The figures of the tab are the shown exchange's, a card names its exchange under "All", and the Live tab of a data-only exchange does not borrow Delta's connection | Total P&L, Day P&L, Overall result, Net Δ and Margin used add up the trades of the exchange the list shows, and Trade All → Live offers those trades; under "All" they are the figures of every exchange and each card carries a tag with its exchange. The line that adds up the list starts with the exchange, or "All exchanges". When the list is about an exchange with no live trading the Live tab's chip reads "no live trading on Deribit" and the exchange's net positions are not shown | built | unit (Vitest) |
+| HC-TR-348 | No trade on another exchange goes out of view silently | A list the exchange leaves empty says "No paper trades on CoinSwitch yet · 12 on Delta India" with a "Show all exchanges" button, and a tab whose only trades are another exchange's closed ones says so under Open. The chip of an exchange out of view turns amber and says why when one of its trades has an exit that did not finish, is out of sync with the exchange or expires within a day, or when the exchange's positions could not be read. The poll for a pending live order and the out-of-sync check keep reading every exchange. A link that names a trade turns the list to that trade's exchange, once. A trade just placed turns the list to its own exchange unless "All" is picked. Trade All → Live offers only the shown exchange's paper trades. The count pills on the Paper and Live tabs count every exchange | built | unit (Vitest) |
 
 ### Desk · Live tab · `/desk`
 
