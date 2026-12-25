@@ -88,7 +88,7 @@ export function CardFigures({ s, book, pnl, fees }: { s: Strategy; book: PaperBo
         </div>
       )}
       <div className="micro mt-1 flex flex-wrap gap-x-3 gap-y-0.5 normal-case tracking-normal" data-testid="card-money" data-capital={margin !== null ? "margin" : cover === "covered" ? (capital !== null ? "worst-loss" : undefined) : cover}>
-        <QuoteCurrencyTag venue={s.venue} />
+        <QuoteCurrencyTag venue={s.venue} shown={money.currency} />
         <span
           title={
             margin !== null

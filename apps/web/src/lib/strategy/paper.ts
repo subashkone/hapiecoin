@@ -5,6 +5,7 @@ import type { Broker, Strategy, StrategyLeg as ServerLeg, StrategyLegInput, Unde
 import { settlementHourUtc } from "@/lib/pricing/legs";
 import { toDecimal } from "@hapiecoin/schema";
 import { type FeeRule, type TradeFees, tradeFees } from "@hapiecoin/pricing";
+import { getVenueCore, shortLabelOf } from "@hapiecoin/venues/core";
 import { type StrategyLeg, venueSymbol } from "./legs";
 
 /** UI mirror of the API limit (HC-TR-017). */
@@ -17,11 +18,35 @@ export interface FeeEstimate {
   per: { id: string; fee: number; gst: number }[];
 }
 
+/** The three figures a fee estimate reads: an exchange profile carries them, and so does a venue of its own (ADR-172). */
+export type FeeFigures = Pick<Broker, "feePct" | "gstPct" | "feeCapPct">;
+
+/** Whose figures an estimate used: a profile the trader (or an admin) set up, or the venue's own fee settings. */
+export interface FeeProfile extends FeeFigures {
+  name: string;
+  source: "profile" | "venue";
+}
+
+/**
+ * The fee figures for a trade on `venue` (ADR-172, HC-TR-344): the preferred profile when it is on this venue, else
+ * the first profile on this venue, else the venue's own fee settings when it has a fee rule, else nothing. Never a
+ * profile of another venue: Delta Exchange India's fee on a CoinSwitch trade is a wrong figure, not an estimate.
+ * While the profiles are still loading (`undefined`) the answer is nothing, as it always was.
+ */
+export function feeProfileFor(venue: string, profiles: readonly Broker[] | undefined, preferredId: string | null | undefined): FeeProfile | null {
+  if (profiles === undefined) return null;
+  const own = profiles.filter((b) => b.venue === venue);
+  const profile = own.find((b) => b.id === preferredId) ?? own[0];
+  if (profile) return { name: profile.name, feePct: profile.feePct, gstPct: profile.gstPct, feeCapPct: profile.feeCapPct, source: "profile" };
+  const core = getVenueCore(venue);
+  return core.feeRule === null ? null : { name: shortLabelOf(core), feePct: core.fees.feePct, gstPct: core.fees.gstPct, feeCapPct: core.fees.feeCapPct, source: "venue" };
+}
+
 /**
  * Exchange fee estimate per leg (mock's model): notional × fee %, options capped at cap % of the premium,
  * plus GST on the fee. Notional = spot × lots × lot size; premium = price × lots × lot size.
  */
-export function feeFor(legs: readonly { id: string; kind: string; lots: number; price: string }[], spot: number, lotSize: string, broker: Broker | undefined): FeeEstimate {
+export function feeFor(legs: readonly { id: string; kind: string; lots: number; price: string }[], spot: number, lotSize: string, broker: FeeFigures | null | undefined): FeeEstimate {
   const feePct = Number(broker?.feePct ?? 0) / 100;
   const capPct = Number(broker?.feeCapPct ?? 0) / 100;
   const gstPct = Number(broker?.gstPct ?? 0) / 100;

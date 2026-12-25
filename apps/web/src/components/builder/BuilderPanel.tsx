@@ -14,7 +14,8 @@ import { suggestStrategyName } from "@/lib/strategy/naming";
 import { guessTemplateName, isTemplateName } from "@/lib/strategy/templates";
 import { useBrokers } from "@/lib/api/queries";
 import { useCreateStrategy, usePatchStrategy, useStrategies } from "@/lib/api/strategies";
-import { localLegToInput, feeFor } from "@/lib/strategy/paper";
+import { localLegToInput, feeFor, feeProfileFor } from "@/lib/strategy/paper";
+import { feeNoteOf } from "@/lib/venue";
 import { useStrategyAnalysis } from "@/lib/strategy/useStrategyAnalysis";
 import { useVenueId } from "@/lib/useVenue";
 import { SaveDraftDialog } from "@/components/dialogs/SaveDraftDialog";
@@ -78,7 +79,12 @@ export function BuilderPanel() {
   // HC-TR-096 / HC-TR-142: the ticket's fee estimate follows the exchange chosen in the trade dialogs
   const { data: brokers } = useBrokers();
   const brokerId = useUiStore((s) => s.brokerId);
-  const broker = (brokers ?? []).find((b) => b.id === brokerId) ?? brokers?.[0];
+  // ADR-172 (HC-TR-344): a profile of the workspace venue, else the venue's own fee settings; never another venue's profile
+  const broker = useMemo(() => feeProfileFor(venue, brokers, brokerId), [venue, brokers, brokerId]);
+  // the venue's rule is what is not confirmed, so the mark stays when the same figures sit in a profile (null on Delta Exchange India)
+  const feeUnconfirmed = broker !== null ? feeNoteOf(venue) : null;
+  // loaded, and neither a profile nor fee settings for this venue: there is no fee to show, which is not a fee of zero
+  const noFeeFigures = brokers !== undefined && broker === null;
   const fees = useMemo(() => (spot !== null && lotSize ? feeFor(legs, spot, lotSize, broker) : null), [legs, spot, lotSize, broker]);
   const structure = legs.length ? guessTemplateName(legs) : "";
   const { data: allStrategies } = useStrategies();
@@ -394,15 +400,15 @@ export function BuilderPanel() {
                 </div>
                 <div title="Per leg: notional × exchange fee %, capped at a share of the premium for options, plus GST">
                   <div className="micro">Fees · est.</div>
-                  <div className="num text-[15px] font-medium" data-testid="ticket-fees">{fees === null ? "—" : fmtMoney(fees.total, money)}</div>
-                  <div className="micro truncate">{broker ? `taker · ${legs.length} ${legs.length === 1 ? "leg" : "legs"} · ${broker.name.replace("Delta Exchange", "Delta")} ${broker.feePct}%${Number(broker.gstPct) ? " + GST" : ""}` : "no exchange configured"}</div>
+                  <div className="num text-[15px] font-medium" data-testid="ticket-fees">{fees === null || noFeeFigures ? "—" : fmtMoney(fees.total, money)}</div>
+                  <div className="micro truncate" {...(feeUnconfirmed !== null ? { title: feeUnconfirmed } : {})}>{broker ? `taker · ${legs.length} ${legs.length === 1 ? "leg" : "legs"} · ${broker.name.replace("Delta Exchange", "Delta")} ${broker.feePct}%${Number(broker.gstPct) ? " + GST" : ""}${feeUnconfirmed !== null ? " · not confirmed" : ""}` : "no exchange configured"}</div>
                 </div>
                 <div>
                   <div className="micro">{total === null ? "Total" : total.kind === "debit" ? "Total debit" : "Total credit"}</div>
                   <div className={cn("num text-[15px] font-medium", total?.kind === "credit" ? "text-profit" : "")} data-testid="ticket-total" data-kind={total?.kind}>
                     {total === null ? "—" : fmtMoney(total.amount, money)}
                   </div>
-                  <div className="micro">{total === null ? "" : totalIsMaxLoss ? "= max loss · fees incl." : total.kind === "debit" ? "premium + fees" : "premium − fees"}</div>
+                  <div className="micro">{total === null ? "" : noFeeFigures ? "premium only · no fee figures" : totalIsMaxLoss ? "= max loss · fees incl." : total.kind === "debit" ? "premium + fees" : "premium − fees"}</div>
                 </div>
                 <div>
                   <div className="micro">P&amp;L at target</div>

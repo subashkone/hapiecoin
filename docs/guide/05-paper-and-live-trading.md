@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 231 traced features on 35 screens; 231 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 232 traced features on 35 screens; 232 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -190,6 +190,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-122 | Two selectable mode cards | Paper (hollow pill, "Simulated positions tracked at live market prices") and Live (filled pill, "Real money…") cards with a check marker; each shows the fee estimate; Paper is disabled for Go live / Trade All | built | unit (pricing) · e2e (Playwright) · security |
 | HC-TR-123 | Exchange fee summary | "Delta India · fee 0.05% of notional · cap 10% of premium · GST 18% → est. $0.94 for 2 legs ($0.80 fee + $0.14 GST)" recomputed when the exchange select changes; the chosen exchange feeds the builder ticket | built | unit (pricing) · e2e (Playwright) |
 | HC-TR-124 | Net premium in the summary | Credit / Debit shown next to legs, asset and price mode | built | unit (pricing) · e2e (Playwright) |
+| HC-TR-345 | A trade on an exchange with no profile is told so and set up in one click; the Live card on a data-only exchange says Live is not available there | When the trade's exchange has no exchange profile the dialog says "No exchange is set up for CoinSwitch yet" under the empty select and offers "Add CoinSwitch · fee 0.01% · GST 18% · cap 100%", which creates a profile from the exchange's own fee settings and selects it, and "Set your own fees", which opens Exchange Setup. An exchange with no fee settings of its own (Deribit) is offered Exchange Setup only, and when the trade was opened from another exchange's workspace the block says to switch the exchange in the header first. A refused create is shown in the block and forgotten at the next trade. On a data-only exchange the Live card reads "not available on CoinSwitch" instead of the connection, the testnet tag and the estimate, and the real-money warning that names Delta Exchange is not shown; choosing Live still shows the data-only notice and Continue stays off. A Delta Exchange India trade sees none of this | built | unit (Vitest) |
 
 ### Desk · Trade Preview (dialog) · `/desk`
 
