@@ -17,6 +17,8 @@ import type { PaperBook } from "@/lib/strategy/usePaper";
 import { Chart } from "@/components/analytics/Chart";
 import { Chips } from "@/components/analytics/Chips";
 import { VerifiedPnlBlock } from "./VerifiedPnlBlock";
+import { ExchangeChips, useExchangeScope } from "./ExchangeChips";
+import { elsewhere, exchangeLabel } from "@/lib/strategy/exchange-scope";
 
 const dm = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 const dmy = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -99,15 +101,26 @@ export function JournalPanel({ book }: { book: PaperBook }) {
   const [account, setAccount] = useState<string | null>(null);
   const labelOf = (id: string | null) => accountLabel(accounts, id) ?? "";
   const money = book.money;
-  const all = useMemo(() => closedTrades(data ?? []), [data]);
+  // HC-TR-349 (ADR-173): `every` and `everyLegs` are the closed trades and legs of every exchange; `all` and `legs`
+  // are those of the exchange the journal shows (the header's, unless the trader picked another chip). With one
+  // exchange in play they are the same arrays, and the statistics and the curve are the ones they always were.
+  const every = useMemo(() => closedTrades(data ?? []), [data]);
+  const everyLegs = useMemo(() => closedLegs(data ?? [], book.lotSizeOf), [data, book.lotSizeOf]);
+  const held = useMemo(() => [...every.map((t) => t.s), ...everyLegs.map((r) => r.s)], [every, everyLegs]);
+  const scope = useExchangeScope(held);
+  const all = useMemo(() => (scope.on === null ? every : every.filter((t) => t.s.venue === scope.on)), [every, scope.on]);
+  const legs = useMemo(() => (scope.on === null ? everyLegs : everyLegs.filter((r) => r.s.venue === scope.on)), [everyLegs, scope.on]);
   const trades = useMemo(() => filterTrades(all, filter, search, account), [all, filter, search, account]);
-  const legs = useMemo(() => closedLegs(data ?? [], book.lotSizeOf), [data, book.lotSizeOf]);
+  // what each Exchange chip would show under the chip, the account and the search in force
+  const passing = useMemo(() => filterTrades(every, filter, search, account), [every, filter, search, account]);
+  // the export names the exchange only when the closed trades sit on more than one: a one-exchange export is unchanged
+  const spans = useMemo(() => new Set(every.map((t) => t.s.venue)).size > 1, [every]);
   const stats = useMemo(() => journalStats(trades), [trades]);
   const curve = useMemo(() => equityCurve(trades), [trades]);
   const net = curve.at(-1)?.v ?? 0;
   const pf = stats.profitFactor;
   const exportCsv = async () => {
-    const ok = await copyText(journalCsv(trades, labelOf));
+    const ok = await copyText(journalCsv(trades, labelOf, spans ? exchangeLabel : undefined));
     if (ok) toast(`CSV copied · ${trades.length} ${trades.length === 1 ? "row" : "rows"}`, { description: "Paste into a spreadsheet" });
     else toast.error("Could not copy", { description: "Clipboard blocked by the browser" });
   };
@@ -116,6 +129,7 @@ export function JournalPanel({ book }: { book: PaperBook }) {
   return (
     <section className="flex h-full min-h-0 flex-col" data-testid="journal-panel" data-count={all.length} data-shown={trades.length}>
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+        <ExchangeChips scope={scope} testId="journal" countOf={(v) => passing.filter((t) => v === null || t.s.venue === v).length} />
         <Chips items={JOURNAL_FILTERS} labels={FILTER_LABELS} value={filter} onChange={setFilter} testId="journal-filter" />
         {accounts.length > 1 ? (
           <select value={account ?? ""} onChange={(e) => setAccount(e.target.value || null)} className="h-7 rounded border border-input bg-background px-2 text-xs" aria-label="Account" title="Trades through one exchange key (ADR-068)" data-testid="journal-account">
@@ -133,11 +147,13 @@ export function JournalPanel({ book }: { book: PaperBook }) {
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-3 pb-3">
-        <VerifiedPnlBlock money={money} />
+        {scope.dataOnly ? null : <VerifiedPnlBlock money={money} />}
         {isLoading ? (
           <p className="py-6 text-center text-xs text-muted-foreground">Loading the journal…</p>
         ) : isError ? (
           <EmptyState title="Could not load the journal" description="Check your connection and try again." action={<Button size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button>} />
+        ) : scope.on !== null && all.length === 0 && legs.length === 0 && held.length > 0 ? (
+          <EmptyState title={`No closed trades on ${exchangeLabel(scope.on)} yet`} description={[elsewhere(every.map((t) => t.s), scope.on), ...[elsewhere(everyLegs.map((r) => r.s), scope.on)].filter(Boolean).map((t) => `closed legs: ${t}`)].filter(Boolean).join(" · ")} className="py-16" action={<Button size="sm" variant="outline" onClick={() => scope.pick("all")} data-testid="journal-exchanges-show-all">Show all exchanges</Button>} data-testid="journal-empty-exchange" />
         ) : all.length === 0 && legs.length === 0 ? (
           <EmptyState title="No closed trades yet" description="Stop a paper strategy or square off a live one and it lands here with its realised P&L, tags and notes." className="py-16" action={<Button size="sm" variant="outline" onClick={() => setTab("paper")} data-testid="journal-open-paper">Open Paper trades</Button>} data-testid="journal-empty" />
         ) : (
@@ -176,7 +192,7 @@ export function JournalPanel({ book }: { book: PaperBook }) {
                     <div role="button" tabIndex={0} onClick={() => openDetails(t.s.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetails(t.s.id); } }} className="flex flex-wrap items-start gap-3 rounded outline-none focus-visible:ring-1 focus-visible:ring-ring" title="Open Strategy Details" data-testid="trade-row">
                       <div className="w-12 shrink-0 text-center"><div className="num text-[13px] font-medium leading-tight">{dm(t.closedAt)}</div><div className="micro">{new Date(t.closedAt).getFullYear()}</div></div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium"><span className="truncate">{t.s.name}</span><ModeTag mode={t.mode} /><span className="micro rounded border border-border px-1">{t.s.asset}</span>{accounts.length > 1 && labelOf(t.accountId) ? <span className="micro rounded border border-border px-1" title="The exchange key it traded through (ADR-068)" data-testid="trade-account">{labelOf(t.accountId)}</span> : null}</div>
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium"><span className="truncate">{t.s.name}</span><ModeTag mode={t.mode} /><span className="micro rounded border border-border px-1">{t.s.asset}</span>{scope.offered && scope.on === null ? <span className="micro rounded border border-border px-1" title="The exchange this trade was on" data-testid="trade-venue" data-venue={t.s.venue}>{exchangeLabel(t.s.venue)}</span> : null}{accounts.length > 1 && labelOf(t.accountId) ? <span className="micro rounded border border-border px-1" title="The exchange key it traded through (ADR-068)" data-testid="trade-account">{labelOf(t.accountId)}</span> : null}</div>
                         <div className="micro flex flex-wrap gap-x-2">
                           <span>{t.s.templateName}</span>
                           <span><b>{t.s.legs.length}</b> {t.s.legs.length === 1 ? "leg" : "legs"}</span>
@@ -207,7 +223,7 @@ export function JournalPanel({ book }: { book: PaperBook }) {
                     <span className="num min-w-40 shrink-0 normal-case tracking-normal text-muted-foreground" data-testid="journal-row-closed">{fmtDateTime(r.closedAt)}</span>
                     <span className={cn("micro rounded border px-1", r.leg.side === "sell" ? "border-loss text-loss" : "border-profit text-profit")}>{r.leg.side.toUpperCase()}</span>
                     <span className="num font-medium">{r.leg.symbol}</span>
-                    <span className="text-muted-foreground">· {r.s.asset} {r.s.name} · {fmtLeg(r.leg).split(" × ")[1]} lots</span>
+                    <span className="text-muted-foreground">· {r.s.asset} {r.s.name} · {fmtLeg(r.leg).split(" × ")[1]} lots{scope.offered && scope.on === null ? <span data-testid="closed-leg-venue"> · {exchangeLabel(r.s.venue)}</span> : null}</span>
                     <span className="num ml-auto text-muted-foreground">{Number(r.leg.entryPrice ?? r.leg.price).toLocaleString("en-US")} → {Number(r.leg.exitPrice ?? 0).toLocaleString("en-US")}</span>
                     <span className={cn("num font-medium", r.pnl >= 0 ? "text-profit" : "text-loss")} data-testid="closed-leg-pnl">{fmtMoney(r.pnl, money, { signed: true })}</span>
                   </button>

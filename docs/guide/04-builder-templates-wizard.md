@@ -1,6 +1,6 @@
 # Strategy Builder, templates and the wizard
 
-Part of the [HapieCoin feature guide](README.md). 74 traced features on 7 screens; 74 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 75 traced features on 7 screens; 75 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -127,6 +127,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-108 | Template sketch with green / red fills | Expiry payoff line in the foreground colour with the area above zero filled green and below zero red (clip paths), dashed zero line | built | unit (pricing) · e2e (Playwright) |
 | HC-TR-109 | Expiry selector with DTE | Template expiry select lists "25 Sep 26 · 19d" for each expiry | built | e2e (Playwright) |
 | HC-TR-110 | My Templates cards restyled | Hairline cards with mode pill, asset tag, mono meta line, Load / Activate / Archive / View Details / Delete | built | unit (pricing) · e2e (Playwright) |
+| HC-TR-350 | My strategies (drafts and the archive) follows the exchange in the header | The drafts and the archived strategies of the header's exchange are listed; the same Exchange chips lead to another exchange or to all, where each row names its exchange. An exchange with none says where they are and offers "Show all exchanges". With every strategy on the header's exchange no chips are shown | built | unit (Vitest) |
 
 ### Desk · Strategy panel (Wizard)
 

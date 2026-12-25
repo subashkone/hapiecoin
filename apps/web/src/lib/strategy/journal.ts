@@ -131,10 +131,13 @@ const csvCell = (v: string | number): string => {
   const s = String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
-/** id,name,mode,asset,template,legs,opened,closed,days,realized_pnl,close_reason,tags,notes,account for the given trades (opened and closed are the full instants, in UTC: HC-TR-264); `accountLabel` names the key (blank when unknown). */
-export function journalCsv(trades: readonly Trade[], accountLabel: (id: string | null) => string = () => ""): string {
-  const head = "id,name,mode,asset,template,legs,opened,closed,days,realized_pnl,close_reason,tags,notes,account";
-  const lines = trades.map((t) => [t.s.id, t.s.name, t.mode, t.s.asset, t.s.templateName, t.s.legs.length, t.openedAt, t.closedAt, t.days, t.pnl.toFixed(2), reasonLabel(t.reason), t.s.tags.join(" "), t.s.notes, accountLabel(t.accountId)].map(csvCell).join(","));
+/**
+ * id,name,mode,asset,template,legs,opened,closed,days,realized_pnl,close_reason,tags,notes,account for the given trades (opened and closed are the full instants, in UTC: HC-TR-264); `accountLabel` names the key (blank when unknown).
+ * With `exchangeOf` a last column, `exchange`, names each trade's exchange (HC-TR-349): the journal passes it only when its closed trades sit on more than one.
+ */
+export function journalCsv(trades: readonly Trade[], accountLabel: (id: string | null) => string = () => "", exchangeOf?: (venue: Strategy["venue"]) => string): string {
+  const head = `id,name,mode,asset,template,legs,opened,closed,days,realized_pnl,close_reason,tags,notes,account${exchangeOf ? ",exchange" : ""}`;
+  const lines = trades.map((t) => [t.s.id, t.s.name, t.mode, t.s.asset, t.s.templateName, t.s.legs.length, t.openedAt, t.closedAt, t.days, t.pnl.toFixed(2), reasonLabel(t.reason), t.s.tags.join(" "), t.s.notes, accountLabel(t.accountId), ...(exchangeOf ? [exchangeOf(t.s.venue)] : [])].map(csvCell).join(","));
   return [head, ...lines].join("\n");
 }
 

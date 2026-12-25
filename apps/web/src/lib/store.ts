@@ -21,6 +21,7 @@ import {
 } from "./strategy/legs";
 import { type AdjustDraft, newDraft } from "./adjust/model";
 import { bindVenueSource, venueOffered } from "./venue";
+import type { ListScope, ScopeChoice } from "./strategy/exchange-scope";
 
 /** Orders or saved plans a trader would lose if the draft went away (lots-after entries equal to the leg's lots are dropped by the hook, so a key means an order). */
 export function hasAdjustWork(a: AdjustDraft | null): boolean {
@@ -222,6 +223,10 @@ export interface UiState {
   requestVenue: (venue: VenueId, then?: () => void) => void;
   /** HC-SH-151: the venue a screen asked for that is not offered here, until the notice has been shown (the venue-switch dialog shows it). */
   venueRefused: VenueId | null;
+  /** HC-TR-346 (ADR-173): what the trader picked for the trade lists (Paper, Live, Journal, My strategies) while the header shows `at`; null follows the header's exchange. Not persisted: every load and every venue switch starts on the header's exchange. */
+  listScope: ListScope | null;
+  /** Pick an exchange for the trade lists, or "all"; null, or the header's own exchange, goes back to following the header. */
+  setListScope: (choice: ScopeChoice | null) => void;
   clearVenueRefused: () => void;
   confirmVenueSwitch: () => void;
   cancelVenueSwitch: () => void;
@@ -364,7 +369,7 @@ export const useUiStore = create<UiState>()(
         // a workspace reset: legs, names and adjust work belong to the venue they were built on; the asset moves to one the venue lists
         const listed = getVenueCore(venue).underlyings;
         const asset = (listed as readonly string[]).includes(s.asset) ? s.asset : (listed[0] ?? s.asset);
-        set({ venue, asset, legs: emptyLegs(), strategy: emptyMetaByAsset(), adjust: null, adjustDiscard: null, paneSource: null, targetPrice: null, optionDetail: null, templateRequest: null, venueSwitch: null });
+        set({ venue, asset, legs: emptyLegs(), strategy: emptyMetaByAsset(), adjust: null, adjustDiscard: null, paneSource: null, targetPrice: null, optionDetail: null, templateRequest: null, venueSwitch: null, listScope: null });
       },
       venueSwitch: null,
       requestVenue: (venue, then) => {
@@ -394,6 +399,8 @@ export const useUiStore = create<UiState>()(
       },
       cancelVenueSwitch: () => set({ venueSwitch: null }),
       venueRefused: null,
+      listScope: null,
+      setListScope: (choice) => set((s) => ({ listScope: choice === null || choice === s.venue ? null : { choice, at: s.venue } })),
       clearVenueRefused: () => set({ venueRefused: null }),
       setLegs: (asset, legs) => {
         const open = legs.filter((l) => l.status === "open");

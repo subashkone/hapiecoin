@@ -132,6 +132,10 @@ export function TradeFlow({ book }: { book: PaperBook }) {
       setMeta(builder.asset, { name: "", draftId: null });
     }
     closeTrade();
+    // HC-TR-348 (ADR-173): the list the trade lands on shows it. A chip picked earlier for another exchange gives way
+    // to the trade's exchange; "All" already shows it and stays
+    const ui = useUiStore.getState();
+    if (!(ui.listScope !== null && ui.listScope.at === ui.venue && ui.listScope.choice === "all")) ui.setListScope(s.venue);
     setWorkspaceTab(s.status === "live" ? "live" : "paper");
     if (!useUiStore.getState().adjust) followStrategy(s.id); // the pane follows the new position instead of an empty Builder (HC-TR-143); an open workbench keeps its strategy
     // the Protect step (HC-TR-167): a trade from the Builder is offered its stop and target right away; a live trade

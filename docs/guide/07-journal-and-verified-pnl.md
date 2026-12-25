@@ -1,6 +1,6 @@
 # Journal, verified P&L and the public page
 
-Part of the [HapieCoin feature guide](README.md). 14 traced features on 4 screens; 14 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 15 traced features on 4 screens; 15 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -37,6 +37,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-135 | Row opens Strategy Details | Clicking a trade row or a closed-leg row opens Strategy Details for that strategy | built | e2e (Playwright) |
 | HC-TR-136 | Empty state | "No closed trades yet" with an Open Paper trades button; per-filter empty states | built | e2e (Playwright) |
 | HC-TR-137 | Journal fed by stop / square off | Stop (archive) and live Square off all archive the strategy with closedAt so it appears in the Journal immediately | built | unit (pricing) · e2e (Playwright) · security |
+| HC-TR-349 | The Journal follows the exchange in the header | The closed trades, the statistics, the equity curve and the closed legs are those of the exchange shown; the same Exchange chips lead to another exchange or to all, where each row names its exchange. With nothing closed on the exchange the journal says where the closed trades are. The verified P&L block is not shown on an exchange with no live trading. The CSV exports what is shown and gains a last column "exchange" only when the closed trades sit on more than one exchange | built | unit (Vitest) |
 
 ### Trading · Closed chip · Journal
 

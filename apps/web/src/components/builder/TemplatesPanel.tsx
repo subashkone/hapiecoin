@@ -4,6 +4,8 @@
 import { Button, cn, toast } from "@hapiecoin/ui";
 import { payoffAtExpiry } from "@hapiecoin/pricing";
 import { useMemo, useState, useEffect } from "react";
+import { ExchangeChips, useExchangeScope } from "@/components/trading/ExchangeChips";
+import { elsewhere, exchangeLabel, inScope } from "@/lib/strategy/exchange-scope";
 import { nearestExpiry } from "@/lib/chain/expiries";
 import { useExpiriesQuery } from "@/lib/chain/useExpiries";
 import { daysToExpiry, fmtDate, fmtDateTime, fmtExpiry } from "@/lib/format";
@@ -164,7 +166,11 @@ export function TemplatesPanel() {
   const [search, setSearch] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const cards = TEMPLATES.filter((t) => (category === "All" || t.category === category) && (outlook === null || stats.get(t.name)?.outlook === outlook));
-  const myList = (strategies ?? []).filter((d) => d.status === mine && (search.trim() === "" || `${d.name} ${d.asset} ${d.templateName}`.toLowerCase().includes(search.trim().toLowerCase())));
+  // HC-TR-350 (ADR-173): the drafts and the archive follow the exchange in the header like the trade lists do
+  const mineEvery = useMemo(() => (strategies ?? []).filter((d) => d.status === mine), [strategies, mine]);
+  const mineScope = useExchangeScope(mineEvery);
+  const mineFound = mineEvery.filter((d) => search.trim() === "" || `${d.name} ${d.asset} ${d.templateName}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const myList = inScope(mineFound, mineScope.on);
   const loadDraft = (d: Strategy) => {
     // the Builder works on the draft's venue (ADR-069): the switch asks first when legs of another venue exist
     useUiStore.getState().requestVenue(d.venue, () => {
@@ -237,6 +243,7 @@ export function TemplatesPanel() {
             {k === "draft" ? "Draft strategies" : "Archived strategies"}
           </button>
         ))}
+        <ExchangeChips scope={mineScope} testId="mine" countOf={(v) => mineFound.filter((d) => v === null || d.venue === v).length} />
         <span className="relative ml-auto">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={mine === "draft" ? "Search draft strategies..." : "Search archived strategies..."} className="h-7 w-[220px] rounded border border-input bg-background px-2 pr-6 text-xs" aria-label="Search strategies" data-testid="mine-search" />
           {search ? (
@@ -248,6 +255,11 @@ export function TemplatesPanel() {
       </div>
       {mineLoading ? (
         <p className="py-6 text-center text-xs text-muted-foreground">Loading your strategies…</p>
+      ) : mineScope.on !== null && myList.length === 0 && mineFound.length > 0 ? (
+        <p className="py-6 text-center text-xs text-muted-foreground" data-testid="mine-empty-exchange">
+          No {mine} strategies on {exchangeLabel(mineScope.on)} · {elsewhere(mineFound, mineScope.on)} ·{" "}
+          <button type="button" className="underline hover:text-foreground" onClick={() => mineScope.pick("all")} data-testid="mine-exchanges-show-all">Show all exchanges</button>
+        </p>
       ) : myList.length === 0 ? (
         <p className="py-6 text-center text-xs text-muted-foreground" data-testid="mine-empty">
           {mine === "draft" ? "No draft strategies · Create a strategy to see it here" : "No archived strategies · Archived strategies appear here"}
@@ -259,6 +271,7 @@ export function TemplatesPanel() {
               <span className="text-[12.5px] font-medium">{d.name}</span>
               <span className={cn("micro rounded border px-1", d.status === "draft" ? "border-border" : "border-muted-foreground/40")}>{d.status === "draft" ? "Draft" : "Archived"}</span>
               <span className="micro">{d.asset}</span>
+              {mineScope.offered && mineScope.on === null ? <span className="micro rounded border border-border px-1" data-testid="mine-venue" data-venue={d.venue}>{exchangeLabel(d.venue)}</span> : null}
               <span className="micro">{d.legs.length} {d.legs.length === 1 ? "leg" : "legs"}</span>
               <span className="micro">{d.templateName}</span>
               <span className="micro">{d.status === "archived" && d.closedAt ? `closed ${fmtDateTime(d.closedAt)}` : `created ${fmtDate(d.createdAt)}`}{d.tradingMode ? ` · was ${d.tradingMode}` : ""}</span>
