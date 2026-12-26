@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { type FetchLike, VenueCapabilityError, getVenueCore } from "@hapiecoin/venues";
+import type { Venue } from "@hapiecoin/schema";
+import { FakeDeltaTradingClient, type FetchLike, type VenueAdapter, VenueCapabilityError, getVenue, getVenueCore, listVenues } from "@hapiecoin/venues";
 import { runAutopilot } from "./autopilot.js";
 import { loadConfig } from "./config.js";
 import type { Db } from "./db/client.js";
@@ -46,6 +47,29 @@ describe("HC-SH-125 [API] venue clients (ADR-070)", () => {
     expect(clients.restFor("deribit")).not.toBeNull();
     expect(clients.restFor("okx")).toBeNull();
     expect(clients.sources.map((s) => s.venue)).toEqual(["delta_india", "deribit"]);
+  });
+
+  it("HC-TR-352 a second trading venue gets no client unless LIVE_TRADING_VENUES names it; Delta Exchange India gets its client with the variable absent, as before (ADR-175)", () => {
+    // the registry holds no second trading venue yet: one is handed in beside the real adapters
+    const built: string[] = [];
+    const second = { ...getVenue("deribit"), id: "stubex", trading: (o: { baseUrl: string }) => (built.push(String(o.baseUrl)), new FakeDeltaTradingClient()) } as unknown as VenueAdapter;
+    const adapters = [...listVenues(), second];
+    const config = loadConfig({ ...BASE, API_VENUES: "delta_india,deribit" }, { warn: () => undefined });
+    expect(config.liveTradingVenues).toEqual([]);
+    const off = createVenueClients(config, { fetch: fetchFixtures, adapters });
+    expect(off.tradingFor("delta_india")).toBeDefined(); // not governed by the list
+    expect(() => off.tradingFor("stubex")).toThrowError(VenueCapabilityError); // it has a factory and is not named: no client, so no order
+    expect(built).toEqual([]); // the factory was never called
+    expect(() => off.tradingFor("deribit")).toThrowError(VenueCapabilityError); // data-only, as before
+    // named: the config is put together by hand, because the stub is in no registry for LIVE_TRADING_VENUES to be read against
+    const named = { ...config, liveTradingVenues: ["stubex" as Venue], venueRestUrls: { ...config.venueRestUrls, stubex: "https://rest.stubex.test" } };
+    const on = createVenueClients(named, { fetch: fetchFixtures, adapters });
+    expect(on.tradingFor("stubex")).toBeInstanceOf(FakeDeltaTradingClient);
+    // one client, built against the venue's public REST base: a second venue has no trading base of its own yet (GAPS #202 b)
+    expect(built).toEqual(["https://rest.stubex.test"]);
+    expect(on.tradingFor("delta_india")).toBeDefined();
+    // a venue that is named and has no factory stops the server: it is never left looking switched on
+    expect(() => createVenueClients({ ...config, liveTradingVenues: ["deribit"] }, { fetch: fetchFixtures })).toThrowError(VenueCapabilityError);
   });
 
   it("the default venue's trading client signs against DELTA_TRADING_REST_URL, not the public base", async () => {

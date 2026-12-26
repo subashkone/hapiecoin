@@ -221,6 +221,7 @@ const server = serve({ fetch: app.fetch, port: config.apiPort }, (info) => {
       redis: redis !== undefined,
       tradingHost: config.deltaTradingHost,
       tradingEnv: config.deltaTradingEnv,
+      liveTradingVenues: config.liveTradingVenues, // ADR-175: the venues beside the default that may place live orders; empty unless named
       docs: config.isProd ? null : `${config.betterAuthUrl}/v1/docs`,
     },
     "HapieCoin API listening",
