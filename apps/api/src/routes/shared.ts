@@ -40,7 +40,7 @@ export interface AppDeps {
   delta: DeltaPrivateClient;
   /** @deprecated ADR-070: the default venue's executor, kept for the test harness; production code takes `tradingFor(venue)`. */
   trading: DeltaTradingClient;
-  /** ADR-070: the executor of a broker's or strategy's venue; a data-only venue throws VenueCapabilityError (the routes refuse with a 409 first). */
+  /** ADR-070: the executor of a broker's or strategy's venue; a data-only venue throws VenueCapabilityError (the routes refuse with a 409 first), and so does a trading venue that LIVE_TRADING_VENUES does not name (ADR-175). */
   tradingFor: (venue: string) => DeltaTradingClient;
   /** HC-TR-257: the venue's public margin parameters and spot, read when a paper trade is entered; absent in tests that do not name one (the trade is then entered without a margin figure). */
   marginInputs?: MarginInputsSource | undefined;
