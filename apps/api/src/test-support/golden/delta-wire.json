@@ -1,0 +1,876 @@
+[
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/products/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/products/P-BTC-78000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-78000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-78000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 101,
+      "size": 10,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A C-BTC-80000-250926 buy #2>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 102,
+      "size": 10,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A P-BTC-78000-250926 sell #2>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-78000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 102,
+      "size": 10,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A P-BTC-78000-250926 sell #2>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/products/C-BTC-82000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-82000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/products/P-BTC-76000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-76000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 101,
+      "size": 4,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A C-BTC-80000-250926 buy #2>-x2",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-82000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-76000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 105,
+      "size": 5,
+      "side": "buy",
+      "order_type": "limit_order",
+      "limit_price": "500.0",
+      "client_order_id": "hc-<leg A P-BTC-76000-250926 buy #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 103,
+      "size": 5,
+      "side": "sell",
+      "order_type": "limit_order",
+      "limit_price": "700.0",
+      "client_order_id": "hc-<leg A C-BTC-82000-250926 sell #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders/5004",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "PUT",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "id": 5004,
+      "product_id": 105,
+      "limit_price": "505.0"
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "DELETE",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "id": 5004,
+      "product_id": 105
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders/5004",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-76000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 105,
+      "size": 5,
+      "side": "buy",
+      "order_type": "limit_order",
+      "limit_price": "505.0",
+      "client_order_id": "hc-<leg A P-BTC-76000-250926 buy #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/products/C-BTC-84000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-84000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-84000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 106,
+      "size": 2,
+      "side": "buy",
+      "order_type": "limit_order",
+      "limit_price": "300.0",
+      "client_order_id": "hc-<leg A C-BTC-84000-250926 buy #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders?product_ids=106&states=open,pending",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders/5007",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 102,
+      "size": 4,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A P-BTC-78000-250926 sell #2>-x3",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 102,
+      "size": 6,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A P-BTC-78000-250926 sell #2>-x4",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 103,
+      "size": 5,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A C-BTC-82000-250926 sell #1>-x2",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 101,
+      "size": 6,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A C-BTC-80000-250926 buy #2>-x3",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 105,
+      "size": 5,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A P-BTC-76000-250926 buy #1>-x3",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 106,
+      "size": 2,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg A C-BTC-84000-250926 buy #1>-x2",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 101,
+      "size": 3,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg B C-BTC-80000-250926 buy #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-80000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 101,
+      "size": 3,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-pos-101-enposexitb",
+      "reduce_only": true
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/P-BTC-78000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 102,
+      "size": 2,
+      "side": "sell",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg C P-BTC-78000-250926 sell #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/tickers/C-BTC-84000-250926",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "hapiecoin-api"
+    },
+    "body": null,
+    "signature": "none"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/wallet/balances",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:3101/v2/orders",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": {
+      "product_id": 106,
+      "size": 1,
+      "side": "buy",
+      "order_type": "market_order",
+      "client_order_id": "hc-<leg D C-BTC-84000-250926 buy #1>-1",
+      "reduce_only": false
+    },
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders?product_ids=106&states=open,pending",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/fills?page_size=100",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/fills?page_size=100&after=cursor-2",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/positions/margined",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  }
+]
