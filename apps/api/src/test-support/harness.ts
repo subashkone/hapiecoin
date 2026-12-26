@@ -155,7 +155,7 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     vault,
     delta,
     trading,
-    // ADR-070: the one fake stands for the default venue; a data-only venue has no client, as in production
+    // ADR-070: the one fake stands for the default venue; a data-only venue has no client, as in production, nor has any other venue (ADR-175: none is named)
     tradingFor: (venue) => {
       if (venue === DEFAULT_VENUE) return trading;
       throw new VenueCapabilityError(venue, "trading client");

@@ -3472,5 +3472,16 @@
     "how": "One scripted live run goes through the live routes with the real Delta client and the real key check over a scripted exchange (no network, no real key, no real order): connect a key, preview, an entry the exchange refuses once, Retry, an adjustment with a trim, a resting limit and a crossing limit, sync, re-price, cancel, Retry of the cancelled limit, a limit whose answer is lost and is found by its client order id, a partial exit, square off all, the positions read, a position squared off from the list, the settler's positions read, a market order filled while its answer was lost, and the fills read over two pages. Prices move between entry and exit, so every close books a figure that is not zero. Every request (method, URL, headers but the timestamp and the signature, body), in order, and the rows stored for strategies, legs, orders, adjustments and fills are compared to the byte with two saved files; each call is held to a timestamp in seconds no more than 5 s old and to its signature under the key's secret, and each client order id to its shape. Work on the order path must leave the files as they are; they are written again only under GOLDEN_RECORD=1, never in CI",
     "evidence": "ADR-174, GAPS #208, GAPS #209 (26 Dec 2026): apps/api/src/delta-wire.golden.test.ts, apps/api/src/test-support/scripted-delta.ts, apps/api/src/test-support/golden/delta-wire.json, apps/api/src/test-support/golden/delta-rows.json; test: api delta-wire.golden.test.ts HC-TR-351",
     "test": "unit (api)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Live trading on an exchange other than Delta Exchange India is off unless the server names that exchange",
+    "how": "The API setting LIVE_TRADING_VENUES is a list of exchange ids, empty by default. An exchange with an order client of its own gets that client, and so can place an order, only when the list names it. Delta Exchange India is not governed by the list: it trades as before with the setting absent, and naming it changes nothing. A name that cannot be honoured stops the server at startup with the reason: an unknown exchange, one that is data-only in HapieCoin, or one whose market this API does not read. Today every value but delta_india is refused, because no second exchange can trade yet. The startup line names the list",
+    "evidence": "ADR-175, GAPS #202 b (26 Dec 2026): apps/api/src/config.ts (LIVE_TRADING_VENUES, liveTradingVenuesOf), apps/api/src/venues.ts (createVenueClients), apps/api/src/main.ts (startup line; an entrypoint under no test); tests: api config.test.ts HC-TR-352, api config-live-venues.test.ts, api venues.test.ts HC-TR-352; the saved recording of HC-TR-351 passes untouched",
+    "test": "unit (api)"
   }
 ]

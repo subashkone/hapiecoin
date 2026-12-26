@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, loadConfig } from "./config.js";
+import { ConfigError, liveTradingVenuesOf, loadConfig } from "./config.js";
 
 const BASE = {
   NODE_ENV: "test",
@@ -165,7 +165,6 @@ describe("ADR-054 CREDENTIALS_ENC_KEYS_PREVIOUS", () => {
     expect(loadConfig({ ...BASE, API_VENUES: "deribit" }, { warn: (m) => warned.push(m) }).apiVenues).toEqual(["deribit"]);
     expect(warned.some((m) => m.includes("omits delta_india"))).toBe(true); // the default venue still trades: say so at boot
   });
-
 });
 
 describe("HC-SH-138 the trading environment is named from the hosts (ADR-092)", () => {
@@ -177,5 +176,33 @@ describe("HC-SH-138 the trading environment is named from the hosts (ADR-092)", 
     expect(tradingEnvOf("https://demo.delta.exchange")).toEqual({ deltaTradingEnv: "testnet", deltaTradingHost: "demo.delta.exchange" });
     expect(tradingEnvOf("http://127.0.0.1:3101")).toEqual({ deltaTradingEnv: "testnet", deltaTradingHost: "127.0.0.1:3101" });
     expect(tradingEnvOf("https://delta-proxy.internal")).toEqual({ deltaTradingEnv: "testnet", deltaTradingHost: "delta-proxy.internal" });
+  });
+});
+
+describe("HC-TR-352 the live switch per venue (ADR-175)", () => {
+  it("HC-TR-352 LIVE_TRADING_VENUES is empty by default, does not govern Delta Exchange India, and a name that cannot be honoured stops the server (ADR-175)", () => {
+    const quiet = { warn: () => undefined };
+    expect(loadConfig(BASE, quiet).liveTradingVenues).toEqual([]);
+    // the default venue trades with or without its name: naming it switches nothing on, and it needs no place in API_VENUES for that
+    expect(loadConfig({ ...BASE, LIVE_TRADING_VENUES: "delta_india" }, quiet).liveTradingVenues).toEqual([]);
+    expect(loadConfig({ ...BASE, LIVE_TRADING_VENUES: " delta_india , ", API_VENUES: "deribit" }, quiet).liveTradingVenues).toEqual([]);
+    expect(() => loadConfig({ ...BASE, LIVE_TRADING_VENUES: "okx" }, quiet)).toThrow(/LIVE_TRADING_VENUES names an unknown venue "okx"/);
+    // the two other venues of today are data-only: neither can be switched on, named in API_VENUES or not
+    expect(() => loadConfig({ ...BASE, LIVE_TRADING_VENUES: "deribit", API_VENUES: "delta_india,deribit" }, quiet)).toThrow(/LIVE_TRADING_VENUES names deribit: Deribit is data-only in HapieCoin/);
+    expect(() => loadConfig({ ...BASE, LIVE_TRADING_VENUES: "delta_india,coinswitch", API_VENUES: "delta_india,coinswitch" }, quiet)).toThrow(/LIVE_TRADING_VENUES names coinswitch: .* is data-only in HapieCoin/);
+    expect(() => loadConfig({ ...BASE, LIVE_TRADING_VENUES: "coinswitch" }, quiet)).toThrow(ConfigError);
+  });
+
+  it("HC-TR-352 a second trading venue is switched on only by name, and only when this API reads its market", () => {
+    // the registry holds no second trading venue yet: one is handed in
+    const delta = { id: "delta_india", label: "Delta Exchange India", capabilities: { liveTrading: true } };
+    const second = { id: "stubex", label: "Stub Exchange", capabilities: { liveTrading: true } };
+    const dataOnly = { id: "readonly", label: "Read Only", capabilities: { liveTrading: false } };
+    const venues = [delta, second, dataOnly] as unknown as Parameters<typeof liveTradingVenuesOf>[2];
+    expect(liveTradingVenuesOf("", ["delta_india", "stubex"], venues)).toEqual([]); // off unless named
+    expect(liveTradingVenuesOf(" stubex ,delta_india, stubex", ["delta_india", "stubex"], venues)).toEqual(["stubex"]);
+    expect(() => liveTradingVenuesOf("stubex", ["delta_india"], venues)).toThrow(/LIVE_TRADING_VENUES names stubex, which API_VENUES does not/);
+    expect(() => liveTradingVenuesOf("readonly", ["delta_india", "readonly"], venues)).toThrow(/Read Only is data-only in HapieCoin/);
+    expect(() => liveTradingVenuesOf("nowhere", ["delta_india"], venues)).toThrow(/unknown venue "nowhere" [(]known: delta_india, stubex, readonly[)]/);
   });
 });

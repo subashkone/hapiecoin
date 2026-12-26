@@ -7,6 +7,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import { VENUES, type Venue } from "@hapiecoin/schema";
+import { DEFAULT_VENUE, type VenueCore, listVenueCores, parseVenueList } from "@hapiecoin/venues/core";
 import { z } from "zod";
 
 const NodeEnv = z.enum(["development", "test", "production"]);
@@ -61,6 +62,12 @@ const RawEnv = z.object({
   BYBIT_REST_URL: z.url().default("https://api.bybit.com"),
   /** Venues whose public market data this API reads (IV snapshots, settlement spot, rule ticks), comma-separated (ADR-070). */
   API_VENUES: z.string().default("delta_india"),
+  /**
+   * ADR-175 (HC-TR-352): the trading venues other than Delta Exchange India that may place live orders, comma-separated.
+   * Empty by default: a venue that is not named gets no trading client, so no order can be built for it. Never set it
+   * without the owner's word.
+   */
+  LIVE_TRADING_VENUES: z.string().default(""),
   /** Egress IP users must whitelist at the exchange (HC-SH-036). Placeholder until the production egress is fixed. */
   EGRESS_IP: z.ipv4().default("172.236.179.136"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
@@ -151,6 +158,8 @@ export interface Config {
   venueRestUrls: Record<Venue, string>;
   /** Venues whose public market data the jobs read, in the order given (ADR-070). */
   apiVenues: Venue[];
+  /** ADR-175 (HC-TR-352): the trading venues other than the default that get a trading client; empty unless LIVE_TRADING_VENUES names one. */
+  liveTradingVenues: Venue[];
   trading: { disabled: boolean; maxNotionalUsd: number; maxLegs: number; markBandPct: number; reconcileMs: number };
   /** ADR-148: true only when AUTOPILOT_LIVE is "testnet" and the trading host is a named testnet host. */
   autopilotLive: boolean;
@@ -251,6 +260,27 @@ export function tradingEnvOf(tradingUrl: string): { deltaTradingEnv: "testnet" |
 }
 
 /**
+ * ADR-175 (HC-TR-352, trading-safety rule 5): the venues LIVE_TRADING_VENUES switches on for live orders. Live trading
+ * on a venue other than the default is off unless that venue is named, and a name that cannot be honoured stops the
+ * server at startup with the reason, never a silent "off": an unknown venue, a venue with no live orders in HapieCoin
+ * (data-only), or one this API does not read (API_VENUES), whose rule ticks and settlement price would be missing for
+ * a live trade. The default venue is not governed by the list: naming it changes nothing, leaving it out switches
+ * nothing off. `venues` is the registry; a test passes its own.
+ */
+export function liveTradingVenuesOf(raw: string, apiVenues: readonly string[], venues: readonly Pick<VenueCore, "id" | "label" | "capabilities">[] = listVenueCores()): string[] {
+  const out: string[] = [];
+  for (const id of parseVenueList(raw)) {
+    const venue = venues.find((v) => v.id === id);
+    if (venue === undefined) throw new ConfigError(`LIVE_TRADING_VENUES names an unknown venue "${id}" (known: ${venues.map((v) => v.id).join(", ")})`);
+    if (id === DEFAULT_VENUE) continue; // the default venue trades with or without its name here
+    if (!venue.capabilities.liveTrading) throw new ConfigError(`LIVE_TRADING_VENUES names ${id}: ${venue.label} is data-only in HapieCoin and has no live orders to switch on`);
+    if (!apiVenues.includes(id)) throw new ConfigError(`LIVE_TRADING_VENUES names ${id}, which API_VENUES does not: a live trade there would have no rule ticks and no settlement price`);
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/**
  * Parse and validate the environment. Throws `ConfigError` with every issue listed when invalid.
  */
 export function loadConfig(
@@ -283,6 +313,7 @@ export function loadConfig(
     if (!apiVenues.includes(raw as Venue)) apiVenues.push(raw as Venue);
   }
   if (apiVenues.length === 0) throw new ConfigError("API_VENUES must name at least one venue");
+  const liveTradingVenues = liveTradingVenuesOf(e.LIVE_TRADING_VENUES, apiVenues) as Venue[];
   if (!apiVenues.includes(VENUES[0])) warn(`API_VENUES omits ${VENUES[0]}: its rule ticks, settlement spot and IV history are off while its exchange still trades`);
 
   let betterAuthSecret = e.BETTER_AUTH_SECRET;
@@ -356,6 +387,7 @@ export function loadConfig(
     ...tradingEnvOf(e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL),
     venueRestUrls: { delta_india: e.DELTA_REST_URL, deribit: e.DERIBIT_REST_URL, coinswitch: e.BYBIT_REST_URL },
     apiVenues,
+    liveTradingVenues,
     trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS },
     autopilotLive: autopilotLiveOf(e.AUTOPILOT_LIVE, e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL, e.NODE_ENV === "test"),
     egressIp: e.EGRESS_IP,

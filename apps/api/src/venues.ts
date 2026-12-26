@@ -1,5 +1,6 @@
 /**
- * The API's venue clients (ADR-070): a trading client for every adapter that trades (the broker's venue picks it), a
+ * The API's venue clients (ADR-070): a trading client for the default venue and for every other adapter that trades
+ * and is named in LIVE_TRADING_VENUES (ADR-175; the broker's venue picks it), a
  * public REST client, a snapshotter source, a live spot and a rules tick for every venue in API_VENUES. main.ts wires
  * them into `deps` and the background jobs; the test harness gives tests a fake per trading venue.
  */
@@ -15,7 +16,7 @@ import type { MarginInputsSource, MarginParams } from "./margin.js";
 export interface VenueClients {
   /** The venues whose public market data this API reads (API_VENUES). */
   venues: readonly Venue[];
-  /** The trading client of a venue that trades; a data-only or unknown venue throws VenueCapabilityError (the routes refuse earlier with a 409). */
+  /** The trading client of a venue that trades; a data-only or unknown venue throws VenueCapabilityError (the routes refuse earlier with a 409), and so does a trading venue LIVE_TRADING_VENUES does not name (ADR-175; no route refuses that one first, GAPS #202 b). */
   tradingFor(venue: string): DeltaTradingClient;
   /** The public REST client of an enabled venue; null for a venue this API does not read. */
   restFor(venue: string): VenueRest | null;
@@ -60,16 +61,24 @@ const MARGIN_PRODUCTS_TTL_MS = 60_000;
 export interface VenueClientOptions {
   /** Injected transport for tests. */
   fetch?: FetchLike | undefined;
+  /** The venue adapters to build from: the registry by default; a test passes a second trading venue, which the registry does not hold yet. */
+  adapters?: readonly VenueAdapter[] | undefined;
 }
 
-export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv">, opts: VenueClientOptions = {}): VenueClients {
+export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv" | "liveTradingVenues">, opts: VenueClientOptions = {}): VenueClients {
   const trading = new Map<string, DeltaTradingClient>();
-  for (const adapter of listVenues()) {
+  for (const adapter of opts.adapters ?? listVenues()) {
     if (adapter.trading === undefined) continue; // data-only (ADR-067): no client, so no order can ever be built for it
+    // ADR-175 (HC-TR-352): a trading venue other than the default is live only when LIVE_TRADING_VENUES names it; not
+    // named, it gets no client either. The default venue is not governed by the list
+    if (adapter.id !== DEFAULT_VENUE && !config.liveTradingVenues.includes(adapter.id)) continue;
     // the default venue keeps its private (testnet-capable) base URL; another trading venue signs against its REST base
     const baseUrl = adapter.id === DEFAULT_VENUE ? config.deltaTradingRestUrl : config.venueRestUrls[adapter.id];
     trading.set(adapter.id, tradingClientOf(adapter, { baseUrl, nodeEnv: config.nodeEnv, ...(opts.fetch ? { fetch: opts.fetch } : {}) }));
   }
+  // the list is checked against what a venue says it can do, this loop against its factory: a venue that was named and
+  // got no client stops the server here and is never left looking switched on
+  for (const id of config.liveTradingVenues) if (!trading.has(id)) throw new VenueCapabilityError(id, "trading client");
   const rest = new Map<string, { adapter: VenueAdapter; rest: VenueRest }>();
   for (const id of config.apiVenues) {
     const adapter = getVenue(id);

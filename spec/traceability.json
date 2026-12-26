@@ -10341,6 +10341,21 @@
   "evidence": "ADR-174, GAPS #208, GAPS #209 (26 Dec 2026): apps/api/src/delta-wire.golden.test.ts, apps/api/src/test-support/scripted-delta.ts, apps/api/src/test-support/golden/delta-wire.json, apps/api/src/test-support/golden/delta-rows.json; test: api delta-wire.golden.test.ts HC-TR-351"
  },
  {
+  "id": "HC-TR-352",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Trading · server",
+  "feature": "Live trading on an exchange other than Delta Exchange India is off unless the server names that exchange",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (api)",
+  "acceptance": "The API setting LIVE_TRADING_VENUES is a list of exchange ids, empty by default. An exchange with an order client of its own gets that client, and so can place an order, only when the list names it. Delta Exchange India is not governed by the list: it trades as before with the setting absent, and naming it changes nothing. A name that cannot be honoured stops the server at startup with the reason: an unknown exchange, one that is data-only in HapieCoin, or one whose market this API does not read. Today every value but delta_india is refused, because no second exchange can trade yet. The startup line names the list",
+  "evidence": "ADR-175, GAPS #202 b (26 Dec 2026): apps/api/src/config.ts (LIVE_TRADING_VENUES, liveTradingVenuesOf), apps/api/src/venues.ts (createVenueClients), apps/api/src/main.ts (startup line; an entrypoint under no test); tests: api config.test.ts HC-TR-352, api config-live-venues.test.ts, api venues.test.ts HC-TR-352; the saved recording of HC-TR-351 passes untouched"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",
