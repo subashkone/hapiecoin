@@ -8,6 +8,8 @@
  *   POST   /v2/orders                       { product_id, size, side, order_type: "market_order" | "limit_order", limit_price?, client_order_id, reduce_only }
  *   GET    /v2/orders/{order_id}
  *   GET    /v2/orders?product_ids=&states=  open / pending orders
+ *   GET    /v2/orders/history?product_ids=&start_time=&page_size=&after=   closed and cancelled orders, cursor-paged;
+ *                                           start_time in microseconds (read 26 Dec 2026; the lost-answer lookup, ADR-176)
  *   DELETE /v2/orders                       { id, product_id }
  *   PUT    /v2/orders                       { id, product_id, limit_price }  re-price a resting limit in place (GAPS #61, ADR-083)
  *   GET    /v2/positions/margined
@@ -18,9 +20,12 @@
  * headers api-key / timestamp / signature / User-Agent; Delta rejects timestamps older than 5 s.
  *
  * Safety: refuses to run under NODE_ENV=test without an injected fetch (rule 2); 5 s timeout, a token bucket
- * spacing calls, and every order carries the caller's client_order_id so a retry cannot double-place (rule 4).
+ * spacing calls, and every order carries the caller's client_order_id so it can be found again (rule 4). The id does
+ * NOT by itself stop a second order: Delta's page asks for it to be unique among OPEN orders only, so a retry of an
+ * order that already filled may be taken (ADR-176). The order sync looks an order with no exchange id up before it can
+ * be called failed, and only a failed or cancelled order is sent again.
  * Order calls are never retried by this client: a timed-out placement is reported as `unknown` for the caller
- * to reconcile through `getOrder` / `listOpenOrders`.
+ * to reconcile through `getOrder` / `findOrder`.
  */
 import { toDecimal } from "@hapiecoin/schema";
 import { createHmac } from "node:crypto";
@@ -285,6 +290,27 @@ export interface VenueBalance {
   availableBalance: string;
 }
 
+/** What to look for when an order's answer was lost (ADR-176): the order is known by its client order id only. */
+export interface FindOrderInput {
+  productId: number;
+  clientOrderId: string;
+  /** Epoch milliseconds: the closed orders are read from this instant on (the caller passes a time before the order was first sent). */
+  since: number;
+}
+
+/**
+ * Where an order whose answer was lost stands (ADR-176). `absent` is said only when the venue answered both reads, the
+ * open orders and the closed ones, and neither lists the order; a read that failed, or a history too long to read to
+ * its end, is `unreadable`, and the caller must not treat that as absent. `absent` is what the venue listed at that
+ * moment: an order it is still working on, or one its history does not show yet, reads as absent too, so the caller
+ * waits before it acts on it.
+ */
+export type FindOrderResult = { status: "found"; order: VenueOrder } | { status: "absent" } | { status: "unreadable"; reason: string };
+
+/** Pages of closed orders one lookup reads before it gives up (100 orders a page). */
+export const ORDER_HISTORY_PAGE_CAP = 10;
+const ORDER_HISTORY_PAGE_SIZE = 100;
+
 export type PlaceOrderResult =
   | { ok: true; order: VenueOrder }
   | { ok: false; code: string; message: string; retryable: boolean }
@@ -300,6 +326,8 @@ export interface DeltaTradingClient {
   placeOrder(creds: DeltaCredentials, input: PlaceOrderInput): Promise<PlaceOrderResult>;
   getOrder(creds: DeltaCredentials, orderId: number): Promise<VenueOrder | null>;
   listOpenOrders(creds: DeltaCredentials, productIds: readonly number[]): Promise<VenueOrder[]>;
+  /** Look an order up by its client order id among the venue's open orders, then among its closed and cancelled ones (ADR-176). */
+  findOrder(creds: DeltaCredentials, input: FindOrderInput): Promise<FindOrderResult>;
   cancelOrder(creds: DeltaCredentials, orderId: number, productId: number): Promise<boolean>;
   /** Move a resting limit's price (ADR-083); the venue's answer as for a placement (a fill that beat the edit comes back closed). */
   editOrder(creds: DeltaCredentials, input: EditOrderInput): Promise<PlaceOrderResult>;
@@ -356,6 +384,8 @@ const RawBalance = z.object({
   balance: z.union([z.string(), z.number()]),
   available_balance: z.union([z.string(), z.number()]).optional(),
 });
+/** A row of the order history, read only as far as its client order id: a row of another order that this client cannot read must not hide the one looked for. */
+const HistoryRow = z.object({ client_order_id: z.string().nullable().optional() }).passthrough();
 const Envelope = z.object({
   success: z.boolean(),
   result: z.unknown().optional(),
@@ -505,12 +535,59 @@ export class DeltaTradingClientImpl implements DeltaTradingClient {
     return parsed.success ? toOrder(parsed.data) : null;
   }
 
-  async listOpenOrders(creds: DeltaCredentials, productIds: readonly number[]): Promise<VenueOrder[]> {
+  /** The open and pending orders, or null when the venue did not answer or answered badly. */
+  private async openOrders(creds: DeltaCredentials, productIds: readonly number[]): Promise<VenueOrder[] | null> {
     const query = `product_ids=${productIds.slice(0, 10).join(",")}&states=open,pending`;
     const res = await this.call(creds, "GET", "/v2/orders", query);
-    if ("transport" in res || !res.json?.success) return [];
+    if ("transport" in res || !res.json?.success) return null;
     const parsed = z.array(RawOrder).safeParse(res.json.result);
-    return parsed.success ? parsed.data.map(toOrder) : [];
+    return parsed.success ? parsed.data.map(toOrder) : null;
+  }
+
+  async listOpenOrders(creds: DeltaCredentials, productIds: readonly number[]): Promise<VenueOrder[]> {
+    return (await this.openOrders(creds, productIds)) ?? [];
+  }
+
+  /**
+   * ADR-176 (GAPS #209). The open orders are read with the request `listOpenOrders` sends; when they do not hold the
+   * order, the closed and cancelled ones are read from `since` on, page by page to the end. A market order fills at
+   * once and is never among the open ones, so only this second read can find it. Delta's page gives `start_time` in
+   * microseconds; whether it filters on the order's creation is not stated there, and nothing here depends on it
+   * beyond `since` lying before the order was sent.
+   *
+   * One client order id can name two orders: a limit that was cancelled and the same order sent again by Retry. So a
+   * cancelled match does not end the read; an order that is not cancelled, on any page, wins over it.
+   */
+  async findOrder(creds: DeltaCredentials, input: FindOrderInput): Promise<FindOrderResult> {
+    const open = await this.openOrders(creds, [input.productId]);
+    if (open === null) return { status: "unreadable", reason: "the exchange's open orders could not be read" };
+    const resting = open.find((o) => o.clientOrderId === input.clientOrderId);
+    if (resting) return { status: "found", order: resting };
+    const unreadable: FindOrderResult = { status: "unreadable", reason: "the exchange's closed orders could not be read" };
+    let cancelled: VenueOrder | null = null;
+    let after: string | null = null;
+    for (let page = 0; page < ORDER_HISTORY_PAGE_CAP; page += 1) {
+      const query = `product_ids=${input.productId}&start_time=${Math.floor(input.since) * 1000}&page_size=${ORDER_HISTORY_PAGE_SIZE}${after === null ? "" : `&after=${encodeURIComponent(after)}`}`;
+      const res = await this.call(creds, "GET", "/v2/orders/history", query);
+      if ("transport" in res || !res.json?.success) return unreadable;
+      const rows = z.array(HistoryRow).safeParse(res.json.result);
+      if (!rows.success) return unreadable;
+      for (const row of rows.data) {
+        if (row.client_order_id !== input.clientOrderId) continue;
+        // the venue lists an order under this id: one that cannot be read is never taken for "no order"
+        const hit = RawOrder.safeParse(row);
+        if (!hit.success) return unreadable;
+        const order = toOrder(hit.data);
+        if (order.state !== "cancelled") return { status: "found", order };
+        cancelled ??= order;
+      }
+      // an empty cursor ends the read like a missing one
+      after = res.json.meta?.after || null;
+      // a full page with no cursor is not taken for the last one: more may lie behind it
+      if (after === null && rows.data.length >= ORDER_HISTORY_PAGE_SIZE) return unreadable;
+      if (after === null) return cancelled === null ? { status: "absent" } : { status: "found", order: cancelled };
+    }
+    return { status: "unreadable", reason: `the exchange holds more than ${ORDER_HISTORY_PAGE_CAP * ORDER_HISTORY_PAGE_SIZE} closed orders for this product since the order was sent` };
   }
 
   async cancelOrder(creds: DeltaCredentials, orderId: number, productId: number): Promise<boolean> {
@@ -687,6 +764,16 @@ export class FakeDeltaTradingClient implements DeltaTradingClient {
   listOpenOrders(_creds: DeltaCredentials, productIds: readonly number[]): Promise<VenueOrder[]> {
     return Promise.resolve([...this.orders.values()].filter((o) => productIds.includes(o.productId) && (o.state === "open" || o.state === "pending")));
   }
+  /**
+   * Every order the fake holds for the product, open or closed (it keeps no clock, so `since` is not applied). Of two
+   * under one client order id, the one that is not cancelled wins, as in the real client. `ordersDown` makes it unreadable.
+   */
+  findOrder(_creds: DeltaCredentials, input: FindOrderInput): Promise<FindOrderResult> {
+    if (this.ordersDown) return Promise.resolve({ status: "unreadable", reason: "the exchange's open orders could not be read" });
+    const held = [...this.orders.values()].filter((o) => o.productId === input.productId && o.clientOrderId === input.clientOrderId);
+    const order = held.find((o) => o.state !== "cancelled") ?? held[0];
+    return Promise.resolve(order ? { status: "found", order } : { status: "absent" });
+  }
   cancelOrder(_creds: DeltaCredentials, orderId: number, productId?: number): Promise<boolean> {
     const o = this.orders.get(orderId);
     if (!o || (productId !== undefined && o.productId !== productId)) return Promise.resolve(false); // the venue keys cancels by product
@@ -709,7 +796,7 @@ export class FakeDeltaTradingClient implements DeltaTradingClient {
   }
   /** Test knob: the venue does not answer the positions read. */
   positionsDown = false;
-  /** Test knob: the venue does not answer an order read (getOrder answers null). */
+  /** Test knob: the venue does not answer an order read (getOrder answers null, findOrder answers unreadable). */
   ordersDown = false;
   getPositions(): Promise<VenuePosition[]> {
     return this.positionsDown ? Promise.reject(new DeltaApiError("/v2/positions/margined", "positions_unavailable", { fake: true })) : Promise.resolve(this.positions);

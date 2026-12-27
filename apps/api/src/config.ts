@@ -96,6 +96,8 @@ const RawEnv = z.object({
   TRADING_MARK_BAND_PCT: z.coerce.number().min(0).max(50).default(5),
   /** Background reconciliation of pending venue orders, ms (ADR-029). */
   TRADING_RECONCILE_MS: z.coerce.number().int().min(1000).default(15_000),
+  /** How old the last send of an order whose answer was lost must be before "the exchange lists no such order" is believed (ADR-176). */
+  TRADING_LOST_ANSWER_GRACE_MS: z.coerce.number().int().min(0).default(60_000),
   /** IV history snapshot interval (ADR-056); 0 disables the snapshotter (tests, a second API replica). */
   IV_SNAPSHOT_MS: z.coerce.number().int().min(0).default(300_000),
   /** ADR-084: milliseconds between the day P&L writer's passes (today's point for every live strategy); 0 = off. */
@@ -160,7 +162,7 @@ export interface Config {
   apiVenues: Venue[];
   /** ADR-175 (HC-TR-352): the trading venues other than the default that get a trading client; empty unless LIVE_TRADING_VENUES names one. */
   liveTradingVenues: Venue[];
-  trading: { disabled: boolean; maxNotionalUsd: number; maxLegs: number; markBandPct: number; reconcileMs: number };
+  trading: { disabled: boolean; maxNotionalUsd: number; maxLegs: number; markBandPct: number; reconcileMs: number; lostAnswerGraceMs: number };
   /** ADR-148: true only when AUTOPILOT_LIVE is "testnet" and the trading host is a named testnet host. */
   autopilotLive: boolean;
   egressIp: string;
@@ -388,7 +390,7 @@ export function loadConfig(
     venueRestUrls: { delta_india: e.DELTA_REST_URL, deribit: e.DERIBIT_REST_URL, coinswitch: e.BYBIT_REST_URL },
     apiVenues,
     liveTradingVenues,
-    trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS },
+    trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS, lostAnswerGraceMs: e.TRADING_LOST_ANSWER_GRACE_MS },
     autopilotLive: autopilotLiveOf(e.AUTOPILOT_LIVE, e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL, e.NODE_ENV === "test"),
     egressIp: e.EGRESS_IP,
     ivSnapshotMs: e.IV_SNAPSHOT_MS,

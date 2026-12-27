@@ -37,6 +37,9 @@ export const TEST_ENV: Record<string, string> = {
   EGRESS_IP: "172.236.179.136",
   // HC-SH-138: tests trade on a local mock host, which the config names as the testnet (never a real exchange host)
   DELTA_TRADING_REST_URL: "http://127.0.0.1:3101",
+  // ADR-176: a server waits a minute before it believes an order whose answer was lost is not on the exchange; tests
+  // do not wait, and the ones about the wait set it themselves
+  TRADING_LOST_ANSWER_GRACE_MS: "0",
 };
 
 export interface RequestOptions {

@@ -842,6 +842,17 @@
   },
   {
     "method": "GET",
+    "url": "http://127.0.0.1:3101/v2/orders/history?product_ids=106&start_time=<set>&page_size=100",
+    "headers": {
+      "Content-Type": "application/json",
+      "User-Agent": "hapiecoin-api",
+      "api-key": "golden-key"
+    },
+    "body": null,
+    "signature": "valid"
+  },
+  {
+    "method": "GET",
     "url": "http://127.0.0.1:3101/v2/fills?page_size=100",
     "headers": {
       "Content-Type": "application/json",

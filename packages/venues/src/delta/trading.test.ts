@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { DeltaTradingClientImpl, FakeDeltaTradingClient, contractsFor, describeOrderError, futuresMarginUsd, marginThresholdMissing, roundToTick, shortOptionMarginUsd, signDeltaRequest, type TradingFetch } from "./trading.js";
+import { DeltaTradingClientImpl, FakeDeltaTradingClient, ORDER_HISTORY_PAGE_CAP, contractsFor, describeOrderError, futuresMarginUsd, marginThresholdMissing, roundToTick, shortOptionMarginUsd, signDeltaRequest, type TradingFetch } from "./trading.js";
 
 const BASE = "https://cdn-ind.testnet.example";
 const CREDS = { apiKey: "key-1", apiSecret: "secret-1" };
@@ -298,5 +298,158 @@ describe("HC-TR-196 a futures leg carries an initial-margin estimate (ADR-095)",
     // zero is not an estimate: a linear leg is never free, so a zero rate, price or contract value reads as "unknown"
     expect(futuresMarginUsd({ ...ok, initialMarginPct: "0" })).toBeNull();
     expect(futuresMarginUsd({ ...ok, price: "0" })).toBeNull();
+  });
+});
+
+describe("HC-TR-353 an order whose answer was lost is looked up among the open orders, then the closed ones (ADR-176)", () => {
+  const LOST = "hc-leg9-1";
+  /** 14 Nov 2023 22:13:20 UTC in milliseconds; Delta's `start_time` is the same instant in microseconds. */
+  const SINCE = 1_700_000_000_000;
+  const HISTORY = "?product_ids=27&start_time=1700000000000000&page_size=100";
+  const closed = (id: number, clientOrderId: string) => ({ ...ORDER, id, client_order_id: clientOrderId });
+  const client = (handler: Parameters<typeof fakeFetch>[0]) => {
+    const f = fakeFetch(handler);
+    return { f, c: new DeltaTradingClientImpl({ baseUrl: BASE, fetch: f.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 }) };
+  };
+  const find = (c: DeltaTradingClientImpl) => c.findOrder(CREDS, { productId: 27, clientOrderId: LOST, since: SINCE });
+
+  it("HC-TR-353 a limit that rests is found by the same open-orders request as before, and the closed orders are not read", async () => {
+    const { f, c } = client(() => ({ body: { success: true, result: [{ ...ORDER, id: 601, client_order_id: "hc-other-1", state: "open" }, { ...ORDER, id: 602, client_order_id: LOST, state: "open", unfilled_size: 10, average_fill_price: null, limit_price: "300" }] } }));
+    expect(await find(c)).toEqual({ status: "found", order: { id: 602, clientOrderId: LOST, productId: 27, side: "buy", size: 10, unfilledSize: 10, state: "open", averageFillPrice: null, limitPrice: "300" } });
+    expect(f.calls.map((x) => `${x.init.method} ${x.url.pathname}${x.url.search}`)).toEqual(["GET /v2/orders?product_ids=27&states=open,pending"]);
+  });
+
+  it("HC-TR-353 a market order that filled is found among the closed orders: they are read from the given instant in microseconds, a page at a time, signed", async () => {
+    const { f, c } = client((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      if (url.searchParams.get("after") === null) return { body: { success: true, result: [closed(701, "hc-other-1"), closed(702, "hc-other-2")], meta: { after: "page 2" } } };
+      return { body: { success: true, result: [closed(703, LOST)], meta: { after: "page 3" } } };
+    });
+    expect(await find(c)).toMatchObject({ status: "found", order: { id: 703, clientOrderId: LOST, state: "closed", averageFillPrice: "1201.5" } });
+    expect(f.calls.map((x) => `${x.init.method} ${x.url.pathname}${x.url.search}`)).toEqual(["GET /v2/orders?product_ids=27&states=open,pending", `GET /v2/orders/history${HISTORY}`, `GET /v2/orders/history${HISTORY}&after=page%202`]);
+    const signed = f.calls[1]!.init.headers;
+    expect(signed["api-key"]).toBe("key-1");
+    expect(signed["signature"]).toBe(createHmac("sha256", "secret-1").update(`GET1700000000/v2/orders/history${HISTORY}`).digest("hex"));
+  });
+
+  it("HC-TR-353 the order is absent only when both reads answered to the end and neither holds it", async () => {
+    const pages = client((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [{ ...ORDER, id: 601, client_order_id: "hc-other-1", state: "open" }] } };
+      if (url.searchParams.get("after") === null) return { body: { success: true, result: [closed(701, "hc-other-1")], meta: { after: "p2" } } };
+      return { body: { success: true, result: [closed(702, null as unknown as string)], meta: { after: null } } };
+    });
+    expect(await find(pages.c)).toEqual({ status: "absent" });
+    expect(pages.f.calls).toHaveLength(3);
+    // a last page that carries no paging block at all ends the read too
+    const bare = client(() => ({ body: { success: true, result: [] } }));
+    expect(await find(bare.c)).toEqual({ status: "absent" });
+    expect(bare.f.calls).toHaveLength(2);
+    // an instant with a fraction of a millisecond still gives whole microseconds
+    expect(await bare.c.findOrder(CREDS, { productId: 27, clientOrderId: LOST, since: SINCE + 0.7 })).toEqual({ status: "absent" });
+    expect(bare.f.calls.at(-1)!.url.search).toBe(HISTORY);
+  });
+
+  it("HC-TR-353 a read that fails is unreadable, never absent: the open orders, the closed orders, or a later page of them", async () => {
+    const openDown: Reply[] = [{ throwError: new Error("socket hang up") }, { status: 500, body: { success: false, error: { code: "internal" } } }, { body: { success: true, result: "not a list" } }, { text: "<html>" }];
+    for (const reply of openDown) {
+      const { f, c } = client(() => reply);
+      expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's open orders could not be read" });
+      expect(f.calls).toHaveLength(1); // the closed orders are not read when the open ones could not be
+    }
+    const historyDown: Reply[] = [{ throwError: new Error("socket hang up") }, { status: 404, body: { success: false, error: { code: "not_found" } } }, { body: { success: true, result: "not a list" } }, { body: { success: true, result: [{ client_order_id: 7 }] } }];
+    for (const reply of historyDown) {
+      const { c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : reply));
+      expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
+    }
+    const second = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : url.searchParams.get("after") === null ? { body: { success: true, result: [], meta: { after: "p2" } } } : { status: 503, text: "" }));
+    expect(await find(second.c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
+    expect(second.f.calls).toHaveLength(3);
+  });
+
+  it("HC-TR-353 a row of another order that cannot be read does not hide the lost one; a row under the lost order's own id that cannot be read is unreadable, never absent", async () => {
+    const odd = { id: "x-1", client_order_id: "hc-other-9", state: "rejected" };
+    const beside = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [odd, { id: 9 }, closed(704, LOST)] } }));
+    expect(await find(beside.c)).toMatchObject({ status: "found", order: { id: 704, state: "closed" } });
+    const alone = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [odd, { id: 9 }] } }));
+    expect(await find(alone.c)).toEqual({ status: "absent" });
+    const own = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [{ ...closed(705, LOST), state: "rejected" }] } }));
+    expect(await find(own.c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
+  });
+
+  it("HC-TR-353 of two orders under one client order id (a cancelled limit and the same order sent again) the one that is not cancelled wins, on whatever page it lies", async () => {
+    const cancelledOne = { ...closed(711, LOST), state: "cancelled", unfilled_size: 10, average_fill_price: null };
+    // the cancelled one first, the filled one a page later: the read does not stop at the first match
+    const later = client((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      if (url.searchParams.get("after") === null) return { body: { success: true, result: [cancelledOne, closed(712, "hc-other-1")], meta: { after: "p2" } } };
+      return { body: { success: true, result: [closed(713, LOST)] } };
+    });
+    expect(await find(later.c)).toMatchObject({ status: "found", order: { id: 713, state: "closed", averageFillPrice: "1201.5" } });
+    expect(later.f.calls).toHaveLength(3);
+    // the filled one first: found at once, no further page is asked for
+    const first = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [closed(713, LOST), cancelledOne], meta: { after: "p2" } } }));
+    expect(await find(first.c)).toMatchObject({ status: "found", order: { id: 713 } });
+    expect(first.f.calls).toHaveLength(2);
+    // only cancelled ones: the first seen is the answer, once the history is read to its end
+    const only = client((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      if (url.searchParams.get("after") === null) return { body: { success: true, result: [cancelledOne], meta: { after: "p2" } } };
+      return { body: { success: true, result: [{ ...cancelledOne, id: 710 }], meta: { after: "" } } };
+    });
+    expect(await find(only.c)).toMatchObject({ status: "found", order: { id: 711, state: "cancelled" } });
+    expect(only.f.calls).toHaveLength(3);
+  });
+
+  it("HC-TR-353 a full page with no cursor is not taken for the last one: unreadable, never absent", async () => {
+    const full = Array.from({ length: 100 }, (_, i) => closed(1000 + i, `hc-other-${i}`));
+    const { c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: full } }));
+    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
+    // one row short of a full page, with no cursor, is the end
+    const short = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: full.slice(1) } }));
+    expect(await find(short.c)).toEqual({ status: "absent" });
+    // the order itself on a full page is found all the same
+    const there = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [...full.slice(1), closed(1100, LOST)] } }));
+    expect(await find(there.c)).toMatchObject({ status: "found", order: { id: 1100 } });
+  });
+
+  it("HC-TR-353 an empty cursor ends the read like a missing one", async () => {
+    const { f, c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [closed(701, "hc-other-1")], meta: { after: "" } } }));
+    expect(await find(c)).toEqual({ status: "absent" });
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it("HC-TR-353 a history that does not end within the page cap is unreadable, and no page past the cap is asked for", async () => {
+    let page = 0;
+    const { f, c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [closed(800 + page, "hc-other-1")], meta: { after: `p${(page += 1)}` } } }));
+    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange holds more than 1000 closed orders for this product since the order was sent" });
+    expect(ORDER_HISTORY_PAGE_CAP).toBe(10);
+    expect(f.calls.filter((x) => x.url.pathname === "/v2/orders/history")).toHaveLength(10);
+    expect(f.calls.at(-1)!.url.searchParams.get("after")).toBe("p9");
+    // a cancelled match seen on the way does not turn a history that was not read to its end into an answer
+    let n = 0;
+    const withCancelled = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [{ ...closed(900 + n, LOST), state: "cancelled" }], meta: { after: `p${(n += 1)}` } } }));
+    expect(await find(withCancelled.c)).toMatchObject({ status: "unreadable" });
+  });
+
+  it("HC-TR-353 the fake finds an order it holds, open or closed, by product and client order id; ordersDown makes it unreadable", async () => {
+    const fake = new FakeDeltaTradingClient().product("C-BTC-80000-250926", 27).fillAt(27, "520");
+    const lookup = { productId: 27, clientOrderId: LOST, since: SINCE };
+    expect(await fake.findOrder(CREDS, lookup)).toEqual({ status: "absent" });
+    const resting = await fake.placeOrder(CREDS, { productId: 27, size: 1, side: "buy", clientOrderId: LOST, orderType: "limit", limitPrice: "500" });
+    expect(await fake.findOrder(CREDS, lookup)).toMatchObject({ status: "found", order: { state: "open", clientOrderId: LOST } });
+    fake.complete(resting.ok ? resting.order.id : -1, "519");
+    expect(await fake.findOrder(CREDS, lookup)).toMatchObject({ status: "found", order: { state: "closed", averageFillPrice: "519" } });
+    expect(await fake.findOrder(CREDS, { ...lookup, productId: 28 })).toEqual({ status: "absent" });
+    expect(await fake.findOrder(CREDS, { ...lookup, clientOrderId: "hc-other-1" })).toEqual({ status: "absent" });
+    fake.ordersDown = true;
+    expect(await fake.findOrder(CREDS, lookup)).toEqual({ status: "unreadable", reason: "the exchange's open orders could not be read" });
+    fake.ordersDown = false;
+    // two orders under one client order id: a limit that was cancelled, then the same order sent again and filled
+    const again = { productId: 27, clientOrderId: "hc-leg9-2", since: SINCE };
+    const first = await fake.placeOrder(CREDS, { productId: 27, size: 1, side: "buy", clientOrderId: again.clientOrderId, orderType: "limit", limitPrice: "500" });
+    await fake.cancelOrder(CREDS, first.ok ? first.order.id : -1, 27);
+    expect(await fake.findOrder(CREDS, again)).toMatchObject({ status: "found", order: { state: "cancelled" } });
+    await fake.placeOrder(CREDS, { productId: 27, size: 1, side: "buy", clientOrderId: again.clientOrderId });
+    expect(await fake.findOrder(CREDS, again)).toMatchObject({ status: "found", order: { state: "closed", averageFillPrice: "520" } });
   });
 });

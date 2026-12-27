@@ -14,6 +14,7 @@ import { eq, inArray } from "drizzle-orm";
 import { fillWatermarks, strategies, strategyAdjustments, strategyLegs, strategyOrders, venueFills } from "./db/schema.js";
 import { SEED } from "./db/seed.js";
 import { DeltaPrivateClientImpl } from "./delta/private-client.js";
+import { LOST_ANSWER_LOOKBACK_MS } from "./routes/live-exec.js";
 import { settleExpired } from "./settlement.js";
 import { createTestApp, type TestApp } from "./test-support/harness.js";
 import { ScriptedDelta } from "./test-support/scripted-delta.js";
@@ -68,7 +69,7 @@ const orderOf = (s: Strategy, batch: string, symbol: string) => s.orders.find((o
  * The scripted run: the ways a trader's own live trade talks to the exchange that ADR-174 lists (what is left out is
  * GAPS #208). The exchange's price moves between an entry and its exit, so every close books a figure that is not zero.
  */
-async function run(): Promise<void> {
+async function run(): Promise<{ lostMarketOrder: string }> {
   // 1. the key check when the exchange is connected
   await ok("/v1/credentials", { json: { brokerId: SEED.brokerId, apiKey: KEY, apiSecret: SECRET } });
 
@@ -132,14 +133,18 @@ async function run(): Promise<void> {
   await place(c, "key-golden-entry-c");
   expect(await settleExpired(t.deps, { spotAt: () => Promise.resolve(77000) }, () => AFTER_SETTLEMENT)).toMatchObject({ strategies: 1, settled: 1 });
 
-  // 14. strategy D: a market order the exchange filled while its answer was lost. As the app stands, sync looks for it
-  //     among the open orders only, does not find it and marks it failed while the exchange holds the position (GAPS #209).
-  //     The recording holds what the app does today, not what it should do; Retry is not pressed here
+  // 14. strategy D: a market order the exchange filled while its answer was lost. It is not among the open orders, so
+  //     sync reads the closed ones from before the order was sent, finds it by its client order id and books the fill
+  //     (ADR-176, GAPS #209; before that repair the recording held this order as failed)
   const d = await draft("D", [{ ...FAR_CALL, lots: 1 }]);
   venue.dropNextAnswer(106);
   expect((await place(d, "key-golden-entry-d")).orders[0]).toMatchObject({ state: "pending", venueOrderId: null });
-  expect((await sync(d)).orders[0]).toMatchObject({ state: "failed", venueOrderId: null });
-  expect(venue.byClientId(`hc-${d.legs[0]!.id}-1`)).toMatchObject({ state: "closed", average_fill_price: "311" });
+  const lostMarketOrder = `hc-${d.legs[0]!.id}-1`;
+  const atExchange = venue.byClientId(lostMarketOrder)!;
+  expect(atExchange).toMatchObject({ state: "closed", average_fill_price: "311" });
+  const booked = await sync(d);
+  expect(booked.orders[0]).toMatchObject({ state: "filled", fillPrice: "311", venueOrderId: String(atExchange.id), error: null });
+  expect(booked.legs[0]).toMatchObject({ status: "open", entryPrice: "311" });
 
   // 15. the fills read (verified P&L): two pages, then the positions the fills are held against
   venue.fills("", [
@@ -148,6 +153,7 @@ async function run(): Promise<void> {
   ], "cursor-2");
   venue.fills("cursor-2", [{ id: 9001, size: 10, price: "1201", side: "buy", product_id: 101, product_symbol: CALL.symbol, created_at: "2026-09-12T09:00:00Z" }], null);
   expect(await ok("/v1/verified/refresh", { method: "POST" })).toMatchObject({ accounts: 1, read: 3, added: 3, errors: [] });
+  return { lostMarketOrder };
 }
 
 type Row = Record<string, unknown>;
@@ -204,8 +210,10 @@ async function recording(): Promise<{ wire: unknown; rows: unknown }> {
   // a batch id minted at random that no order carries (the settler's) is only marked as minted
   const unbatched = (r: Row): Row => (typeof r["batchId"] === "string" ? { ...r, batchId: r["batchId"].replace(/b_[A-Za-z0-9_-]{12}$/, "<batch>") } : r);
   const own = (rows: Row[]): Row[] => batched(named(rows.map(plain))).map((r) => unbatched(without(r, "id"))).sort(byText);
+  // the start of an order-history read is the run's clock (held in the test below), so it is only marked as set
+  const wire = venue.requests.map((r) => ({ ...r, url: r.url.replace(/([?&]start_time=)\d+/, "$1<set>") }));
   return {
-    wire: named(venue.requests),
+    wire: named(wire),
     rows: {
       strategies: named(strategyRows.map(plain)).sort((x, y) => (String(x["name"]) < String(y["name"]) ? -1 : 1)),
       legs: named(legRows.map(plain)).sort((x, y) => (String(x["id"]) < String(y["id"]) ? -1 : 1)),
@@ -233,8 +241,16 @@ function held(name: string, actual: unknown): void {
 
 describe("HC-TR-351 Delta Exchange India's wire is pinned by a saved recording (ADR-174)", () => {
   it("Delta Exchange India receives the same requests in the same order, and the same rows are stored, as recorded", async () => {
-    await run();
+    const { lostMarketOrder } = await run();
     const { wire, rows } = await recording();
+    // ADR-176: the closed orders are read once in the run, for the market order whose answer was lost, from 10 minutes
+    // before its row was written, in microseconds as Delta's page gives `start_time`; the saved file holds it as <set>
+    const history = venue.requests.filter((r) => new URL(r.url).pathname === "/v2/orders/history");
+    expect(history).toHaveLength(1);
+    const [lostRow] = await t.db.select().from(strategyOrders).where(eq(strategyOrders.clientOrderId, lostMarketOrder));
+    const start = new URL(history[0]!.url).searchParams.get("start_time");
+    expect(start).toMatch(/^\d{16}$/);
+    expect(start).toBe(String((lostRow!.createdAt.getTime() - LOST_ANSWER_LOOKBACK_MS) * 1000));
     // every private call carried a fresh timestamp in unix seconds and the signature the exchange expects for it
     expect(venue.requests.filter((r) => r.signature === "invalid")).toEqual([]);
     // the names that stand for random ids below hide a client order id's own shape, so it is held here: `hc-`, the leg's

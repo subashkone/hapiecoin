@@ -27,7 +27,7 @@ const draft = async (legs: unknown[] = [CALL]) => json<Strategy>(await t.request
 const place = (id: string, key: string) => t.request(`/v1/strategies/${id}/live/place`, { cookie: alice, json: { confirm: "LIVE", brokerId: SEED.brokerId, idempotencyKey: key } });
 
 describe("unknown outcomes and reconciliation", () => {
-  it("a timed-out placement stays pending; sync adopts the venue order by client id or marks it failed when the venue has nothing", async () => {
+  it("a timed-out placement stays pending; sync adopts the venue order by client id, among the open orders or the closed ones (ADR-176)", async () => {
     const s = await draft([CALL, PUT]);
     t.trading.failWith(101, "unknown", { once: true });
     t.trading.failWith(102, "unknown", { once: true });
@@ -38,7 +38,7 @@ describe("unknown outcomes and reconciliation", () => {
     const accepted = await t.trading.placeOrder({ apiKey: "edge-key", apiSecret: "edge-secret" }, { productId: 101, size: 10, side: "buy", clientOrderId: live.orders[0]!.clientOrderId });
     if (!accepted.ok) throw new Error("fake refused");
     t.trading.complete(accepted.order.id, "1203");
-    // an already-closed order is not "open", so adoption goes through the open-orders list only for open ones;
+    // the call is already closed: it is not among the open orders and is found among the closed ones (HC-TR-353);
     // seed an open one for the put too
     t.trading.partialNextOrder();
     const openPut = await t.trading.placeOrder({ apiKey: "edge-key", apiSecret: "edge-secret" }, { productId: 102, size: 10, side: "sell", clientOrderId: live.orders[1]!.clientOrderId });
@@ -46,7 +46,8 @@ describe("unknown outcomes and reconciliation", () => {
     const synced = await json<Strategy>(await t.request(`/v1/strategies/${s.id}/live/sync`, { cookie: alice, method: "POST" }));
     const call = synced.orders.find((o) => o.legId === s.legs[0]!.id)!;
     const put = synced.orders.find((o) => o.legId === s.legs[1]!.id)!;
-    expect(call.state).toBe("failed"); // closed orders are not in the open list and no venue id was known
+    expect(call).toMatchObject({ state: "filled", fillPrice: "1203", venueOrderId: String(accepted.order.id) }); // before ADR-176 this order was called failed (GAPS #209)
+    expect(synced.legs[0]!.entryPrice).toBe("1203");
     expect(put).toMatchObject({ state: "pending", venueOrderId: String(openPut.order.id) });
     // the put fills later; a cancelled order is reported as cancelled
     t.trading.complete(openPut.order.id, "897");
