@@ -26,7 +26,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "smoke:delta": "tsx scripts/smoke-delta.ts"
+    "smoke:delta": "tsx scripts/smoke-delta.ts",
+    "check:delta-history": "tsx scripts/check-delta-order-history.ts"
   },
   "dependencies": {
     "@hapiecoin/schema": "workspace:*",

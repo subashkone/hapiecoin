@@ -165,9 +165,12 @@ export class ScriptedDelta {
     }
     if (method === "GET" && path === "/v2/orders/history") {
       // Delta's "closed and cancelled orders" (ADR-176): by product, from `start_time` (microseconds) on, a page at a time.
-      // Delta's page names the call and these parameters. It does NOT state what this script assumes beyond them: that
-      // `start_time` filters on the order's creation, that rows come newest first, the page size when none is asked for,
-      // the form of the cursor, or that a row has the shape of an open order, client order id included (GAPS #210 a)
+      // Delta's page names the call and these parameters. Seen on the testnet (27 Dec 2026, ADR-177,
+      // docs/research/delta-order-history-check.md): a `start_time` after an order's creation hides it, rows come newest
+      // first, a row has the fields of an order, client order id included, and the last page has `meta.after` null.
+      // Where this script still differs or guesses: Delta's cursor is an opaque text, here it is a row number (the
+      // client passes it back as it got it); the page size when none is asked for is a guess; and how Delta lists a
+      // cancelled order was not seen (GAPS #210 a)
       const ids = (at.searchParams.get("product_ids") ?? "").split(",").map(Number);
       const start = Number(at.searchParams.get("start_time") ?? "0");
       const size = Number(at.searchParams.get("page_size") ?? "50");

@@ -9,7 +9,11 @@
  *   GET    /v2/orders/{order_id}
  *   GET    /v2/orders?product_ids=&states=  open / pending orders
  *   GET    /v2/orders/history?product_ids=&start_time=&page_size=&after=   closed and cancelled orders, cursor-paged;
- *                                           start_time in microseconds (read 26 Dec 2026; the lost-answer lookup, ADR-176)
+ *                                           start_time in microseconds (read 26 Dec 2026; the lost-answer lookup, ADR-176).
+ *                                           Seen on the testnet 27 Dec 2026 (docs/research/delta-order-history-check.md): the
+ *                                           start is a lower bound (a start after an order's creation hides it), rows come
+ *                                           newest first, a filled order carries its client_order_id, the cursor is
+ *                                           `meta.after` (null on the last page, a full one included)
  *   DELETE /v2/orders                       { id, product_id }
  *   PUT    /v2/orders                       { id, product_id, limit_price }  re-price a resting limit in place (GAPS #61, ADR-083)
  *   GET    /v2/positions/margined
@@ -552,8 +556,9 @@ export class DeltaTradingClientImpl implements DeltaTradingClient {
    * ADR-176 (GAPS #209). The open orders are read with the request `listOpenOrders` sends; when they do not hold the
    * order, the closed and cancelled ones are read from `since` on, page by page to the end. A market order fills at
    * once and is never among the open ones, so only this second read can find it. Delta's page gives `start_time` in
-   * microseconds; whether it filters on the order's creation is not stated there, and nothing here depends on it
-   * beyond `since` lying before the order was sent.
+   * microseconds; whether it filters on the order's creation is not stated there (on the testnet a start after an order's creation
+   * hid it, 27 Dec 2026, docs/research/delta-order-history-check.md; creation and last update were not told apart),
+   * and nothing here depends on it beyond `since` lying before the order was sent.
    *
    * One client order id can name two orders: a limit that was cancelled and the same order sent again by Retry. So a
    * cancelled match does not end the read; an order that is not cancelled, on any page, wins over it.

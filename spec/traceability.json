@@ -10386,6 +10386,21 @@
   "evidence": "ADR-176 (27 Dec 2026): apps/web/src/components/trading/RetryDialog.tsx, apps/web/src/lib/strategy/unconfirmed.ts (syncMessage), apps/web/src/components/trading/PaperPanel.tsx (the Sync button); tests: web RetryDialog.test.tsx HC-TR-354, web lib/strategy/unconfirmed.test.ts HC-TR-354, web trading-live.test.tsx HC-TR-354"
  },
  {
+  "id": "HC-TR-355",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Trading · server",
+  "feature": "A read-only check of Delta Exchange India's testnet that cannot place an order or reach the production exchange",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (venues)",
+  "acceptance": "A development command, run by the owner with the owner's own testnet key typed at a prompt that does not echo, asks the testnet how its order-history call answers and writes a report with no key in it. Every request goes through a transport that refuses any method but GET, a GET with a body, and any host but the testnet's; the host is fixed in the code, and a redirect is an error, never followed. A malformed key is refused before anything is sent. The owner's run of 27 Dec 2026 showed that the lookup of an order whose answer was lost finds a filled order on the testnet",
+  "evidence": "ADR-177, GAPS #210 a (27 Dec 2026): packages/venues/src/delta/read-only.ts (readOnlyTestnetFetch), packages/venues/scripts/check-delta-order-history.ts and delta-history-check.ts (pnpm --filter @hapiecoin/venues check:delta-history), docs/research/delta-order-history-check.md; tests: venues read-only.test.ts and history-check.test.ts HC-TR-355 (the check against a stand-in exchange, no network). The command file itself (the prompt) runs under no test"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",

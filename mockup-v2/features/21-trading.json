@@ -3505,5 +3505,16 @@
     "how": "The Retry dialog reads: Send N entry orders again on the exchange. Each was refused or cancelled, or a sync did not find it on the exchange. An order still waiting for the exchange's answer is not sent again. It no longer says the exchange treats them as the same orders so nothing is placed twice, which was not known to be true; an order still pending is not in its list. After Sync, while an order is still pending with no exchange order id, the message reads Not confirmed yet: the exchange has not confirmed N orders, HapieCoin sends nothing again by itself, sync again in a minute. Before, it read Synced whatever came back",
     "evidence": "ADR-176 (27 Dec 2026): apps/web/src/components/trading/RetryDialog.tsx, apps/web/src/lib/strategy/unconfirmed.ts (syncMessage), apps/web/src/components/trading/PaperPanel.tsx (the Sync button); tests: web RetryDialog.test.tsx HC-TR-354, web lib/strategy/unconfirmed.test.ts HC-TR-354, web trading-live.test.tsx HC-TR-354",
     "test": "unit (web)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A read-only check of Delta Exchange India's testnet that cannot place an order or reach the production exchange",
+    "how": "A development command, run by the owner with the owner's own testnet key typed at a prompt that does not echo, asks the testnet how its order-history call answers and writes a report with no key in it. Every request goes through a transport that refuses any method but GET, a GET with a body, and any host but the testnet's; the host is fixed in the code, and a redirect is an error, never followed. A malformed key is refused before anything is sent. The owner's run of 27 Dec 2026 showed that the lookup of an order whose answer was lost finds a filled order on the testnet",
+    "evidence": "ADR-177, GAPS #210 a (27 Dec 2026): packages/venues/src/delta/read-only.ts (readOnlyTestnetFetch), packages/venues/scripts/check-delta-order-history.ts and delta-history-check.ts (pnpm --filter @hapiecoin/venues check:delta-history), docs/research/delta-order-history-check.md; tests: venues read-only.test.ts and history-check.test.ts HC-TR-355 (the check against a stand-in exchange, no network). The command file itself (the prompt) runs under no test",
+    "test": "unit (venues)"
   }
 ]
