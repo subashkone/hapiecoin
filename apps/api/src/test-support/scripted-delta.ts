@@ -63,6 +63,8 @@ export class ScriptedDelta {
   private readonly refusals = new Map<number, string>();
   private readonly dropped = new Set<number>();
   private readonly orders = new Map<number, WireOrder>();
+  /** When the exchange created each order, in microseconds (the unit of the order history's `start_time`). */
+  private readonly createdAt = new Map<number, number>();
   private readonly fillPages = new Map<string, { result: unknown[]; after: string | null }>();
   private nextOrderId = 5001;
   /** The positions and balances the exchange reports, as Delta spells them. */
@@ -161,6 +163,18 @@ export class ScriptedDelta {
       const states = (at.searchParams.get("states") ?? "").split(",");
       return ok([...this.orders.values()].filter((o) => ids.includes(o.product_id) && states.includes(o.state)));
     }
+    if (method === "GET" && path === "/v2/orders/history") {
+      // Delta's "closed and cancelled orders" (ADR-176): by product, from `start_time` (microseconds) on, a page at a time.
+      // Delta's page names the call and these parameters. It does NOT state what this script assumes beyond them: that
+      // `start_time` filters on the order's creation, that rows come newest first, the page size when none is asked for,
+      // the form of the cursor, or that a row has the shape of an open order, client order id included (GAPS #210 a)
+      const ids = (at.searchParams.get("product_ids") ?? "").split(",").map(Number);
+      const start = Number(at.searchParams.get("start_time") ?? "0");
+      const size = Number(at.searchParams.get("page_size") ?? "50");
+      const from = Number(at.searchParams.get("after") ?? "0");
+      const all = [...this.orders.values()].filter((o) => ids.includes(o.product_id) && (o.state === "closed" || o.state === "cancelled") && (this.createdAt.get(o.id) ?? 0) >= start).reverse();
+      return ok(all.slice(from, from + size), { after: from + size < all.length ? String(from + size) : null });
+    }
     if (method === "GET" && path.startsWith("/v2/orders/")) {
       const o = this.orders.get(Number(path.slice("/v2/orders/".length)));
       return o ? ok(o) : refuse(404, "open_order_not_found");
@@ -182,6 +196,7 @@ export class ScriptedDelta {
       const filled = crosses;
       const order: WireOrder = { id: this.nextOrderId++, client_order_id: String(b["client_order_id"]), product_id: productId, side, size, unfilled_size: filled ? 0 : size, state: filled ? "closed" : "open", average_fill_price: filled ? price : null, limit_price: limit };
       this.orders.set(order.id, order);
+      this.createdAt.set(order.id, Date.now() * 1000);
       return lost ? Promise.reject(new Error("socket hang up")) : ok(order);
     }
     if (method === "DELETE" && path === "/v2/orders") {

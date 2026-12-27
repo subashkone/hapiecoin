@@ -1,6 +1,10 @@
 "use client";
 // Retry refused entry orders (HC-TR-085; the typed word ADR-078 / HC-TR-186): the card's one-click retry becomes a
 // small dialog that names the refused legs and asks for the word, because a retry sends real orders again.
+// HC-TR-354 (ADR-176): the dialog says what is true of the orders it lists. They were refused (by the exchange, or by
+// HapieCoin before anything was sent), cancelled (by the exchange or from the card), or their answer was lost and a
+// sync did not find them on the exchange. While that last is unknown the order stays pending and is not here. The
+// exchange is not promised to refuse a second order under the same client order id.
 import type { Strategy } from "@hapiecoin/schema";
 import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@hapiecoin/ui";
 import { useEffect, useState } from "react";
@@ -23,8 +27,8 @@ export function RetryDialog({ strategy, open, onOpenChange, busy, brokerName, on
       <DialogContent size="sm" data-testid="retry-dialog">
         <DialogHeader>
           <DialogTitle>Retry failed orders</DialogTitle>
-          <DialogDescription>
-            Re-send {failed.length} refused entry {failed.length === 1 ? "order" : "orders"} on {brokerName}. The exchange treats them as the same orders, so nothing is placed twice.
+          <DialogDescription data-testid="retry-what">
+            Send {failed.length} entry {failed.length === 1 ? "order" : "orders"} again on {brokerName}. {failed.length === 1 ? "It was" : "Each was"} refused or cancelled, or a sync did not find it on the exchange. An order still waiting for the exchange's answer is not sent again.
           </DialogDescription>
         </DialogHeader>
         <DialogBody>

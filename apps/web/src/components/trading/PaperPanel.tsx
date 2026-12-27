@@ -20,6 +20,7 @@ import { RestingOrderDialog, type RestingMode } from "./RestingOrderDialog";
 import { NetPositionsPanel } from "./NetPositionsPanel";
 import { ReconcileDialog, driftTitle } from "./ReconcileDialog";
 import { type DriftRow, driftFor, isSettling } from "@/lib/strategy/drift";
+import { syncMessage } from "@/lib/strategy/unconfirmed";
 import { fmtMoney } from "@/lib/money";
 import { useUiStore } from "@/lib/store";
 import { dataOnly } from "@/lib/venue";
@@ -613,7 +614,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
                       </>
                     ) : (
                       <>
-                        {s.orders.some((o) => o.state === "pending") ? <Button size="sm" variant="outline" loading={sync.isPending} onClick={() => sync.mutate(s.id, { onSuccess: () => toast("Synced", { description: "Order states refreshed from the exchange" }) })} data-testid="card-sync">Sync</Button> : null}
+                        {s.orders.some((o) => o.state === "pending") ? <Button size="sm" variant="outline" loading={sync.isPending} onClick={() => sync.mutate(s.id, { onSuccess: (after) => { const said = syncMessage(after); toast(said.title, { description: said.description }); } })} data-testid="card-sync">Sync</Button> : null}
                         {drift.get(s.id) ? <Button size="sm" variant="destructive" loading={reconcilePending === s.id} onClick={() => { setReconcilePending(s.id); void wallet.refetch().then((ok) => { setReconcilePending(null); if (ok) setReconcileId(s.id); }); }} title="Re-reads the exchange first, then books the lots it no longer holds as closed · no orders are sent" data-testid="card-reconcile">Reconcile</Button> : null}
                         <Button size="sm" variant="outline" className="text-loss" disabled={open.length === 0} onClick={() => openDetails(s.id)} title="Square off from Details" data-testid="card-sqall">Square off all</Button>
                       </>

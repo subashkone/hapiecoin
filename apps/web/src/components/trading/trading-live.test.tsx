@@ -1072,3 +1072,21 @@ describe("HC-TR-189 / HC-TR-190 the server's figure decides the Mindful pause (A
     await waitFor(() => expect(screen.queryByTestId("adjust-confirm")).toBeNull());
   });
 });
+
+describe("HC-TR-354 the Sync message on the Live tab (ADR-176)", () => {
+  it("HC-TR-354 a sync that leaves an order unconfirmed says so, and does not say Synced", async () => {
+    connect();
+    const at = "2026-09-08T10:00:00Z";
+    mine().push(strat(1, { status: "live", tradingMode: "live", orderBatchId: "web-seed", orders: [{ id: "ord_1", legId: "leg_1", purpose: "entry", batchId: "web-seed", orderType: "market", limitPrice: null, clientOrderId: "hc-leg_1-1", venueOrderId: null, symbol: CALL.symbol, side: "buy", size: 10, state: "pending", fillPrice: null, error: "Order may not have reached Delta (timed out); reconcile before retrying", attempts: 1, createdAt: at, updatedAt: at }] }));
+    useUiStore.setState({ workspaceTab: "live" });
+    renderWithProviders(<Workspace />);
+    act(() => FakeSocket.last().open());
+    const u = userEvent.setup();
+    await waitFor(() => expect(within(panel()).getByTestId("live-card")).toBeTruthy());
+    // the mock answers the strategy as it is: the order is still pending with no exchange order id
+    await u.click(within(panel()).getByTestId("card-sync"));
+    await waitFor(() => expect(screen.getByText("Not confirmed yet")).toBeTruthy());
+    expect(screen.getByText("The exchange has not confirmed 1 order. HapieCoin sends nothing again by itself; sync again in a minute")).toBeTruthy();
+    expect(screen.queryByText("Synced")).toBeNull();
+  });
+});

@@ -6,9 +6,9 @@
  * Routes call these; nothing here is reachable without a signed-in user's own vault credential.
  */
 import { type LivePreview, type LivePreviewLeg, type MindfulPreview, type StrategyOrder, toDecimal, isLiveConfirm } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, type DeltaCredentials, type PlaceOrderResult, VENUE_REGISTRY, contractsFor, defaultLotSizes, futuresMarginUsd, getVenue, getVenueCore, marginThresholdMissing, roundToTick, shortOptionMarginUsd, type VenueOrder } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, type DeltaCredentials, type DeltaTradingClient, type FindOrderResult, type PlaceOrderResult, VENUE_REGISTRY, contractsFor, defaultLotSizes, futuresMarginUsd, getVenue, getVenueCore, marginThresholdMissing, roundToTick, shortOptionMarginUsd, type VenueOrder } from "@hapiecoin/venues";
 import type { Venue } from "@hapiecoin/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { brokerCredentials, brokers, type strategies, strategyLegs, strategyOrders, userSettings, users } from "../db/schema.js";
 import type { SessionUser } from "../security/context.js";
 import { resealRow } from "../credentials-reseal.js";
@@ -355,10 +355,12 @@ async function nextAttempt(deps: AppDeps, legId: string): Promise<number> {
 
 async function recordOrder(deps: AppDeps, strategy: StrategyRow, leg: LegRow, batchId: string, purpose: "entry" | "exit" | "adjustment", clientOrderId: string, plan: LivePreviewLeg, venue: { id: number; fill: string | null } | null, state: OrderRow["state"], error: string | null, attempts = 1, orderType: "market" | "limit" = "market", limitPrice: string | null = null): Promise<void> {
   const product = plan.contracts === null ? null : await Promise.resolve().then(() => deps.tradingFor(strategy.venue).getProduct(leg.symbol)).catch(() => null);
+  // both instants are this host's clock, the one the wait of ADR-176 is measured on, not the database's
+  const at = new Date();
   await deps.db
     .insert(strategyOrders)
-    .values({ id: newId("ord"), strategyId: strategy.id, legId: leg.id, batchId, purpose, orderType, limitPrice, clientOrderId, venueOrderId: venue ? String(venue.id) : null, productId: product?.id ?? 0, symbol: leg.symbol, side: leg.side, size: plan.contracts ?? 0, state, fillPrice: venue?.fill ?? null, error, attempts })
-    .onConflictDoUpdate({ target: strategyOrders.clientOrderId, set: { venueOrderId: venue ? String(venue.id) : null, state, fillPrice: venue?.fill ?? null, error, attempts, orderType, limitPrice, updatedAt: new Date() } });
+    .values({ id: newId("ord"), strategyId: strategy.id, legId: leg.id, batchId, purpose, orderType, limitPrice, clientOrderId, venueOrderId: venue ? String(venue.id) : null, productId: product?.id ?? 0, symbol: leg.symbol, side: leg.side, size: plan.contracts ?? 0, state, fillPrice: venue?.fill ?? null, error, attempts, createdAt: at, updatedAt: at })
+    .onConflictDoUpdate({ target: strategyOrders.clientOrderId, set: { venueOrderId: venue ? String(venue.id) : null, state, fillPrice: venue?.fill ?? null, error, attempts, orderType, limitPrice, updatedAt: at } });
 }
 
 async function applyEntryResult(deps: AppDeps, strategy: StrategyRow, leg: LegRow, batchId: string, purpose: "entry" | "adjustment", clientOrderId: string, plan: LivePreviewLeg, result: PlaceOrderResult, out: PlacementOutcome, attempts: number, orderType: "market" | "limit" = "market", limitPrice: string | null = null): Promise<void> {
@@ -573,6 +575,35 @@ export async function repriceResting(deps: AppDeps, creds: DeltaCredentials, str
   throw errors.conflict(result.message);
 }
 
+/** How far before an order was first sent the closed orders are read from, when its answer was lost (ADR-176): room for two clocks that disagree. */
+export const LOST_ANSWER_LOOKBACK_MS = 10 * 60_000;
+
+/**
+ * An order stored with no exchange id (its answer was lost), looked up by its client order id among the exchange's
+ * open orders and then its closed ones (ADR-176, GAPS #209). The closed orders are read from before the order's row
+ * was first written, so every send under this client order id is covered, a Retry's included.
+ */
+async function findLostOrder(client: DeltaTradingClient, creds: DeltaCredentials, o: OrderRow): Promise<FindOrderResult> {
+  let productId = o.productId;
+  if (!productId) {
+    // 0 when the product lookup failed as the row was written: without the product nothing can be said about the order
+    const product = await client.getProduct(o.symbol).catch(() => null);
+    if (!product) return { status: "unreadable", reason: `${o.symbol} could not be looked up on the exchange` };
+    productId = product.id;
+  }
+  return client.findOrder(creds, { productId, clientOrderId: o.clientOrderId, since: o.createdAt.getTime() - LOST_ANSWER_LOOKBACK_MS });
+}
+
+/** The message of an order whose answer was lost, once the exchange has answered that it lists no such order (ADR-176). */
+export const LOST_AND_ABSENT = "the answer was lost and the exchange lists no such order";
+
+/**
+ * Reconcile the strategy's pending orders with the venue. An order with no exchange id is called failed only when the
+ * exchange answered, lists it neither open nor closed, and its last send is `lostAnswerGraceMs` old (ADR-176); when
+ * the exchange cannot be read, or it is too early to believe "not listed", the row is left as it is, pending, so
+ * nothing sends it again. A CANCELLED order found under its client order id is held to the same wait: it may be an
+ * earlier order under that id (a limit that was cancelled and then sent again), with the one just sent not listed yet.
+ */
 export async function syncOrders(deps: AppDeps, creds: DeltaCredentials, strategy: StrategyRow): Promise<{ updated: number; exitFills: SyncedExitFill[] }> {
   const pending = (await ordersOf(deps, strategy.id)).filter((o) => o.state === "pending");
   let updated = 0;
@@ -580,14 +611,32 @@ export async function syncOrders(deps: AppDeps, creds: DeltaCredentials, strateg
   const now = new Date();
   const client = deps.tradingFor(strategy.venue); // ADR-070
   for (const o of pending) {
-    let venue = o.venueOrderId ? await client.getOrder(creds, Number(o.venueOrderId)) : null;
-    if (!venue && o.productId) venue = (await client.listOpenOrders(creds, [o.productId])).find((v) => v.clientOrderId === o.clientOrderId) ?? null;
-    if (!venue) {
-      if (!o.venueOrderId) {
-        await deps.db.update(strategyOrders).set({ state: "failed", error: o.error ?? "not found on the exchange", updatedAt: now }).where(eq(strategyOrders.id, o.id));
-        updated += 1;
+    let venue: VenueOrder | null;
+    if (o.venueOrderId) {
+      venue = await client.getOrder(creds, Number(o.venueOrderId));
+      if (!venue && o.productId) venue = (await client.listOpenOrders(creds, [o.productId])).find((v) => v.clientOrderId === o.clientOrderId) ?? null;
+      if (!venue) continue;
+    } else {
+      const looked = await findLostOrder(client, creds, o);
+      if (looked.status === "unreadable") {
+        deps.logger.warn({ strategyId: strategy.id, orderId: o.id, symbol: o.symbol, reason: looked.reason }, "order sync: an order whose answer was lost could not be confirmed; left pending");
+        continue;
       }
-      continue;
+      if (looked.status === "absent" || looked.order.state === "cancelled") {
+        // an order the exchange is still working on, or one its history does not show yet, is not listed either; and a
+        // cancelled order under this id may be an earlier one. Neither is believed until the last send is old enough
+        if (now.getTime() - o.updatedAt.getTime() < deps.config.trading.lostAnswerGraceMs) continue;
+        // only the row as it was read: one a Retry has moved in between is not written over
+        const verdict = looked.status === "absent" ? { state: "failed" as const, error: LOST_AND_ABSENT } : { state: "cancelled" as const, venueOrderId: String(looked.order.id), error: "cancelled on the exchange" };
+        const claimed = await deps.db
+          .update(strategyOrders)
+          .set({ ...verdict, updatedAt: now })
+          .where(and(eq(strategyOrders.id, o.id), eq(strategyOrders.state, "pending"), isNull(strategyOrders.venueOrderId), eq(strategyOrders.attempts, o.attempts)))
+          .returning({ id: strategyOrders.id });
+        updated += claimed.length;
+        continue;
+      }
+      venue = looked.order;
     }
     if (venue.state === "closed" && venue.averageFillPrice !== null) {
       await deps.db.update(strategyOrders).set({ state: o.purpose === "exit" ? "closed" : "filled", venueOrderId: String(venue.id), fillPrice: venue.averageFillPrice, error: null, updatedAt: now }).where(eq(strategyOrders.id, o.id));
