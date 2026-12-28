@@ -13,7 +13,7 @@
  *                  "User-Agent": "hapiecoin-api", "Content-Type": "application/json" }
  * Delta rejects signatures whose timestamp is older than 5 s, so the clock is injectable but must be real in production.
  */
-import { signDeltaRequest } from "@hapiecoin/venues";
+import { networkWithoutRedirects, signDeltaRequest } from "@hapiecoin/venues";
 export { signDeltaRequest };
 
 export type DeltaCredentialErrorCode =
@@ -64,7 +64,8 @@ export class DeltaPrivateClientImpl implements DeltaPrivateClient {
       throw new Error("trading safety: the live Delta private client must not be used when NODE_ENV=test");
     }
     this.baseUrl = opts.baseUrl;
-    this.fetch = opts.fetch ?? ((url, init) => globalThis.fetch(url, init));
+    // ADR-178 (HC-TR-357): the network of the clients that sign with a trader's key, on which a redirect is an error; the key never follows one
+    this.fetch = opts.fetch ?? networkWithoutRedirects;
     this.now = opts.now ?? (() => Math.floor(Date.now() / 1000));
     this.timeoutMs = opts.timeoutMs ?? 5000;
   }

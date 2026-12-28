@@ -37,10 +37,11 @@ A history row carries, among others: `id`, `client_order_id`, `product_id`, `pro
 ## What follows for the client
 
 - **Nothing in the order path was changed by this check.**
-- **A full last page has no cursor.** The client calls a history page of a hundred rows with no cursor unreadable (`findOrder`, a rule added in the review of ADR-176 for the case that Delta drops the cursor while rows remain). The testnet gave a cursor whenever rows remained and none on a full last page. So that rule guards against something not seen, and it would hold a lost order pending on an account whose closed orders for the product, since the order, number an exact hundred. Whether to drop the rule is open (GAPS #210 b).
+- **A full last page has no cursor.** The client calls a history page of a hundred rows with no cursor unreadable (`findOrder`, a rule added in the review of ADR-176 for the case that Delta drops the cursor while rows remain). The testnet gave a cursor whenever rows remained and none on a full last page. So that rule guards against something not seen, and it would hold a lost order pending on an account whose closed orders for the product, since the order, number an exact hundred. Answered by ADR-178 (27 Dec 2026): such a page is now read a second time at 99 rows a page, where exactly a hundred rows end on a short page; only a second read that still cannot tell is unreadable.
 
 ## What the check could not show
 
+- **Whether the history is served only to a depth, and whether a page of 99 rows is honoured.** The account held thirty closed orders, and the pages asked for were of one row and of five. The second read of ADR-178 rests on both (GAPS #210 a).
 - **How soon after a fill the history lists the order.** The order looked up was three months old. The one-minute wait of ADR-176 stands on judgement, not on a measurement.
 - **Whether Delta refuses a second order under a client order id it has already filled.** That needs an order.
 - **How a cancelled order is listed.** Every row read was `closed`. Whether one of them was a cancelled order listed as `closed` cannot be told from this run: its report did not record a row's `cancellation_reason` or a missing fill price. The tool now records both, and how many closed rows have an unfilled size. The rule "of two orders under one id, the one that is not cancelled counts" reads the state.

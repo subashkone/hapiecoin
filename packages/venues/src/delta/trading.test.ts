@@ -400,16 +400,14 @@ describe("HC-TR-353 an order whose answer was lost is looked up among the open o
     expect(only.f.calls).toHaveLength(3);
   });
 
-  it("HC-TR-353 a full page with no cursor is not taken for the last one: unreadable, never absent", async () => {
+  it("HC-TR-353 a page one row short of full, with no cursor, is the end; the order itself on a full page is found all the same", async () => {
     const full = Array.from({ length: 100 }, (_, i) => closed(1000 + i, `hc-other-${i}`));
-    const { c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: full } }));
-    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
-    // one row short of a full page, with no cursor, is the end
     const short = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: full.slice(1) } }));
     expect(await find(short.c)).toEqual({ status: "absent" });
-    // the order itself on a full page is found all the same
+    expect(short.f.calls).toHaveLength(2); // a short page asks for no second read
     const there = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [...full.slice(1), closed(1100, LOST)] } }));
     expect(await find(there.c)).toMatchObject({ status: "found", order: { id: 1100 } });
+    expect(there.f.calls).toHaveLength(2);
   });
 
   it("HC-TR-353 an empty cursor ends the read like a missing one", async () => {
@@ -418,10 +416,10 @@ describe("HC-TR-353 an order whose answer was lost is looked up among the open o
     expect(f.calls).toHaveLength(2);
   });
 
-  it("HC-TR-353 a history that does not end within the page cap is unreadable, and no page past the cap is asked for", async () => {
+  it("HC-TR-353 a history that does not end within the page cap is unreadable, the reason says how far it was read, and no page past the cap is asked for", async () => {
     let page = 0;
     const { f, c } = client((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [closed(800 + page, "hc-other-1")], meta: { after: `p${(page += 1)}` } } }));
-    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange holds more than 1000 closed orders for this product since the order was sent" });
+    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders for this product did not end within 10 pages of 100" });
     expect(ORDER_HISTORY_PAGE_CAP).toBe(10);
     expect(f.calls.filter((x) => x.url.pathname === "/v2/orders/history")).toHaveLength(10);
     expect(f.calls.at(-1)!.url.searchParams.get("after")).toBe("p9");
@@ -451,5 +449,105 @@ describe("HC-TR-353 an order whose answer was lost is looked up among the open o
     expect(await fake.findOrder(CREDS, again)).toMatchObject({ status: "found", order: { state: "cancelled" } });
     await fake.placeOrder(CREDS, { productId: 27, size: 1, side: "buy", clientOrderId: again.clientOrderId });
     expect(await fake.findOrder(CREDS, again)).toMatchObject({ status: "found", order: { state: "closed", averageFillPrice: "520" } });
+  });
+});
+
+describe("HC-TR-356 a full page with no cursor is read again at another page size before the history is called ended (ADR-178)", () => {
+  const LOST = "hc-leg9-1";
+  const SINCE = 1_700_000_000_000;
+  const closed = (id: number, clientOrderId: string) => ({ ...ORDER, id, client_order_id: clientOrderId });
+  const others = (n: number) => Array.from({ length: n }, (_, i) => closed(1000 + i, `hc-other-${i}`));
+  /**
+   * A stand-in that pages the way the testnet did (27 Dec 2026): `page_size` rows a page, a cursor while rows remain,
+   * none on the last page, a full one included. `rows` may depend on the page size asked for, to stand for a history
+   * that changed between two reads.
+   */
+  const paging = (rows: (size: number) => unknown[]) => {
+    const f = fakeFetch((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      const size = Number(url.searchParams.get("page_size"));
+      const from = Number(url.searchParams.get("after") ?? "0");
+      const all = rows(size);
+      return { body: { success: true, result: all.slice(from, from + size), meta: { after: from + size < all.length ? String(from + size) : null } } };
+    });
+    return { f, c: new DeltaTradingClientImpl({ baseUrl: BASE, fetch: f.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 }) };
+  };
+  const find = (c: DeltaTradingClientImpl) => c.findOrder(CREDS, { productId: 27, clientOrderId: LOST, since: SINCE });
+  const asked = (f: ReturnType<typeof fakeFetch>) => f.calls.filter((x) => x.url.pathname === "/v2/orders/history").map((x) => `${x.url.searchParams.get("page_size")}@${x.url.searchParams.get("after") ?? "start"}`);
+
+  it("HC-TR-356 exactly a hundred closed orders and no cursor: the history is read again at 99 a page, ends on a short page, and the order is absent", async () => {
+    const { f, c } = paging(() => others(100));
+    expect(await find(c)).toEqual({ status: "absent" });
+    expect(asked(f)).toEqual(["100@start", "99@start", "99@99"]);
+    // the second read is the same request but for its page size, signed like the first
+    const second = f.calls[2]!;
+    expect(`${second.url.pathname}${second.url.search}`).toBe("/v2/orders/history?product_ids=27&start_time=1700000000000000&page_size=99");
+    expect(second.init.headers["signature"]).toBe(createHmac("sha256", "secret-1").update("GET1700000000/v2/orders/history?product_ids=27&start_time=1700000000000000&page_size=99").digest("hex"));
+  });
+
+  it("HC-TR-356 exactly two hundred: the first read follows its cursor to a full last page, and only then is the history read again", async () => {
+    const { f, c } = paging(() => others(200));
+    expect(await find(c)).toEqual({ status: "absent" });
+    expect(asked(f)).toEqual(["100@start", "100@100", "99@start", "99@99", "99@198"]);
+  });
+
+  it("HC-TR-356 exactly a thousand, the most the first read reaches: the second read has the eleven pages it takes to end", async () => {
+    const { f, c } = paging(() => others(1000));
+    expect(await find(c)).toEqual({ status: "absent" });
+    expect(asked(f).filter((x) => x.startsWith("100@"))).toHaveLength(10);
+    expect(asked(f).filter((x) => x.startsWith("99@"))).toHaveLength(11);
+    expect(asked(f).at(-1)).toBe("99@990");
+    // one more row than that and the first read does not reach an end at all: unreadable, as before, with no second read
+    const more = paging(() => others(1001));
+    expect(await find(more.c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders for this product did not end within 10 pages of 100" });
+    expect(asked(more.f)).toHaveLength(10);
+  });
+
+  it("HC-TR-356 a cancelled order among exactly a hundred is the answer once the second read reached the end; one that is not cancelled, listed by then, wins over it", async () => {
+    const cancelledOne = { ...closed(711, LOST), state: "cancelled", unfilled_size: 10, average_fill_price: null };
+    const only = paging(() => [...others(99), cancelledOne]);
+    expect(await find(only.c)).toMatchObject({ status: "found", order: { id: 711, state: "cancelled" } });
+    expect(asked(only.f)).toEqual(["100@start", "99@start", "99@99"]);
+    // the history gained the filled order between the two reads: the second read is believed, and it is found
+    const grown = paging((size) => (size === 100 ? [...others(99), cancelledOne] : [closed(713, LOST), ...others(99), cancelledOne]));
+    expect(await find(grown.c)).toMatchObject({ status: "found", order: { id: 713, state: "closed" } });
+    expect(asked(grown.f)).toEqual(["100@start", "99@start"]);
+  });
+
+  it("HC-TR-356 a second read that is full with no cursor too is unreadable, never absent, and no third read is made", async () => {
+    // an exchange that drops its cursor while rows remain: whatever is asked for comes back full, with no cursor
+    const f = fakeFetch((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: others(Number(url.searchParams.get("page_size"))) } }));
+    const c = new DeltaTradingClientImpl({ baseUrl: BASE, fetch: f.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 });
+    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read to their end" });
+    expect(asked(f)).toEqual(["100@start", "99@start"]);
+    // so too when a cancelled match was seen on the way: it is not an answer while the end is not certain
+    const cancelledOne = { ...closed(711, LOST), state: "cancelled", unfilled_size: 10, average_fill_price: null };
+    const g = fakeFetch((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: [cancelledOne, ...others(Number(url.searchParams.get("page_size")) - 1)] } }));
+    const d = new DeltaTradingClientImpl({ baseUrl: BASE, fetch: g.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 });
+    expect(await find(d)).toMatchObject({ status: "unreadable" });
+    // an exchange that does not honour the page size asked for: a hundred rows for a page of 99, with no cursor, is
+    // more than a full page and not an end either
+    const h = fakeFetch((url) => (url.pathname === "/v2/orders" ? { body: { success: true, result: [] } } : { body: { success: true, result: others(100) } }));
+    const e = new DeltaTradingClientImpl({ baseUrl: BASE, fetch: h.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 });
+    expect(await find(e)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read to their end" });
+    expect(asked(h)).toEqual(["100@start", "99@start"]);
+  });
+
+  it("HC-TR-356 a second read that fails is unreadable, and one that does not end within its eleven pages says how far it was read", async () => {
+    const failing = fakeFetch((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      return url.searchParams.get("page_size") === "100" ? { body: { success: true, result: others(100) } } : { status: 503, text: "" };
+    });
+    const c = new DeltaTradingClientImpl({ baseUrl: BASE, fetch: failing.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 });
+    expect(await find(c)).toEqual({ status: "unreadable", reason: "the exchange's closed orders could not be read" });
+    expect(asked(failing)).toEqual(["100@start", "99@start"]); // it is the second read that failed
+    let page = 0;
+    const endless = fakeFetch((url) => {
+      if (url.pathname === "/v2/orders") return { body: { success: true, result: [] } };
+      return url.searchParams.get("page_size") === "100" ? { body: { success: true, result: others(100) } } : { body: { success: true, result: [closed(800, "hc-other-1")], meta: { after: `p${(page += 1)}` } } };
+    });
+    const d = new DeltaTradingClientImpl({ baseUrl: BASE, fetch: endless.impl, nodeEnv: "test", now: () => 1_700_000_000, minIntervalMs: 0 });
+    expect(await find(d)).toEqual({ status: "unreadable", reason: "the exchange's closed orders for this product did not end within 11 pages of 99" });
+    expect(asked(endless).filter((x) => x.startsWith("99@"))).toHaveLength(11);
   });
 });

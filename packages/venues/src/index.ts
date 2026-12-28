@@ -148,7 +148,7 @@ export {
   toSchemaQuote,
 } from "./schema-adapter.js";
 
-export { DeltaTradingClientImpl, FakeDeltaTradingClient, ORDER_HISTORY_PAGE_CAP, contractsFor, describeOrderError, fillInstant, futuresMarginUsd, marginThresholdMissing, roundToTick, shortOptionMarginUsd, signDeltaRequest } from "./delta/trading.js";
+export { DeltaTradingClientImpl, FakeDeltaTradingClient, ORDER_HISTORY_PAGE_CAP, contractsFor, describeOrderError, fillInstant, futuresMarginUsd, marginThresholdMissing, networkWithoutRedirects, roundToTick, shortOptionMarginUsd, signDeltaRequest } from "./delta/trading.js";
 export type {
   DeltaCredentials,
   DeltaTradingClient,

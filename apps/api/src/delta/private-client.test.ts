@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DeltaPrivateClientImpl,
   FakeDeltaPrivateClient,
@@ -26,6 +26,8 @@ function fakeFetch(
     });
   };
 }
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("HC-SH-034 Delta private client signing", () => {
   it("signs method + timestamp + path + query + body with HMAC-SHA256 hex and sets the three headers", () => {
@@ -139,6 +141,23 @@ describe("HC-SH-034 Delta private client signing", () => {
     expect(new DeltaPrivateClientImpl({ baseUrl: "https://d", nodeEnv: "development" })).toBeInstanceOf(
       DeltaPrivateClientImpl,
     );
+  });
+
+  it("HC-TR-357 by default the signed request goes out with redirects refused, and a refused redirect reads as Delta not reached (ADR-178)", async () => {
+    const seen: { url: unknown; init: { redirect?: unknown; headers?: Record<string, string> } }[] = [];
+    vi.stubGlobal("fetch", (url: unknown, init: { redirect?: unknown; headers?: Record<string, string> }) => {
+      seen.push({ url, init });
+      return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify({ success: true, result: [] })) });
+    });
+    const client = new DeltaPrivateClientImpl({ baseUrl: "https://d", nodeEnv: "development" });
+    expect(await client.verifyCredentials(CREDS)).toEqual({ ok: true, balances: [] });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("https://d/v2/wallet/balances");
+    expect(seen[0]!.init.redirect).toBe("error");
+    expect(seen[0]!.init.headers?.["api-key"]).toBe(CREDS.apiKey);
+    // what Node's fetch throws when it meets a redirect it must not follow
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("fetch failed", { cause: new Error("unexpected redirect") })));
+    expect(await new DeltaPrivateClientImpl({ baseUrl: "https://d", nodeEnv: "development" }).verifyCredentials(CREDS)).toEqual({ ok: false, code: "delta_unavailable", message: "Could not reach Delta Exchange (network error)" });
   });
 
   it("describes every code in plain language", () => {

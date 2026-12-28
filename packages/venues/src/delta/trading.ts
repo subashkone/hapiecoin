@@ -73,6 +73,28 @@ export type TradingFetch = (
   init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal },
 ) => Promise<{ status: number; text(): Promise<string> }>;
 
+/** What Node's fetch throws for a redirect it was told not to follow: a TypeError whose cause names the redirect. */
+function refusedRedirect(e: unknown): boolean {
+  const cause = e instanceof TypeError ? (e as { cause?: unknown }).cause : null;
+  return cause instanceof Error && /redirect/i.test(cause.message);
+}
+
+/**
+ * The network of the two clients that sign with a trader's Delta key (ADR-178, HC-TR-357): a redirect is an error and is never followed. A request
+ * signed with a trader's key goes to the configured address and nowhere else; followed, its key and signature headers
+ * would go to the address the answer names, and a POST would be sent there again. The reads that carry no key (a
+ * product, a ticker) are held to the same rule, because a product read sets the contract size and tick of an order.
+ * A refused redirect is named in plain words; every other failure is passed on as it came.
+ */
+export const networkWithoutRedirects: TradingFetch = async (url, init) => {
+  try {
+    return await globalThis.fetch(url, { ...init, redirect: "error" });
+  } catch (e) {
+    if (refusedRedirect(e)) throw new Error("the exchange answered with a redirect, which is never followed", { cause: e });
+    throw e;
+  }
+};
+
 export interface DeltaCredentials {
   apiKey: string;
   apiSecret: string;
@@ -311,9 +333,16 @@ export interface FindOrderInput {
  */
 export type FindOrderResult = { status: "found"; order: VenueOrder } | { status: "absent" } | { status: "unreadable"; reason: string };
 
-/** Pages of closed orders one lookup reads before it gives up (100 orders a page). */
+/** Pages of closed orders the first read of the history asks for before it gives up (100 orders a page). */
 export const ORDER_HISTORY_PAGE_CAP = 10;
 const ORDER_HISTORY_PAGE_SIZE = 100;
+/**
+ * The second read (ADR-178): 99 rows a page. A history of exactly a hundred rows, or any multiple of a hundred up to
+ * the thousand the first read reaches, ends on a full page at 100 a page and on a short one at 99 (the first count
+ * that ends on a full page at both sizes is 9,900). Eleven pages, so that exactly a thousand rows end within it.
+ */
+const ORDER_HISTORY_CHECK_PAGE_SIZE = 99;
+const ORDER_HISTORY_CHECK_PAGE_CAP = 11;
 
 export type PlaceOrderResult =
   | { ok: true; order: VenueOrder }
@@ -449,7 +478,7 @@ export class DeltaTradingClientImpl implements DeltaTradingClient {
       throw new Error("trading safety: the live Delta trading client must not be used when NODE_ENV=test");
     }
     this.baseUrl = opts.baseUrl.replace(/\/+$/, "");
-    this.fetchImpl = opts.fetch ?? ((url, init) => globalThis.fetch(url, init));
+    this.fetchImpl = opts.fetch ?? networkWithoutRedirects;
     this.now = opts.now ?? (() => Math.floor(Date.now() / 1000));
     this.timeoutMs = opts.timeoutMs ?? 5000;
     this.minIntervalMs = opts.minIntervalMs ?? 100;
@@ -562,17 +591,39 @@ export class DeltaTradingClientImpl implements DeltaTradingClient {
    *
    * One client order id can name two orders: a limit that was cancelled and the same order sent again by Retry. So a
    * cancelled match does not end the read; an order that is not cancelled, on any page, wins over it.
+   *
+   * ADR-178 (GAPS #210 b): a history whose last page is full and has no cursor is read a second time at another page
+   * size before it is called ended; if that read cannot tell either, the answer is unreadable, never absent.
    */
   async findOrder(creds: DeltaCredentials, input: FindOrderInput): Promise<FindOrderResult> {
     const open = await this.openOrders(creds, [input.productId]);
     if (open === null) return { status: "unreadable", reason: "the exchange's open orders could not be read" };
     const resting = open.find((o) => o.clientOrderId === input.clientOrderId);
     if (resting) return { status: "found", order: resting };
+    const first = await this.readHistory(creds, input, ORDER_HISTORY_PAGE_SIZE, ORDER_HISTORY_PAGE_CAP);
+    if (first !== "unsure") return first;
+    const second = await this.readHistory(creds, input, ORDER_HISTORY_CHECK_PAGE_SIZE, ORDER_HISTORY_CHECK_PAGE_CAP);
+    return second === "unsure" ? { status: "unreadable", reason: "the exchange's closed orders could not be read to their end" } : second;
+  }
+
+  /**
+   * One read of the closed orders from `since` on, `pageSize` rows a page, to the end. The end is certain on a page
+   * that is not full and carries no cursor. A FULL page with no cursor is `unsure` (ADR-178): on the testnet a full
+   * last page had no cursor (27 Dec 2026, ADR-177), so it is most likely the end, but an exchange that dropped its
+   * cursor while rows remain would look the same, and taking that for the end would call a filled order absent. The
+   * caller reads again at a page size on which the same history ends on a short page.
+   *
+   * What two reads do not tell apart from a true end: an exchange that serves only the newest N orders of a query, N
+   * a multiple of a hundred. Then an order older than those N reads as absent. Whether Delta's history has such a
+   * depth was not seen (GAPS #210 a); the lookup starts ten minutes before the order, so it would take more than N
+   * closed orders on one product in that time.
+   */
+  private async readHistory(creds: DeltaCredentials, input: FindOrderInput, pageSize: number, pageCap: number): Promise<FindOrderResult | "unsure"> {
     const unreadable: FindOrderResult = { status: "unreadable", reason: "the exchange's closed orders could not be read" };
     let cancelled: VenueOrder | null = null;
     let after: string | null = null;
-    for (let page = 0; page < ORDER_HISTORY_PAGE_CAP; page += 1) {
-      const query = `product_ids=${input.productId}&start_time=${Math.floor(input.since) * 1000}&page_size=${ORDER_HISTORY_PAGE_SIZE}${after === null ? "" : `&after=${encodeURIComponent(after)}`}`;
+    for (let page = 0; page < pageCap; page += 1) {
+      const query = `product_ids=${input.productId}&start_time=${Math.floor(input.since) * 1000}&page_size=${pageSize}${after === null ? "" : `&after=${encodeURIComponent(after)}`}`;
       const res = await this.call(creds, "GET", "/v2/orders/history", query);
       if ("transport" in res || !res.json?.success) return unreadable;
       const rows = z.array(HistoryRow).safeParse(res.json.result);
@@ -588,11 +639,11 @@ export class DeltaTradingClientImpl implements DeltaTradingClient {
       }
       // an empty cursor ends the read like a missing one
       after = res.json.meta?.after || null;
-      // a full page with no cursor is not taken for the last one: more may lie behind it
-      if (after === null && rows.data.length >= ORDER_HISTORY_PAGE_SIZE) return unreadable;
+      if (after === null && rows.data.length >= pageSize) return "unsure";
       if (after === null) return cancelled === null ? { status: "absent" } : { status: "found", order: cancelled };
     }
-    return { status: "unreadable", reason: `the exchange holds more than ${ORDER_HISTORY_PAGE_CAP * ORDER_HISTORY_PAGE_SIZE} closed orders for this product since the order was sent` };
+    // said as what was done, not as a count of orders: a cursor that never ends reaches the cap on few rows too
+    return { status: "unreadable", reason: `the exchange's closed orders for this product did not end within ${pageCap} pages of ${pageSize}` };
   }
 
   async cancelOrder(creds: DeltaCredentials, orderId: number, productId: number): Promise<boolean> {

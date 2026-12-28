@@ -10401,6 +10401,36 @@
   "evidence": "ADR-177, GAPS #210 a (27 Dec 2026): packages/venues/src/delta/read-only.ts (readOnlyTestnetFetch), packages/venues/scripts/check-delta-order-history.ts and delta-history-check.ts (pnpm --filter @hapiecoin/venues check:delta-history), docs/research/delta-order-history-check.md; tests: venues read-only.test.ts and history-check.test.ts HC-TR-355 (the check against a stand-in exchange, no network). The command file itself (the prompt) runs under no test"
  },
  {
+  "id": "HC-TR-356",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Trading · server",
+  "feature": "An order whose answer was lost is settled also on an account with exactly a hundred closed orders for that option",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (venues)",
+  "acceptance": "The lookup reads the exchange's closed orders a page of a hundred at a time. A full page with no sign of a further page is most likely the end, but could also be an exchange that lost its place; before, the lookup gave up there, and on an account with exactly a hundred closed orders for the option the order stayed unconfirmed for good. Now the closed orders are read a second time at 99 a page, where exactly a hundred, or any multiple of a hundred up to a thousand, end on a short page. Only when the second read still cannot tell does the order stay unconfirmed. Not told apart from a true end: an exchange that lists its closed orders only to a depth, which was not seen on Delta (GAPS #210 a)",
+  "evidence": "ADR-178, GAPS #210 b (27 Dec 2026): packages/venues/src/delta/trading.ts (findOrder, readHistory); tests: venues trading.test.ts HC-TR-356 (a stand-in exchange that pages the way Delta's testnet did)"
+ },
+ {
+  "id": "HC-TR-357",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Trading · server",
+  "feature": "A request that carries a trader's Delta key goes to the exchange's address and nowhere else",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (venues, api)",
+  "acceptance": "If the exchange, or anything between the server and the exchange, answers with a redirect to another address, HapieCoin does not follow it: the key and the order are not sent on. An order answered that way counts as an order whose answer was lost, so it is looked up on the exchange and nothing is sent again by itself. The product and price reads that same client makes when an order is placed are held to the same rule, and so is the check of a key when it is saved. The public market-data feed carries no key and is not part of this",
+  "evidence": "ADR-178 (27 Dec 2026): packages/venues/src/delta/trading.ts (networkWithoutRedirects, the default network of DeltaTradingClientImpl), apps/api/src/delta/private-client.ts; tests: venues no-redirect.test.ts HC-TR-357 (a local server that answers 307 receives nothing at the second address), api delta/private-client.test.ts HC-TR-357"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",

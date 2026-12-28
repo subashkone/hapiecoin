@@ -8,13 +8,13 @@
  * another host, or the signed headers would go with it: `networkWithoutRedirects` is the network for use under the
  * guard, and it treats a redirect as an error.
  */
-import type { TradingFetch } from "./trading.js";
+import { type TradingFetch, networkWithoutRedirects } from "./trading.js";
 
 /** The REST host of Delta Exchange India's testnet (docs.delta.exchange, read 26 Dec 2026). */
 export const DELTA_INDIA_TESTNET_REST = "https://cdn-ind.testnet.deltaex.org";
 
-/** The network, for use under the guard: a redirect is an error and is never followed. */
-export const networkWithoutRedirects: TradingFetch = (url, init) => globalThis.fetch(url, { ...init, redirect: "error" });
+/** The network for use under the guard: the one the signing Delta clients use, on which a redirect is an error and is never followed (ADR-178). */
+export { networkWithoutRedirects };
 
 export function readOnlyTestnetFetch(inner: TradingFetch): TradingFetch {
   const allowed = new URL(DELTA_INDIA_TESTNET_REST).origin;
