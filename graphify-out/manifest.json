@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "GAPS.md": {
-    "mtime": 1798396054.1226933,
-    "seen": 1798396659.0039515,
-    "ast_hash": "e4cf3ec7f27862ec7fab30668d11a9c3",
+    "mtime": 1798435017.5470223,
+    "seen": 1798435701.8330564,
+    "ast_hash": "2532b988b57a6e7dd459e6dc5a85ed6f",
     "semantic_hash": ""
   },
   "docs/DECISIONS.md": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   ".claude/memory/activeContext.md": {
-    "mtime": 1798395295.3973186,
-    "seen": 1798396659.0039515,
-    "ast_hash": "a0e284ffb15e52437fe5da6bab63d63b",
+    "mtime": 1798435017.5645268,
+    "seen": 1798435701.8244197,
+    "ast_hash": "ba699bd9c955c2d783a095914001f30f",
     "semantic_hash": ""
   },
   ".claude/memory/productContext.md": {
@@ -5460,9 +5460,9 @@
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
-    "mtime": 1798395295.3963165,
-    "seen": 1798396659.0039515,
-    "ast_hash": "d98c2749e7b98454acf6aea34a097d85",
+    "mtime": 1798435017.5470223,
+    "seen": 1798435701.8330564,
+    "ast_hash": "1eeb9ef0979e90f92d9912a52f861bce",
     "semantic_hash": ""
   },
   "docs/deploy.md": {
@@ -6576,9 +6576,9 @@
     "semantic_hash": ""
   },
   "docs/BACKLOG.md": {
-    "mtime": 1798396054.6803637,
-    "seen": 1798396659.0039515,
-    "ast_hash": "9d57d54e28459a901f133f3ee9d48f16",
+    "mtime": 1798435017.8089056,
+    "seen": 1798435701.8330564,
+    "ast_hash": "a8cd5258dc4835513578e1d134b75cb8",
     "semantic_hash": ""
   },
   "docs/GO-LIVE-READINESS.md": {
@@ -8211,6 +8211,12 @@
     "mtime": 1798394171.6896207,
     "seen": 1798396658.9930484,
     "ast_hash": "737d6b5939ef3d4c705428286f285644",
+    "semantic_hash": ""
+  },
+  "docs/research/coinswitch-order-api.md": {
+    "mtime": 1798435001.4729183,
+    "seen": 1798435701.8411224,
+    "ast_hash": "bf0e7a9539a14d1531ed4d27811c5789",
     "semantic_hash": ""
   }
 }
