@@ -2,10 +2,10 @@
 // optimistic and roll back on error. Components never call fetch directly.
 import { secondFactorHeaders } from "./second-factor";
 import type { TradingEnv } from "@hapiecoin/schema";
-import { Broker, BrokerCredentialPublic, User, UserSettings, paginated } from "@hapiecoin/schema";
+import { AccountSnapshot, Broker, BrokerCredentialPublic, type ReadOnlyAccount, ReadOnlyAccountList, User, UserSettings, type Venue, paginated } from "@hapiecoin/schema";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { api, type ApiClient } from "./client";
+import { ApiError, api, type ApiClient } from "./client";
 import {
   ConnectCredentialBody,
   CredentialResponse,
@@ -22,6 +22,9 @@ export const queryKeys = {
   brokers: ["brokers"] as const,
   credential: ["credential"] as const,
   whitelistIp: ["credential", "whitelist-ip"] as const,
+  /** ADR-179: the keys that only read an account. A key of their own, apart from `credential`, which is the trading keys. */
+  readOnlyAccounts: ["read-only-accounts"] as const,
+  accountSnapshot: (id: string) => ["read-only-accounts", "snapshot", id] as const,
   plan: ["plan"] as const,
 };
 
@@ -40,6 +43,9 @@ export function fetchers(client: ApiClient = api) {
     brokers: async () => toBrokerArray(await client.get("/v1/brokers", BrokerOrList)),
     credential: () => client.get("/v1/credentials", CredentialResponse),
     whitelistIp: () => client.get("/v1/credentials/whitelist-ip", WhitelistIp),
+    // ADR-179: read-only keys and what their accounts hold
+    readOnlyAccounts: () => client.get("/v1/credentials/read-only", ReadOnlyAccountList),
+    accountSnapshot: (id: string) => client.get(`/v1/credentials/${encodeURIComponent(id)}/account`, AccountSnapshot),
     plan: () => client.get("/v1/plan", PlanState),
     updateSettings: (patch: Partial<UserSettings>, secondFactor?: string) =>
       client.request("/v1/settings", { method: "PUT", body: patch, schema: UserSettings, ...optionalHeaders(secondFactor) }),
@@ -182,6 +188,68 @@ export function useConnectExchange() {
         ...prev, // HC-SH-138: the trading environment rides along, so the TESTNET tag shows the moment the key connects
         items: [...(prev?.items ?? []).filter((c) => c.id !== created.id), created], // a replaced key keeps its id; a new label is one more account (ADR-068)
       })),
+  });
+}
+
+/** What a server answers that has no read-only keys to speak of: none connected, and none may be. */
+const NO_READ_ONLY: ReadOnlyAccountList = { items: [], linkable: [] };
+
+/**
+ * ADR-179 (HC-SH-155): the keys connected to read an account, and the venues on which this user may connect one.
+ * A server from before the route (404) is read as "none, and none may be connected". Any other failure is an error
+ * and stays one: a list that could not be read is never shown as "no key connected".
+ */
+export function useReadOnlyAccounts(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.readOnlyAccounts,
+    queryFn: () =>
+      f.readOnlyAccounts().catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 404) return NO_READ_ONLY;
+        throw e;
+      }),
+    enabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+/**
+ * ADR-179 (HC-TR-362): what a read-only key's account holds. Read when asked for and on Refresh, never on a timer,
+ * never when the window is looked at again and never again by itself after a failure: every read reaches a real
+ * account, and the server asks the exchange at most once in ten seconds a key whatever the screen does.
+ */
+export function useAccountSnapshot(id: string | null) {
+  return useQuery({ queryKey: queryKeys.accountSnapshot(id ?? ""), queryFn: () => f.accountSnapshot(id ?? ""), enabled: id !== null, staleTime: 10_000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+}
+
+/**
+ * Connect a key that only reads an account (ADR-179). A mutation of its own and not `useConnectExchange`: that one puts
+ * the new key into the trading keys the whole workspace reads as "an exchange is connected", which this key must
+ * never be. The venue is the exchange profile's; the server decides whether the key is accepted.
+ */
+export function useConnectReadOnly() {
+  const qc = useQueryClient();
+  return useMutation({
+    // the request names no venue: the exchange profile's is the server's to read
+    mutationFn: (v: ConnectBody & { venue: Venue; secondFactor?: string | undefined }) => f.connect({ brokerId: v.brokerId, label: v.label, apiKey: v.apiKey, apiSecret: v.apiSecret }, v.secondFactor),
+    onSuccess: (created, { venue }) => {
+      const row: ReadOnlyAccount = { ...created, venue };
+      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: [...(prev?.items ?? []).filter((k) => k.id !== row.id), row] }));
+      qc.removeQueries({ queryKey: queryKeys.accountSnapshot(row.id) }); // a replaced key keeps its id: what the old key read is not shown for the new one
+    },
+  });
+}
+
+export function useDisconnectReadOnly() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: DisconnectInput) => f.disconnect(disconnectId(v), typeof v === "string" ? undefined : v.secondFactor),
+    onSuccess: (_void, v) => {
+      const id = disconnectId(v);
+      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: (prev?.items ?? []).filter((k) => k.id !== id) }));
+      qc.removeQueries({ queryKey: queryKeys.accountSnapshot(id) });
+      void qc.invalidateQueries({ queryKey: ["strategies"] }); // a paper trade that named the key comes back without it
+    },
   });
 }
 

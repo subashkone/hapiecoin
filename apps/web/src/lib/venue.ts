@@ -88,6 +88,14 @@ export function dataOnly(venue: string): boolean {
 }
 
 /**
+ * ADR-179 (HC-SH-156): true when a trader's key can be connected to READ the account on this venue although no order
+ * is placed there from HapieCoin. Whether THIS user may connect one here is the server's answer (`linkable`), never this.
+ */
+export function readOnlyAccount(venue: string): boolean {
+  return getVenueCore(venue).capabilities.readOnlyAccount === true;
+}
+
+/**
  * What a venue is, in one line, for its chip's tooltip (ADR-170): its name, what it cannot do, and where its prices
  * come from and in what currency when that is not the venue itself and not USD. "Delta Exchange India",
  * "Deribit (data-only)", "CoinSwitch (preview, data-only) · prices from Bybit's public market data, in USDT".
@@ -125,7 +133,14 @@ export function notOfferedNote(venue: string): string {
   return `${getVenueCore(venue).label} is not available on HapieCoin yet`;
 }
 
-/** The plain sentence the UI shows wherever a live path is refused on a data-only venue (mirrors the API's 409). */
-export function dataOnlyNote(venue: string): string {
-  return `${getVenueCore(venue).label} is data-only on HapieCoin: chains, analysis and paper trading. API keys and live orders are not available.`;
+/**
+ * The plain sentence the UI shows wherever a live path is refused on a venue with no live trading (mirrors the API's
+ * 409). `mayLink` is the server's answer that THIS user may connect a key that reads the account there (ADR-179):
+ * only then does the sentence speak of a key, because nobody is told about a key they cannot connect. Without it the
+ * sentence is the one it always was, for every venue.
+ */
+export function dataOnlyNote(venue: string, mayLink = false): string {
+  const label = getVenueCore(venue).label;
+  if (mayLink && readOnlyAccount(venue)) return `${label} on HapieCoin is for chains, analysis and paper trading. Live orders are not available; a connected key only reads the account.`;
+  return `${label} is data-only on HapieCoin: chains, analysis and paper trading. API keys and live orders are not available.`;
 }

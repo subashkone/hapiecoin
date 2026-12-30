@@ -1369,8 +1369,18 @@
     "phase": 5,
     "new": true,
     "feature": "A key that only reads an account is listed apart from the keys that trade",
-    "how": "The list every trading screen reads to know whether an exchange is connected holds only keys that can trade. A key connected to read a CoinSwitch account is in a list of its own, with its exchange named, so no screen that reads the server's list takes it for a connected Delta account. Until the dialog that connects such a key is in (HC-SH-156), the browser's own copy of that list would hold a key it had just connected for up to half a minute, which is one reason the server setting stays off until then. A Delta key is listed and checked as it always was",
+    "how": "The list every trading screen reads to know whether an exchange is connected holds only keys that can trade. A key connected to read a CoinSwitch account is in a list of its own, with its exchange named, so no screen that reads the server's list takes it for a connected Delta account. The dialog that connects such a key (HC-SH-156) keeps it out of the browser's own copy of that list as well. A Delta key is listed and checked as it always was",
     "evidence": "ADR-179 (30 Dec 2026): apps/api/src/routes/credentials.ts (GET /v1/credentials), apps/api/src/routes/account-read.ts (GET /v1/credentials/read-only), packages/schema/src/accounts.ts (ReadOnlyAccount, ReadOnlyAccountList); tests: api account-read.test.ts HC-SH-155, schema accounts.test.ts HC-SH-155",
     "test": "unit (api, schema)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "API Settings speaks of CoinSwitch and of reading when a CoinSwitch exchange is picked",
+    "how": "Opened from CoinSwitch by a user who may connect a key there, API Settings is about CoinSwitch: the key is for reading the balance and the open positions and HapieCoin places no orders on CoinSwitch, the secret is 64 characters, the IP address goes on the key's list at CoinSwitch. A connected key is listed as read only, with Disconnect. Such a key never counts as a connected trading exchange anywhere in the workspace. A user who may not connect one sees one sentence in place of the form, and the trade dialog's reason for no live orders speaks of a key only to a user who may connect one. With a Delta exchange picked the dialog is the one it was",
+    "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/dialogs/ApiSettingsDialog.tsx, apps/web/src/lib/api/queries.ts (useConnectReadOnly, useDisconnectReadOnly), apps/web/src/lib/venue.ts (readOnlyAccount, dataOnlyNote), apps/web/src/components/trading/TradeFlow.tsx; tests: apps/web/src/components/dialogs/api-settings-readonly.test.tsx HC-SH-156, account-snapshot.test.tsx HC-SH-156 (the trade dialog's sentence); dialogs.test.tsx unedited (the Delta dialog)",
+    "test": "unit (Vitest)"
   }
 ]

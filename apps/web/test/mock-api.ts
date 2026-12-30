@@ -3,7 +3,7 @@
 // deliberately simple: one OTP (123456), sessions in a Map, settings/brokers/credentials per user.
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
-import type { Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
+import type { AccountSnapshot, ReadOnlyAccount, Venue, Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
 import { mockAnalyticsSnapshots } from "./mock-analytics";
 import { AUTOPILOT_PLAYBOOKS, type SweepAxisSpec } from "@hapiecoin/pricing";
 import { MANDATE_CONFIRM_MESSAGE, MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, MANDATE_REFUSALS, type Mandate, MandateSign } from "@hapiecoin/schema";
@@ -26,6 +26,8 @@ const newBackupCodes = () => Array.from({ length: 10 }, (_, i) => `${(1000 + i *
 /** The typed confirmation the routes require on a live entry (ADR-078). */
 const isLiveWord = (w: string | undefined): boolean => (w ?? "").trim().toUpperCase() === "LIVE";
 export const WHITELIST_IP = "172.236.179.136";
+/** ADR-179: the venues whose accounts are only read (the port's `readOnlyAccount`), all of them previews today. */
+const READ_ONLY_VENUES: readonly Venue[] = ["coinswitch"];
 
 interface Account {
   user: User;
@@ -41,6 +43,14 @@ interface Account {
   brokers: Broker[];
   /** Connected keys (accounts, ADR-068): several per broker, told apart by their label. */
   credentials: BrokerCredentialPublic[];
+  /** ADR-179: keys that only read an account (CoinSwitch); never among `credentials`. */
+  readOnlyKeys: ReadOnlyAccount[];
+  /** ADR-179: what the mock answers for a read-only key's account; a test sets it. */
+  accountSnapshot: Pick<AccountSnapshot, "balances" | "positions">;
+  /** ADR-179 test knob: the account read fails with this status and sentence (409 a refused key, 503 an exchange that did not answer). */
+  accountReadFails?: { status: 409 | 503; message: string };
+  /** ADR-179: how often each read-only key's account was asked for. */
+  accountReads: number;
   /** Fills "read from the exchange" per key (ADR-073); every product is a 0.001 BTC contract here. */
   fills: (FillLike & { id: string; accountId: string })[];
   /** Refresh presses (tests assert the read happened). */
@@ -178,6 +188,8 @@ export interface MockState {
   sessions: Map<string, string>; // token → email
   /** HC-SH-138: where the mock says live orders go; testnet by default, as the dev API is configured. */
   tradingEnv: "testnet" | "production";
+  /** ADR-179 test knob: the venues this mock server reads accounts on (the API's ACCOUNT_READ_VENUES); none by default, as on every real server today. */
+  accountReadVenues: Venue[];
   /** OTPs issued: `${email}:${type}` → code (always TEST_OTP, but recorded for assertions). */
   otps: Map<string, string>;
 }
@@ -259,6 +271,9 @@ export function createAccount(
     autopilotResults: { since: null, total: { open: 0, closed: 0, wins: 0, grossUsd: "0.00", feesUsd: "0.00", netUsd: "0.00" }, rows: [], byDte: [], trades: [] },
     brokers: [GLOBAL_BROKER],
     credentials: [],
+    readOnlyKeys: [],
+    accountSnapshot: { balances: { equityUsd: null, availableUsd: null, coins: [] }, positions: [] },
+    accountReads: 0,
     fills: [],
     verifiedReads: 0,
     publicPage: { ...DEFAULT_PUBLIC_PAGE },
@@ -291,7 +306,7 @@ export function createSession(state: MockState, email: string): string {
 
 export function createMockApi(state: MockState = { plans: seedPlans(),
     menuItems: seedMenuItems(),
-    accounts: new Map(), commissions: [], banners: [], savedStrategies: [], savedBacktests: [], savedBacktestReads: 1, savedBacktestSource: true, savedPaper: {}, savedApprovers: [], mandates: [], autopilotLive: false, mandatesDown: false, coupons: [], payments: [], checkoutMode: "mock", clientErrors: [], backtestDays: 12, replayDays: 12, tradingEnv: "testnet", ivHistoryDays: 365, telegramConfigured: true, telegramAutoLink: true, campaigns: [], invites: [], sessions: new Map(), otps: new Map() }) {
+    accounts: new Map(), commissions: [], banners: [], savedStrategies: [], savedBacktests: [], savedBacktestReads: 1, savedBacktestSource: true, savedPaper: {}, savedApprovers: [], mandates: [], autopilotLive: false, mandatesDown: false, coupons: [], payments: [], checkoutMode: "mock", clientErrors: [], backtestDays: 12, replayDays: 12, tradingEnv: "testnet", accountReadVenues: [], ivHistoryDays: 365, telegramConfigured: true, telegramAutoLink: true, campaigns: [], invites: [], sessions: new Map(), otps: new Map() }) {
   const app = new Hono();
 
   const err = (c: Context, status: 400 | 401 | 402 | 403 | 404 | 409 | 429 | 503, code: string, message: string, details?: Record<string, unknown>) =>
@@ -635,6 +650,8 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     acc.brokers.splice(i, 1);
     return c.body(null, 204);
   });
+  /** ADR-179, like the API: where this account may connect a read-only key: a venue this mock server reads, and an admin while it is a preview. */
+  const linkableFor = (acc: Account): Venue[] => READ_ONLY_VENUES.filter((v) => state.accountReadVenues.includes(v) && acc.user.role === "admin");
   v1.get("/credentials", (c) => c.json({ items: current(c)!.credentials, trading: { env: state.tradingEnv, host: state.tradingEnv === "testnet" ? "cdn-ind.testnet.deltaex.org" : "api.india.delta.exchange" } }));
   // ADR-073: verified P&L from the fills held per key, the same arithmetic as the API
   const verifiedOf = (acc: Account) => {
@@ -950,6 +967,22 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     if (!body.brokerId || !body.apiKey || !body.apiSecret) return err(c, 400, "VALIDATION", "brokerId, apiKey and apiSecret are required");
     const label = (body.label ?? "Main").trim();
     if (!label || label.length > 32) return err(c, 400, "BAD_REQUEST", "Name the account");
+    // ADR-179, like the route: a key for an exchange whose account is only read is taken where the server reads that
+    // exchange and, while it is a preview, from an admin; it goes into the read-only keys and never among the trading ones;
+    // for anyone else CoinSwitch is data-only, as the route says. (Unlike the route, this mock still takes a key for an
+    // exchange that takes none, such as Deribit, as it did before; and it does not bind paper trades to a read-only key.)
+    const venue = acc.brokers.find((b) => b.id === body.brokerId)?.venue;
+    if (venue !== undefined && READ_ONLY_VENUES.includes(venue)) {
+      if (!linkableFor(acc).includes(venue)) return err(c, 409, "CONFLICT", "CoinSwitch is data-only in HapieCoin: no API keys, no live orders (paper trading only)");
+      if (!/^[0-9a-fA-F]{64}$/.test(body.apiSecret)) return err(c, 400, "KEY_MALFORMED", "A CoinSwitch API secret is 64 hexadecimal characters · copy it again from CoinSwitch");
+      const held = acc.readOnlyKeys.filter((k) => k.brokerId === body.brokerId);
+      const known = held.find((k) => k.label === label);
+      if (!known && held.length >= MAX_ACCOUNTS_PER_BROKER) return err(c, 400, "BAD_REQUEST", `At most ${MAX_ACCOUNTS_PER_BROKER} accounts per exchange`);
+      const made: ReadOnlyAccount = { id: known?.id ?? id("crd"), brokerId: body.brokerId, venue, label, apiKeyMasked: maskApiKey(body.apiKey), connectedAt: new Date().toISOString(), whitelistedIp: WHITELIST_IP };
+      acc.readOnlyKeys = known ? acc.readOnlyKeys.map((k) => (k.id === known.id ? made : k)) : [...acc.readOnlyKeys, made];
+      // the route answers the key in the trading keys' shape, which names no venue
+      return c.json({ id: made.id, brokerId: made.brokerId, label: made.label, apiKeyMasked: made.apiKeyMasked, connectedAt: made.connectedAt, whitelistedIp: made.whitelistedIp }, 201);
+    }
     const mine = acc.credentials.filter((k) => k.brokerId === body.brokerId);
     const existing = mine.find((k) => k.label === label);
     if (!existing && mine.length >= MAX_ACCOUNTS_PER_BROKER) return err(c, 400, "BAD_REQUEST", `At most ${MAX_ACCOUNTS_PER_BROKER} accounts per exchange`);
@@ -964,6 +997,12 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     const acc = current(c)!;
     const refused = secondFactorRefusal(c); // like the route: the code first, then the row
     if (refused) return refused;
+    const readOnlyKey = acc.readOnlyKeys.find((k) => k.id === c.req.param("id"));
+    if (readOnlyKey) {
+      acc.readOnlyKeys = acc.readOnlyKeys.filter((k) => k.id !== readOnlyKey.id);
+      for (const s of acc.strategies) if (s.accountId === readOnlyKey.id) s.accountId = null;
+      return c.body(null, 204);
+    }
     const row = acc.credentials.find((k) => k.id === c.req.param("id"));
     if (!row) return err(c, 404, "NOT_FOUND", "Connected exchange not found");
     const live = acc.strategies.filter((s) => s.status === "live" && (s.accountId === row.id || (s.brokerId === row.brokerId && !s.accountId)));
@@ -972,6 +1011,18 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     return c.body(null, 204);
   });
   v1.get("/credentials/whitelist-ip", (c) => c.json({ ip: WHITELIST_IP }));
+  // ADR-179: the keys that only read an account, and what such an account holds
+  v1.get("/credentials/read-only", (c) => c.json({ items: current(c)!.readOnlyKeys, linkable: linkableFor(current(c)!) }));
+  v1.get("/credentials/:id/account", (c) => {
+    const acc = current(c)!;
+    const key = acc.readOnlyKeys.find((k) => k.id === c.req.param("id"));
+    if (!key) return acc.credentials.some((k) => k.id === c.req.param("id")) ? err(c, 409, "CONFLICT", "This key trades · its balance and positions are on the Live tab") : err(c, 404, "NOT_FOUND", "Connected exchange not found");
+    if (!linkableFor(acc).includes(key.venue)) return err(c, 409, "CONFLICT", "CoinSwitch accounts are not read on HapieCoin right now");
+    acc.accountReads += 1;
+    if (acc.accountReadFails) return err(c, acc.accountReadFails.status, acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", acc.accountReadFails.message);
+    const snapshot: AccountSnapshot = { accountId: key.id, brokerId: key.brokerId, venue: key.venue, readAt: new Date().toISOString(), ...acc.accountSnapshot };
+    return c.json(snapshot);
+  });
   // ADR-107: the workspace needs a running subscription or a Free plan on offer; an admin always gets in
   const accessOf = (acc: Account) => acc.user.role === "admin" || activeSub(acc) !== null || acc.plan.state === "active" || acc.plan.state === "expiring_soon" || state.plans.some((p) => p.active && Number(p.intervals.monthly.priceInr) === 0);
   v1.get("/plan", (c) => c.json({ ...current(c)!.plan, access: accessOf(current(c)!) }));
