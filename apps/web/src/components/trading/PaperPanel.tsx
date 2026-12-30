@@ -18,12 +18,13 @@ import { BatchLiveDialog } from "./BatchLiveDialog";
 import { RetryDialog } from "./RetryDialog";
 import { RestingOrderDialog, type RestingMode } from "./RestingOrderDialog";
 import { NetPositionsPanel } from "./NetPositionsPanel";
+import { AccountSnapshotCard } from "./AccountSnapshotCard";
 import { ReconcileDialog, driftTitle } from "./ReconcileDialog";
 import { type DriftRow, driftFor, isSettling } from "@/lib/strategy/drift";
 import { syncMessage } from "@/lib/strategy/unconfirmed";
 import { fmtMoney } from "@/lib/money";
 import { useUiStore } from "@/lib/store";
-import { dataOnly } from "@/lib/venue";
+import { dataOnly, readOnlyAccount } from "@/lib/venue";
 import { fmtDateTime, fmtExpiry } from "@/lib/format";
 import { settlementHourUtc } from "@/lib/pricing/legs";
 import { type Lifecycle, type TradeSource, dayPnl, daysLeft, expiryOf, fmtLeg, feesOf, heldOf, lifecycleOf, openLegs, pnlSeries, sourceOf, summaryOf } from "@/lib/strategy/paper";
@@ -451,6 +452,8 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
         )}
       </div>
       {kind === "live" && !scope.dataOnly ? <NetPositionsPanel money={money} /> : null}
+      {/* HC-TR-362 (ADR-179): on an exchange with no orders whose account can be read, what that account holds, read only */}
+      {kind === "live" && scope.about !== null && scope.dataOnly && readOnlyAccount(scope.about) ? <AccountSnapshotCard venue={scope.about} /> : null}
       <div className="grid grid-cols-2 gap-2 px-3 py-2 sm:grid-cols-3 2xl:grid-cols-6" data-testid={`${kind}-strip`} data-portfolio={portfolio.pending ? "pending" : portfolio.open ? "ready" : "empty"}>
         <div className="rounded border border-border px-2 py-1.5"><div className="micro">Total P&amp;L</div><div className={cn("num text-[15px] font-medium", totals.total >= 0 ? "text-profit" : "text-loss")} data-testid={`${kind}-total`}>{fmtMoney(totals.total, money, { signed: true })}</div><div className="micro">{all.length} {all.length === 1 ? "trade" : "trades"} · {totals.open} open {totals.open === 1 ? "leg" : "legs"}</div></div>
         <div className="rounded border border-border px-2 py-1.5"><div className="micro">Day P&amp;L</div><div className={cn("num text-[15px] font-medium", totals.day >= 0 ? "text-profit" : "text-loss")}>{fmtMoney(totals.day, money, { signed: true })}</div><div className="micro">vs previous close</div></div>

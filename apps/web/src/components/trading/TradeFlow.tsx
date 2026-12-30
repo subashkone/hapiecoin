@@ -6,7 +6,7 @@ import { emitTour } from "@/lib/tour";
 import { type Strategy, toDecimal } from "@hapiecoin/schema";
 import { toast } from "@hapiecoin/ui";
 import { useEffect, useMemo, useState } from "react";
-import { useBrokers, useCreateBroker, useCredential, useSettings } from "@/lib/api/queries";
+import { useBrokers, useCreateBroker, useCredential, useReadOnlyAccounts, useSettings } from "@/lib/api/queries";
 import { type MindfulPauseInfo, mindfulFor, refusedMindful, serverMindful } from "@/lib/strategy/mindful";
 import { useConnectionStatus } from "@/lib/gateway/hooks";
 import { useLivePositions } from "@/lib/api/live";
@@ -26,7 +26,7 @@ import { type TradeLegView, TradeModeDialog, netPremium } from "./TradeModeDialo
 import { TradePreviewDialog, legLabel } from "./TradePreviewDialog";
 import { overlapsFor } from "@/lib/strategy/overlap";
 import { getVenueCore } from "@hapiecoin/venues/core";
-import { dataOnly, dataOnlyNote } from "@/lib/venue";
+import { dataOnly, dataOnlyNote, readOnlyAccount } from "@/lib/venue";
 import { useVenueId } from "@/lib/useVenue";
 
 export function TradeFlow({ book }: { book: PaperBook }) {
@@ -80,6 +80,9 @@ export function TradeFlow({ book }: { book: PaperBook }) {
   // the trade runs on the strategy's venue, else the workspace venue the Builder legs were built on (ADR-069)
   const tradeVenue = target ? target.venue : workspaceVenue;
   const venueBrokers = useMemo(() => (brokers ?? []).filter((b) => b.venue === tradeVenue), [brokers, tradeVenue]);
+  // ADR-179: asked only on an exchange whose account can be read with a key, and only to word the "no live orders" sentence for a user who may connect one
+  const readOnlyKeys = useReadOnlyAccounts(readOnlyAccount(tradeVenue));
+  const mayLinkHere = (readOnlyKeys.data?.linkable ?? []).includes(tradeVenue);
   // HC-TR-345 (ADR-172): a venue with no profile at all gets a way forward in the dialog, once the list has loaded
   const venueOffer = useMemo(() => feeProfileFor(tradeVenue, [], null), [tradeVenue]);
   const noProfile =
@@ -253,7 +256,7 @@ export function TradeFlow({ book }: { book: PaperBook }) {
         accounts={credential?.items ?? []}
         initialAccountId={target?.accountId ?? null}
         connected={connected}
-        dataOnly={dataOnly(tradeVenue) ? dataOnlyNote(tradeVenue) : null}
+        dataOnly={dataOnly(tradeVenue) ? dataOnlyNote(tradeVenue, mayLinkHere) : null}
         venue={tradeVenue}
         priceModeLabel={customPrices ? "Custom (entered prices)" : `Live (${getVenueCore(tradeVenue).label})`}
         lockLive={flow.mode === "live"}

@@ -3582,5 +3582,16 @@
     "how": "The server reads a CoinSwitch account only when its setting ACCOUNT_READ_VENUES names CoinSwitch; it is empty by default, and then no key can be connected for CoinSwitch and no request reaches CoinSwitch's account service. A name that cannot be honoured stops the server at startup with the reason: an exchange that is not known, one whose account HapieCoin does not read this way (Delta Exchange India takes trading keys, Deribit takes none), or one the server does not serve. The address asked is a scheme and a host with nothing after, and https in production. The setting switches no order on",
     "evidence": "ADR-179 (30 Dec 2026): apps/api/src/config.ts (ACCOUNT_READ_VENUES, COINSWITCH_ACCOUNT_URL, accountReadVenuesOf), apps/api/src/venues.ts (accountReaderFor); tests: api config-account-venues.test.ts HC-TR-361, venues.test.ts HC-TR-361",
     "test": "unit (api)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Desk · Live Trades panel",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "On CoinSwitch the Live tab shows what the connected account holds, read only",
+    "how": "Where an exchange that trades shows its positions with Exit buttons, the Live tab on CoinSwitch shows a read-only card for a connected CoinSwitch key: the account's equity and free balance, a row a coin, and each open option position with bought or sold, size, entry, mark and unrealised P&L. Every figure is CoinSwitch's own, exactly as it reported it (grouped for reading, never rounded), with the time it was read; a figure it left out is a dash. Nothing on the card can send an order: one button, Refresh. The account is read when the card appears and on Refresh, not on a timer. A read that failed shows the reason and never an empty table or the figures of an earlier read. A user who may not connect a CoinSwitch key sees no card at all. On Delta Exchange India and on Deribit the tab is as it was",
+    "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/trading/AccountSnapshotCard.tsx, PaperPanel.tsx (one line), apps/web/src/lib/api/queries.ts (useReadOnlyAccounts, useAccountSnapshot); test: apps/web/src/components/trading/account-snapshot.test.tsx HC-TR-362",
+    "test": "unit (Vitest)"
   }
 ]

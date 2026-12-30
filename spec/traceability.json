@@ -2293,8 +2293,22 @@
   "isNew": true,
   "phase": 5,
   "test": "unit (api, schema)",
-  "acceptance": "The list every trading screen reads to know whether an exchange is connected holds only keys that can trade. A key connected to read a CoinSwitch account is in a list of its own, with its exchange named, so no screen that reads the server's list takes it for a connected Delta account. Until the dialog that connects such a key is in (HC-SH-156), the browser's own copy of that list would hold a key it had just connected for up to half a minute, which is one reason the server setting stays off until then. A Delta key is listed and checked as it always was",
+  "acceptance": "The list every trading screen reads to know whether an exchange is connected holds only keys that can trade. A key connected to read a CoinSwitch account is in a list of its own, with its exchange named, so no screen that reads the server's list takes it for a connected Delta account. The dialog that connects such a key (HC-SH-156) keeps it out of the browser's own copy of that list as well. A Delta key is listed and checked as it always was",
   "evidence": "ADR-179 (30 Dec 2026): apps/api/src/routes/credentials.ts (GET /v1/credentials), apps/api/src/routes/account-read.ts (GET /v1/credentials/read-only), packages/schema/src/accounts.ts (ReadOnlyAccount, ReadOnlyAccountList); tests: api account-read.test.ts HC-SH-155, schema accounts.test.ts HC-SH-155"
+ },
+ {
+  "id": "HC-SH-156",
+  "area": "00-chrome",
+  "areaName": "App shell, settings, tour, assistant, palette, alerts",
+  "owner": "Platform engineer",
+  "screen": "Venues · CoinSwitch (preview)",
+  "feature": "API Settings speaks of CoinSwitch and of reading when a CoinSwitch exchange is picked",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Opened from CoinSwitch by a user who may connect a key there, API Settings is about CoinSwitch: the key is for reading the balance and the open positions and HapieCoin places no orders on CoinSwitch, the secret is 64 characters, the IP address goes on the key's list at CoinSwitch. A connected key is listed as read only, with Disconnect. Such a key never counts as a connected trading exchange anywhere in the workspace. A user who may not connect one sees one sentence in place of the form, and the trade dialog's reason for no live orders speaks of a key only to a user who may connect one. With a Delta exchange picked the dialog is the one it was",
+  "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/dialogs/ApiSettingsDialog.tsx, apps/web/src/lib/api/queries.ts (useConnectReadOnly, useDisconnectReadOnly), apps/web/src/lib/venue.ts (readOnlyAccount, dataOnlyNote), apps/web/src/components/trading/TradeFlow.tsx; tests: apps/web/src/components/dialogs/api-settings-readonly.test.tsx HC-SH-156, account-snapshot.test.tsx HC-SH-156 (the trade dialog's sentence); dialogs.test.tsx unedited (the Delta dialog)"
  },
  {
   "id": "HC-PB-001",
@@ -10517,6 +10531,21 @@
   "test": "unit (api)",
   "acceptance": "The server reads a CoinSwitch account only when its setting ACCOUNT_READ_VENUES names CoinSwitch; it is empty by default, and then no key can be connected for CoinSwitch and no request reaches CoinSwitch's account service. A name that cannot be honoured stops the server at startup with the reason: an exchange that is not known, one whose account HapieCoin does not read this way (Delta Exchange India takes trading keys, Deribit takes none), or one the server does not serve. The address asked is a scheme and a host with nothing after, and https in production. The setting switches no order on",
   "evidence": "ADR-179 (30 Dec 2026): apps/api/src/config.ts (ACCOUNT_READ_VENUES, COINSWITCH_ACCOUNT_URL, accountReadVenuesOf), apps/api/src/venues.ts (accountReaderFor); tests: api config-account-venues.test.ts HC-TR-361, venues.test.ts HC-TR-361"
+ },
+ {
+  "id": "HC-TR-362",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Desk · Live Trades panel",
+  "feature": "On CoinSwitch the Live tab shows what the connected account holds, read only",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Where an exchange that trades shows its positions with Exit buttons, the Live tab on CoinSwitch shows a read-only card for a connected CoinSwitch key: the account's equity and free balance, a row a coin, and each open option position with bought or sold, size, entry, mark and unrealised P&L. Every figure is CoinSwitch's own, exactly as it reported it (grouped for reading, never rounded), with the time it was read; a figure it left out is a dash. Nothing on the card can send an order: one button, Refresh. The account is read when the card appears and on Refresh, not on a timer. A read that failed shows the reason and never an empty table or the figures of an earlier read. A user who may not connect a CoinSwitch key sees no card at all. On Delta Exchange India and on Deribit the tab is as it was",
+  "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/trading/AccountSnapshotCard.tsx, PaperPanel.tsx (one line), apps/web/src/lib/api/queries.ts (useReadOnlyAccounts, useAccountSnapshot); test: apps/web/src/components/trading/account-snapshot.test.tsx HC-TR-362"
  },
  {
   "id": "HC-AC-001",

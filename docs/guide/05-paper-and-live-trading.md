@@ -1,6 +1,6 @@
 # Paper trading, live trading, rules and accounts
 
-Part of the [HapieCoin feature guide](README.md). 246 traced features on 35 screens; 246 built and tested, 0 still mock-only (listed in the backlog).
+Part of the [HapieCoin feature guide](README.md). 247 traced features on 35 screens; 247 built and tested, 0 still mock-only (listed in the backlog).
 
 ## What it does
 
@@ -292,6 +292,7 @@ Each row is one traced feature from the build spec: the id, what it is, how it b
 | HC-TR-115 | Live card redesign | Filled LIVE pill with pulsing dot, batch id tag, order-status chips (filled / pending / failed / closed), failed-order alert with Retry, sparkline, Square off all, Delete; toolbar with sort and exchange-connection tag | built | unit (pricing) · e2e (Playwright) · api contract · security |
 | HC-TR-116 | Summary strip for live trades | Total P&L · Day P&L · Net Δ · Margin used from CG.portfolio (LIVE strategies), live on tick | built | unit (pricing) · e2e (Playwright) · security |
 | HC-TR-117 | Set alert on every live card | Same hook as the paper cards | built | unit (pricing) · e2e (Playwright) · api contract · security |
+| HC-TR-362 | On CoinSwitch the Live tab shows what the connected account holds, read only | Where an exchange that trades shows its positions with Exit buttons, the Live tab on CoinSwitch shows a read-only card for a connected CoinSwitch key: the account's equity and free balance, a row a coin, and each open option position with bought or sold, size, entry, mark and unrealised P&L. Every figure is CoinSwitch's own, exactly as it reported it (grouped for reading, never rounded), with the time it was read; a figure it left out is a dash. Nothing on the card can send an order: one button, Refresh. The account is read when the card appears and on Refresh, not on a timer. A read that failed shows the reason and never an empty table or the figures of an earlier read. A user who may not connect a CoinSwitch key sees no card at all. On Delta Exchange India and on Deribit the tab is as it was | built | unit (Vitest) |
 
 ### Desk · Confirm Adjustment Order (dialog) · `/desk`
 
