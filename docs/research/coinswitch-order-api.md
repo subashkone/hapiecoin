@@ -142,3 +142,10 @@ Two things may work in HapieCoin's favour, each with a condition that is not set
 - **6.1, 6.2:** a "Creator" programme is the one stated exception for sharing a key; interest is registered "in writing on api@coinswitch.co".
 - No clause names a platform to which each customer connects a key of their own. Read against 4.3, a customer who gives HapieCoin a key shares it with another party. That reading is the build thread's, not a lawyer's.
 - **The owner's own key on the owner's own account is within "personal".** Linking it, reading its balance and positions, and placing the smallest order with it do not wait for CoinSwitch's answer; customers do.
+
+## What HapieCoin sends CoinSwitch (added 30 Dec 2026, ADR-179)
+
+- **Two reads, with a trader's own key, and nothing else:** `GET /v5/account/wallet-balance?accountType=UNIFIED` and `GET /v5/position/list?category=option&limit=200`. The reader (`packages/venues/src/coinswitch/account.ts`) has no way to send another method or another address.
+- **Signed as above, with the time in milliseconds.** A value is percent-encoded in the address and signed as it is, which is what the sample's `urlencode` and `unquote_plus` come to.
+- **Only where a server names CoinSwitch in `ACCOUNT_READ_VENUES`,** and, while CoinSwitch is a preview, only for an admin. Prices still come from Bybit's public feed with no key.
+- **Still not seen:** a balance row or a position row of a real account, CoinSwitch's answer to a refused key beyond its status, its rate limits (GAPS #212).

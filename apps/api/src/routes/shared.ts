@@ -2,7 +2,7 @@
 import type { MarginInputsSource } from "../margin.js";
 import type { MarkSource } from "../mark-candles.js";
 import type { Auth } from "../auth.js";
-import type { DeltaTradingClient } from "@hapiecoin/venues";
+import type { DeltaTradingClient, VenueAccountReader } from "@hapiecoin/venues";
 import { randomBytes } from "node:crypto";
 import { ApiError } from "@hapiecoin/schema";
 import type { z } from "@hono/zod-openapi";
@@ -42,6 +42,8 @@ export interface AppDeps {
   trading: DeltaTradingClient;
   /** ADR-070: the executor of a broker's or strategy's venue; a data-only venue throws VenueCapabilityError (the routes refuse with a 409 first), and so does a trading venue that LIVE_TRADING_VENUES does not name (ADR-175). */
   tradingFor: (venue: string) => DeltaTradingClient;
+  /** ADR-179: the read-only account reader of a venue ACCOUNT_READ_VENUES names; null for every other venue. It can place no order. */
+  accountReaderFor: (venue: string) => VenueAccountReader | null;
   /** HC-TR-257: the venue's public margin parameters and spot, read when a paper trade is entered; absent in tests that do not name one (the trade is then entered without a margin figure). */
   marginInputs?: MarginInputsSource | undefined;
   /** ADR-144: the default venue's public mark candles, for the backtest in the app; absent where the venue offers none (the route then answers 503). */

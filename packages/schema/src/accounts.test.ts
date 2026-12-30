@@ -5,7 +5,10 @@ import {
   Avatar,
   Broker,
   AccountLabel,
+  AccountSnapshot,
   BrokerCredentialPublic,
+  ReadOnlyAccount,
+  ReadOnlyAccountList,
   MAX_ACCOUNTS_PER_BROKER,
   BrokerScope,
   Density,
@@ -190,5 +193,44 @@ describe("HC-SH-031 BrokerCredentialPublic", () => {
     expect(ApiKeyMasked.safeParse(maskApiKey("abcdefgh1234")).success).toBe(true);
     expect(ApiKeyMasked.safeParse(maskApiKey("ab")).success).toBe(true);
     expect(API_KEY_MASKED_RE.test("****1234")).toBe(true);
+  });
+});
+
+describe("HC-SH-155 a read-only key and its account (ADR-179)", () => {
+  const key: ReadOnlyAccount = { id: "crd_1", brokerId: "brk_cs", venue: "coinswitch", label: "Main", apiKeyMasked: "****ab12", connectedAt: "2026-12-30T10:00:00Z", whitelistedIp: "203.0.113.10" };
+  const snapshot: AccountSnapshot = {
+    accountId: "crd_1",
+    brokerId: "brk_cs",
+    venue: "coinswitch",
+    readAt: "2026-12-30T10:00:05Z",
+    balances: { equityUsd: "1250.5", availableUsd: null, coins: [{ coin: "USDT", walletBalance: "1200", equity: null, usdValue: "1250.1" }] },
+    positions: [{ symbol: "BTC-26MAR27-90000-C-USDT", side: "sell", size: "0.01", entryPrice: "1500.5", mark: null, unrealizedPnl: "-3.2" }],
+  };
+
+  it("HC-SH-155 a read-only key names its venue and, like a trading key, can never carry a secret", () => {
+    expect(ReadOnlyAccount.safeParse(key).success).toBe(true);
+    expect(ReadOnlyAccount.safeParse({ ...key, apiSecret: "s3cr3t" }).success).toBe(false);
+    expect(ReadOnlyAccount.safeParse({ ...key, apiKeyMasked: "full-key-1234" }).success).toBe(false);
+    expect(ReadOnlyAccount.safeParse({ ...key, venue: "somewhere" }).success).toBe(false);
+    expect(ReadOnlyAccount.safeParse(omit(key, "venue")).success).toBe(false);
+    // the two lists do not parse each other's rows: a read-only key cannot pass for a trading key
+    expect(BrokerCredentialPublic.safeParse(key).success).toBe(false);
+    expect(ReadOnlyAccountList.safeParse({ items: [key], linkable: ["coinswitch"] }).success).toBe(true);
+    expect(ReadOnlyAccountList.safeParse({ items: [key] }).success).toBe(false);
+    expect(ReadOnlyAccountList.safeParse({ items: [], linkable: ["somewhere"] }).success).toBe(false);
+  });
+
+  it("HC-TR-360 a snapshot holds a side and a positive size per position, and a missing figure as null, never as text", () => {
+    expect(AccountSnapshot.safeParse(snapshot).success).toBe(true);
+    expect(AccountSnapshot.safeParse({ ...snapshot, balances: { equityUsd: null, availableUsd: null, coins: [] }, positions: [] }).success).toBe(true);
+    const withPosition = (patch: Record<string, unknown>) => AccountSnapshot.safeParse({ ...snapshot, positions: [{ ...snapshot.positions[0], ...patch }] }).success;
+    expect(withPosition({ size: "0" })).toBe(false);
+    expect(withPosition({ size: "-0.01" })).toBe(false);
+    expect(withPosition({ side: "Sell" })).toBe(false);
+    expect(withPosition({ symbol: "" })).toBe(false);
+    expect(withPosition({ mark: "" })).toBe(false);
+    expect(withPosition({ productId: 27 })).toBe(false);
+    expect(AccountSnapshot.safeParse({ ...snapshot, balances: { ...snapshot.balances, coins: [{ coin: "USDT", walletBalance: "", equity: null, usdValue: null }] } }).success).toBe(false);
+    expect(AccountSnapshot.safeParse({ ...snapshot, apiSecret: "s3cr3t" }).success).toBe(false);
   });
 });

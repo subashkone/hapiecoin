@@ -180,7 +180,12 @@ export { COINSWITCH_CORE, COINSWITCH_MARKETS, coinswitchMarket } from "./port/co
 export { DERIBIT_CORE, DERIBIT_MARKETS, deribitLabelToExpiryCode, deribitMarket } from "./port/deribit.js";
 export { DELTA_INDIA_CORE, DELTA_INDIA_MARKETS, formatDeltaOption, parseDeltaPerpetual } from "./port/delta-india.js";
 export { VENUE_CORES, getVenueCore, listVenueCores } from "./port/core.js";
-export { UnknownVenueError, VenueCapabilityError, defaultLotSizes, isOffered, marketOf, offeredVenues, ownMarket, parseVenueList, shortLabelOf, tradingClientOf } from "./port/adapter.js";
+export { UnknownVenueError, VenueCapabilityError, accountReaderOf, defaultLotSizes, isOffered, marketOf, offeredVenues, ownMarket, parseVenueList, shortLabelOf, tradingClientOf } from "./port/adapter.js";
+// ADR-179: the read-only account port and CoinSwitch's reader behind it
+export { AccountReadError, FakeAccountReader } from "./port/account.js";
+export type { AccountBalances, AccountCoinBalance, AccountCredentials, AccountPosition, AccountReadFailure, AccountReaderOptions, AccountVerifyCode, AccountVerifyResult, VenueAccountReader } from "./port/account.js";
+export { COINSWITCH_ACCOUNT_PATHS, COINSWITCH_POSITIONS_PAGE_CAP, COINSWITCH_POSITIONS_PAGE_SIZE, COINSWITCH_REFUSED, CoinswitchAccountReader } from "./coinswitch/account.js";
+export { isCoinswitchKey, isCoinswitchSecret, signCoinswitchGet } from "./coinswitch/sign.js";
 export type {
   ExerciseStyle,
   FeeDefaults,

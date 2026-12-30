@@ -9,6 +9,8 @@ import { requireSecondFactor } from "../security/second-factor.js";
 import { AccountLabel, BrokerCredentialPublic, Id, MAX_ACCOUNTS_PER_BROKER, TradingEnv } from "@hapiecoin/schema";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, eq, isNull, or } from "drizzle-orm";
+import type { AccountVerifyResult } from "@hapiecoin/venues";
+import { accountReaderOfUser, isReadOnlyVenue } from "../account-read.js";
 import { auditFrom } from "../audit.js";
 import { endMandatesOfAccount } from "../autopilot-mandate.js";
 import { brokerCredentials, brokers, strategies } from "../db/schema.js";
@@ -54,6 +56,12 @@ export function deltaFailure(code: DeltaCredentialErrorCode, message: string): H
   return new HttpError(400, code.toUpperCase(), message, { deltaCode: code });
 }
 
+/** ADR-179: a read-only key the venue's reader did not accept. Malformed and refused are the trader's to mend (400); a venue that could not be asked is 502, as it is for Delta. */
+export function accountKeyFailure(check: Extract<AccountVerifyResult, { ok: false }>): HttpError {
+  if (check.code === "unavailable") return new HttpError(502, "EXCHANGE_UNAVAILABLE", check.message);
+  return new HttpError(400, check.code === "malformed" ? "KEY_MALFORMED" : "KEY_REFUSED", check.message);
+}
+
 export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps): void {
   const guard = requireUser(deps.sessions);
 
@@ -70,11 +78,15 @@ export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps
     async (c) => {
       const me = currentUser(c);
       const rows = await deps.db
-        .select()
+        .select({ key: brokerCredentials, venue: brokers.venue })
         .from(brokerCredentials)
+        .innerJoin(brokers, eq(brokerCredentials.brokerId, brokers.id))
         .where(eq(brokerCredentials.userId, me.id))
         .orderBy(brokerCredentials.connectedAt);
-      return c.json({ items: rows.map(toPublic), trading: { env: deps.config.deltaTradingEnv, host: deps.config.deltaTradingHost } }, 200);
+      // ADR-179 (HC-SH-155): this list answers "is an exchange connected for trading"; a key that only reads an account is
+      // never in it (it is listed by GET /v1/credentials/read-only), so no trading screen takes it for a trading key
+      const items = rows.filter((r) => !isReadOnlyVenue(r.venue)).map((r) => toPublic(r.key));
+      return c.json({ items, trading: { env: deps.config.deltaTradingEnv, host: deps.config.deltaTradingHost } }, 200);
     },
   );
 
@@ -97,7 +109,7 @@ export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps
       path: "/v1/credentials",
       tags: ["credentials"],
       summary:
-        "Connect & Save: verify with one read-only Delta call, then store encrypted; a new label adds an account, a known one replaces its key (HC-SH-033, HC-SH-034, HC-SH-123)",
+        "Connect & Save: verify with one read-only call to the exchange, then store encrypted; a new label adds an account, a known one replaces its key (HC-SH-033, HC-SH-034, HC-SH-123, HC-SH-154)",
       security: cookieAuth,
       middleware: [guard],
       request: { body: { content: { "application/json": { schema: CredentialCreate } }, required: true } },
@@ -123,11 +135,23 @@ export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps
         )
         .limit(1);
       if (!broker) throw errors.notFound("Exchange");
-      const dataOnly = dataOnlyReason(broker.venue);
-      if (dataOnly !== null) throw errors.conflict(dataOnly); // ADR-067: no keys for a data-only venue
+      // ADR-179 (HC-SH-154): a venue whose account is read without trading checks the key with its own reader, where this
+      // server names the venue and this user may use it; everywhere else the lines below are the ones that always ran
+      const reader = accountReaderOfUser(deps, me, broker.venue);
+      if (reader !== null) {
+        const check = await reader.verify({ apiKey: body.apiKey, apiSecret: body.apiSecret });
+        if (!check.ok) {
+          // what there is to mend from: the reader's own sentence and, for an answer in an unknown form, the NAMES of its fields; never the key
+          deps.logger.warn({ code: check.code, reason: check.message, fields: check.fields ?? [], userId: me.id, brokerId: broker.id, venue: broker.venue }, "read-only key not accepted");
+          throw accountKeyFailure(check);
+        }
+      } else {
+        const dataOnly = dataOnlyReason(broker.venue);
+        if (dataOnly !== null) throw errors.conflict(dataOnly); // ADR-067: no keys for a data-only venue
 
-      const check = await deps.delta.verifyCredentials({ apiKey: body.apiKey, apiSecret: body.apiSecret });
-      if (!check.ok) throw deltaFailure(check.code, check.message);
+        const check = await deps.delta.verifyCredentials({ apiKey: body.apiKey, apiSecret: body.apiSecret });
+        if (!check.ok) throw deltaFailure(check.code, check.message);
+      }
 
       const key = deps.vault.seal(body.apiKey);
       const secret = deps.vault.seal(body.apiSecret);

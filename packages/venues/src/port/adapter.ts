@@ -19,6 +19,7 @@ import type { ParsedOptionSymbol } from "../delta/normalize.js";
 import type { DeltaTradingClient, DeltaTradingClientOptions } from "../delta/trading.js";
 import type { FetchLike } from "../http.js";
 import type { VenueMarketData, VenueMarketDataOptions } from "../market-data.js";
+import type { AccountReaderOptions, VenueAccountReader } from "./account.js";
 import type { CandleResolution } from "../delta/rest.js";
 import type { Candle, ChainRow, ChainSnapshot, Instrument, Quote } from "../types.js";
 
@@ -112,6 +113,12 @@ export interface VenueCapabilities {
   oiInCompactTicker: boolean;
   /** Where spot comes from when the venue has no usable spot tick. */
   spotFallback: "binance" | null;
+  /**
+   * ADR-179 (HC-SH-154): a trader's key can be connected to READ the account (balance, positions) although no order
+   * can be placed on the venue from HapieCoin. True only on a venue with an `account` factory and no `trading` one.
+   * Absent on a venue that trades (its keys are trading keys) and on one that takes no key at all.
+   */
+  readOnlyAccount?: boolean;
 }
 
 /** Venue records -> `@hapiecoin/schema` records (throws `SchemaAdapterError` for what the schema cannot hold). */
@@ -191,6 +198,8 @@ export interface VenueAdapter extends VenueCore {
   readonly marketData: (options: VenueMarketDataOptions) => VenueMarketData;
   /** Signed private client; absent on a data-only venue. */
   readonly trading?: (options: DeltaTradingClientOptions) => DeltaTradingClient;
+  /** ADR-179: the read-only account reader (a key check, balance, positions); absent on a venue whose account is not read this way. It can place no order. */
+  readonly account?: (options: AccountReaderOptions) => VenueAccountReader;
 }
 
 export class UnknownVenueError extends Error {
@@ -229,6 +238,12 @@ export function ownMarket(markets: VenueCore["markets"], underlying: string): Ma
 export function tradingClientOf(adapter: VenueAdapter, options: DeltaTradingClientOptions): DeltaTradingClient {
   if (adapter.trading === undefined) throw new VenueCapabilityError(adapter.id, "trading client");
   return adapter.trading(options);
+}
+
+/** The venue's read-only account reader (ADR-179); throws on a venue that has none. */
+export function accountReaderOf(adapter: VenueAdapter, options: AccountReaderOptions): VenueAccountReader {
+  if (adapter.account === undefined) throw new VenueCapabilityError(adapter.id, "account reader");
+  return adapter.account(options);
 }
 
 /** The name a chip or a one-line message uses for a venue: its short label, else its label. */

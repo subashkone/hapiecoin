@@ -72,6 +72,29 @@ describe("HC-SH-125 [API] venue clients (ADR-070)", () => {
     expect(() => createVenueClients({ ...config, liveTradingVenues: ["deribit"] }, { fetch: fetchFixtures })).toThrowError(VenueCapabilityError);
   });
 
+  it("HC-TR-361 an account reader exists only for a venue ACCOUNT_READ_VENUES names, asks that venue's own account address, and gives the venue no trading client (ADR-179)", async () => {
+    const off = createVenueClients(loadConfig({ ...BASE, API_VENUES: "delta_india,coinswitch" }, { warn: () => undefined }), { fetch: fetchFixtures });
+    expect(off.accountReaderFor("coinswitch")).toBeNull(); // served, not named: no reader, so no key is ever used
+    expect(off.accountReaderFor("delta_india")).toBeNull();
+    const config = loadConfig({ ...BASE, API_VENUES: "delta_india,coinswitch", ACCOUNT_READ_VENUES: "coinswitch" }, { warn: () => undefined });
+    const on = createVenueClients(config, { fetch: fetchFixtures });
+    const reader = on.accountReaderFor("coinswitch");
+    expect(reader).not.toBeNull();
+    expect(on.accountReaderFor("delta_india")).toBeNull();
+    expect(on.accountReaderFor("deribit")).toBeNull();
+    expect(on.accountReaderFor("okx")).toBeNull();
+    expect(() => on.tradingFor("coinswitch")).toThrowError(VenueCapabilityError); // reading an account switches no order on
+    expect(on.tradingFor("delta_india")).toBeDefined();
+    // the reader asks CoinSwitch's own address, never the public market-data one (which is Bybit's for this venue)
+    requested.length = 0;
+    await reader!.verify({ apiKey: "key-abcd", apiSecret: "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60" });
+    expect(requested).toEqual(["https://dma.coinswitch.co/v5/account/wallet-balance"]);
+    // a venue that is named and has no reader, or no address to ask, stops the server: it is never left looking switched on
+    expect(() => createVenueClients({ ...config, accountReadVenues: ["deribit"] }, { fetch: fetchFixtures })).toThrowError("Venue deribit has no account reader");
+    expect(() => createVenueClients({ ...config, accountReadUrls: {} }, { fetch: fetchFixtures })).toThrowError("Venue coinswitch has no account reader");
+    expect(() => createVenueClients({ ...config, accountReadVenues: ["okx" as Venue] }, { fetch: fetchFixtures })).toThrowError("Venue okx has no account reader");
+  });
+
   it("the default venue's trading client signs against DELTA_TRADING_REST_URL, not the public base", async () => {
     const config = loadConfig({ ...BASE, DELTA_TRADING_REST_URL: "https://testnet.example.test" }, { warn: () => undefined });
     const clients = createVenueClients(config, { fetch: fetchFixtures });

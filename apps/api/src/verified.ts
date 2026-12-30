@@ -8,6 +8,7 @@
 import { type VerifiedAccount, type VerifiedPnl, dayBack, sumSince, toDecimal, verifiedFromFills } from "@hapiecoin/schema";
 import { DeltaApiError, type VenueFill } from "@hapiecoin/venues";
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { isReadOnlyVenue } from "./account-read.js";
 import { brokerCredentials, brokers, fillWatermarks, strategies, venueFills } from "./db/schema.js";
 import { openCredential } from "./routes/live-exec.js";
 import { type AppDeps, errorMessage, newId } from "./routes/shared.js";
@@ -45,6 +46,15 @@ export function describeFillsError(e: unknown): string {
   return errorMessage(e);
 }
 
+/**
+ * ADR-179: the keys fills are read for. A key connected only to read an account (a venue with no orders in HapieCoin)
+ * has no fills HapieCoin placed and no trading client to read them with: it is left out here, so it is neither asked
+ * nor shown as an account whose read failed. Every key of a venue that trades passes as before.
+ */
+function tradingKeys<T extends { venue: string }>(rows: T[]): T[] {
+  return rows.filter((r) => !isReadOnlyVenue(r.venue));
+}
+
 /** One pass over the accounts; a failure is recorded on the account's watermark and never thrown. */
 export async function ingestFills(deps: AppDeps, opts: IngestOptions = {}): Promise<IngestResult> {
   const now = opts.now ?? Date.now;
@@ -54,7 +64,8 @@ export async function ingestFills(deps: AppDeps, opts: IngestOptions = {}): Prom
     .from(brokerCredentials)
     .innerJoin(brokers, eq(brokerCredentials.brokerId, brokers.id))
     .where(opts.userId ? eq(brokerCredentials.userId, opts.userId) : undefined)
-    .orderBy(asc(brokerCredentials.connectedAt));
+    .orderBy(asc(brokerCredentials.connectedAt))
+    .then(tradingKeys);
   const out: IngestResult = { accounts: rows.length, read: 0, added: 0, skipped: 0, errors: [] };
   for (const { key, venue } of rows) {
     const at = new Date(now());
@@ -175,7 +186,8 @@ export async function computeVerified(deps: AppDeps, userId: string, nowMs = Dat
     .from(brokerCredentials)
     .innerJoin(brokers, eq(brokerCredentials.brokerId, brokers.id))
     .where(eq(brokerCredentials.userId, userId))
-    .orderBy(asc(brokerCredentials.connectedAt));
+    .orderBy(asc(brokerCredentials.connectedAt))
+    .then(tradingKeys);
   const marks = keys.length ? await deps.db.select().from(fillWatermarks).where(inArray(fillWatermarks.accountId, keys.map((k) => k.key.id))) : [];
   const accounts: VerifiedAccount[] = [];
   const allDays = new Map<string, number>();
