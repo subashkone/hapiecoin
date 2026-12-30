@@ -1,7 +1,7 @@
 /**
  * CoinSwitch options behind the venue port, the browser-safe core (ADR-170). A PREVIEW venue (ADR-169): hidden and
- * refused unless it is named. Data-only: no trading factory, so `tradingClientOf` refuses it and no order can be
- * built for it. Its option book is Bybit's, and HapieCoin reads it from Bybit's public market data (`dataSource`),
+ * refused unless it is named. No trading factory, so `tradingClientOf` refuses it and no order can be
+ * built for it; a trader's key can be connected to read the account only (ADR-179). Its option book is Bybit's, and HapieCoin reads it from Bybit's public market data (`dataSource`),
  * so no CoinSwitch key is used for a price. Linear contracts of one coin, quoted and settled in USDT, European,
  * settling at 08:00 UTC. The index arrives on every ticker, so there is no spot fallback.
  */
@@ -79,6 +79,8 @@ export const COINSWITCH_CORE: VenueCore = {
     greeksFromVenue: true,
     oiInCompactTicker: true,
     spotFallback: null,
+    // ADR-179: a trader's own key can be connected to read the account; no order can be placed (`liveTrading` stays false)
+    readOnlyAccount: true,
   },
   schema: {
     isSupported: isSchemaInstrument,

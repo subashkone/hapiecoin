@@ -77,6 +77,15 @@ export async function resolveAccount(deps: AppDeps, user: SessionUser, brokerId:
     if (!row) throw errors.conflict("The account this strategy traded through is no longer connected · reconnect it in Settings → API Settings");
   } else if (rows.length === 1 && rows[0]) row = rows[0];
   else throw errors.conflict(`This exchange has ${rows.length} accounts connected · pick one`);
+  return { creds: await unsealKey(deps, user, brokerId, row), accountId: row.id, venue: brokerVenue };
+}
+
+/**
+ * One stored key row opened for this call only, and re-sealed under the current vault key when it was still under a
+ * previous one (ADR-054). The lines `resolveAccount` always ran, under a name of their own so the read-only account
+ * route (ADR-179) opens a key the same way; which key may be opened, and for what, is decided by the caller.
+ */
+export async function unsealKey(deps: AppDeps, user: SessionUser, brokerId: string, row: typeof brokerCredentials.$inferSelect): Promise<DeltaCredentials> {
   let creds: DeltaCredentials;
   try {
     creds = {
@@ -97,7 +106,7 @@ export async function resolveAccount(deps: AppDeps, user: SessionUser, brokerId:
       deps.logger.warn({ err: errorMessage(e), userId: user.id, brokerId }, "exchange credential re-seal failed; will retry on next use");
     }
   }
-  return { creds, accountId: row.id, venue: brokerVenue };
+  return creds;
 }
 
 /** Kill switches (ADR-025): the operator's env flag and the account flag. */

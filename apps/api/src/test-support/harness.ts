@@ -14,7 +14,7 @@ import { type Config, loadConfig } from "../config.js";
 import { createDb, type Db, type DbHandle } from "../db/client.js";
 import { plans, subscriptions } from "../db/schema.js";
 import { SEED, seed } from "../db/seed.js";
-import { DEFAULT_VENUE, FakeDeltaTradingClient, VenueCapabilityError } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, FakeAccountReader, FakeDeltaTradingClient, VenueCapabilityError } from "@hapiecoin/venues";
 import { FakeDeltaPrivateClient } from "../delta/private-client.js";
 import { createLogger } from "../logger.js";
 import { MailCapture } from "../mailer.js";
@@ -64,6 +64,8 @@ export interface TestApp {
   razorpay: FakeRazorpay;
   delta: FakeDeltaPrivateClient;
   trading: FakeDeltaTradingClient;
+  /** ADR-179: the stand-in account reader; the app is handed it only for a venue ACCOUNT_READ_VENUES names (none by default). */
+  accountReader: FakeAccountReader;
   /** The app's dependency bag, for tests that drive background jobs directly (reconcilePending). */
   deps: AppDeps;
   rateStore: MemoryRateStore;
@@ -136,6 +138,7 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
   const razorpay = new FakeRazorpay();
   const delta = new FakeDeltaPrivateClient();
   const trading = new FakeDeltaTradingClient();
+  const accountReader = new FakeAccountReader();
   const now = { value: Date.now() };
   const metrics = createApiMetrics({ now: () => now.value });
   const rateStore = new MemoryRateStore({ now: () => now.value });
@@ -163,6 +166,8 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
       if (venue === DEFAULT_VENUE) return trading;
       throw new VenueCapabilityError(venue, "trading client");
     },
+    // ADR-179: as in production, a reader only for a venue ACCOUNT_READ_VENUES names; the one fake stands for it
+    accountReaderFor: (venue) => ((config.accountReadVenues as readonly string[]).includes(venue) ? accountReader : null),
     authOptions: authOptionsPublic(config),
     errors,
     metrics,
@@ -221,6 +226,7 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     app,
     deps,
     trading,
+    accountReader,
     config,
     db: handle.db,
     handle,

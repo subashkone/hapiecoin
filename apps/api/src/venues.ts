@@ -1,11 +1,12 @@
 /**
  * The API's venue clients (ADR-070): a trading client for the default venue and for every other adapter that trades
- * and is named in LIVE_TRADING_VENUES (ADR-175; the broker's venue picks it), a
+ * and is named in LIVE_TRADING_VENUES (ADR-175; the broker's venue picks it), a read-only account reader for a venue
+ * ACCOUNT_READ_VENUES names (ADR-179), a
  * public REST client, a snapshotter source, a live spot and a rules tick for every venue in API_VENUES. main.ts wires
  * them into `deps` and the background jobs; the test harness gives tests a fake per trading venue.
  */
 import type { Underlying, Venue } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, VenueCapabilityError, type VenueAdapter, type VenueCore, type VenueRest, getVenue, isOffered, listVenues, tradingClientOf } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, type VenueAccountReader, VenueCapabilityError, type VenueAdapter, type VenueCore, type VenueRest, accountReaderOf, getVenue, isOffered, listVenues, tradingClientOf } from "@hapiecoin/venues";
 import type { Config } from "./config.js";
 import type { MarketSource } from "./iv-snapshot.js";
 import type { RulesTick } from "./rules-engine.js";
@@ -18,6 +19,8 @@ export interface VenueClients {
   venues: readonly Venue[];
   /** The trading client of a venue that trades; a data-only or unknown venue throws VenueCapabilityError (the routes refuse earlier with a 409), and so does a trading venue LIVE_TRADING_VENUES does not name (ADR-175; no route refuses that one first, GAPS #202 b). */
   tradingFor(venue: string): DeltaTradingClient;
+  /** ADR-179: the read-only account reader of a venue ACCOUNT_READ_VENUES names; null for every other venue, so no key can be connected there and none is ever used. */
+  accountReaderFor(venue: string): VenueAccountReader | null;
   /** The public REST client of an enabled venue; null for a venue this API does not read. */
   restFor(venue: string): VenueRest | null;
   /** One snapshotter source per enabled venue, through that venue's schema bridge (venue-stamped rows, ADR-065). */
@@ -65,7 +68,7 @@ export interface VenueClientOptions {
   adapters?: readonly VenueAdapter[] | undefined;
 }
 
-export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv" | "liveTradingVenues">, opts: VenueClientOptions = {}): VenueClients {
+export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv" | "liveTradingVenues" | "accountReadVenues" | "accountReadUrls">, opts: VenueClientOptions = {}): VenueClients {
   const trading = new Map<string, DeltaTradingClient>();
   for (const adapter of opts.adapters ?? listVenues()) {
     if (adapter.trading === undefined) continue; // data-only (ADR-067): no client, so no order can ever be built for it
@@ -79,6 +82,16 @@ export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRest
   // the list is checked against what a venue says it can do, this loop against its factory: a venue that was named and
   // got no client stops the server here and is never left looking switched on
   for (const id of config.liveTradingVenues) if (!trading.has(id)) throw new VenueCapabilityError(id, "trading client");
+  // ADR-179 (HC-TR-361): a read-only account reader only for a venue ACCOUNT_READ_VENUES names. The list is checked
+  // against what a venue says it can do (config.ts); here a venue that was named and has no reader, or no address to
+  // ask, stops the server and is never left looking switched on
+  const readers = new Map<string, VenueAccountReader>();
+  for (const id of config.accountReadVenues) {
+    const adapter = (opts.adapters ?? listVenues()).find((a) => a.id === id);
+    const baseUrl = config.accountReadUrls[id];
+    if (adapter === undefined || baseUrl === undefined) throw new VenueCapabilityError(id, "account reader");
+    readers.set(id, accountReaderOf(adapter, { baseUrl, nodeEnv: config.nodeEnv, ...(opts.fetch ? { fetch: opts.fetch } : {}) }));
+  }
   const rest = new Map<string, { adapter: VenueAdapter; rest: VenueRest }>();
   for (const id of config.apiVenues) {
     const adapter = getVenue(id);
@@ -104,6 +117,7 @@ export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRest
       if (!client) throw new VenueCapabilityError(venue, "trading client");
       return client;
     },
+    accountReaderFor: (venue) => readers.get(venue) ?? null,
     restFor: (venue) => rest.get(venue)?.rest ?? null,
     sources,
     liveSpot,

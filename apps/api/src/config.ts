@@ -20,6 +20,16 @@ const Base64Key32 = z
     message: "expected a base64 string that decodes to 32 bytes",
   });
 
+/**
+ * An address that is a scheme and a host and nothing more (ADR-179). The account reader signs the path it asks and
+ * appends it to this address: a path, a query or a sign-in part here would make an address that is not the one signed.
+ */
+function isBareOrigin(value: string): boolean {
+  if (!URL.canParse(value)) return true; // not an address at all: z.url() says so, in its own words
+  // what was typed, less one closing slash and in lower case, must BE the origin: a bare "?" or "#" and a backslash parse to an empty part and are caught here
+  return value.replace(/\/$/, "").toLowerCase() === new URL(value).origin;
+}
+
 const RawEnv = z.object({
   NODE_ENV: NodeEnv.default("development"),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
@@ -68,6 +78,14 @@ const RawEnv = z.object({
    * without the owner's word.
    */
   LIVE_TRADING_VENUES: z.string().default(""),
+  /**
+   * ADR-179 (HC-TR-361): the venues whose accounts may be READ with a trader's own key (balance and positions; no order
+   * is possible on them), comma-separated. Empty by default: a venue that is not named gets no account reader, so no
+   * key can be connected for it and no request ever reaches its account API. Never set it without the owner's word.
+   */
+  ACCOUNT_READ_VENUES: z.string().default(""),
+  /** ADR-179: CoinSwitch's own API, asked only by the account reader and only when ACCOUNT_READ_VENUES names coinswitch. There is no test environment: this address serves real accounts. */
+  COINSWITCH_ACCOUNT_URL: z.url().refine(isBareOrigin, "must be an address with no path, query, fragment or sign-in part").default("https://dma.coinswitch.co"),
   /** Egress IP users must whitelist at the exchange (HC-SH-036). Placeholder until the production egress is fixed. */
   EGRESS_IP: z.ipv4().default("172.236.179.136"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
@@ -162,6 +180,10 @@ export interface Config {
   apiVenues: Venue[];
   /** ADR-175 (HC-TR-352): the trading venues other than the default that get a trading client; empty unless LIVE_TRADING_VENUES names one. */
   liveTradingVenues: Venue[];
+  /** ADR-179 (HC-TR-361): the venues that get a read-only account reader; empty unless ACCOUNT_READ_VENUES names one. */
+  accountReadVenues: Venue[];
+  /** ADR-179: the address a venue's account reader asks; only a venue with a reader has one. */
+  accountReadUrls: Partial<Record<Venue, string>>;
   trading: { disabled: boolean; maxNotionalUsd: number; maxLegs: number; markBandPct: number; reconcileMs: number; lostAnswerGraceMs: number };
   /** ADR-148: true only when AUTOPILOT_LIVE is "testnet" and the trading host is a named testnet host. */
   autopilotLive: boolean;
@@ -283,6 +305,25 @@ export function liveTradingVenuesOf(raw: string, apiVenues: readonly string[], v
 }
 
 /**
+ * ADR-179 (HC-TR-361): the venues ACCOUNT_READ_VENUES switches on for reading a trader's account with the trader's own
+ * key. Off unless a venue is named, and a name that cannot be honoured stops the server at startup with the reason,
+ * never a silent "off": an unknown venue, a venue whose account HapieCoin does not read this way (one that trades
+ * takes trading keys; a data-only one takes none), or one this API does not serve (API_VENUES), on which no exchange
+ * profile can be made for the key to belong to. It switches no order on: such a venue has no trading client at all.
+ */
+export function accountReadVenuesOf(raw: string, apiVenues: readonly string[], venues: readonly Pick<VenueCore, "id" | "label" | "capabilities">[] = listVenueCores()): string[] {
+  const out: string[] = [];
+  for (const id of parseVenueList(raw)) {
+    const venue = venues.find((v) => v.id === id);
+    if (venue === undefined) throw new ConfigError(`ACCOUNT_READ_VENUES names an unknown venue "${id}" (known: ${venues.map((v) => v.id).join(", ")})`);
+    if (venue.capabilities.readOnlyAccount !== true) throw new ConfigError(`ACCOUNT_READ_VENUES names ${id}: ${venue.label} has no read-only account in HapieCoin to switch on`);
+    if (!apiVenues.includes(id)) throw new ConfigError(`ACCOUNT_READ_VENUES names ${id}, which API_VENUES does not: no exchange could be added there for a key to belong to`);
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/**
  * Parse and validate the environment. Throws `ConfigError` with every issue listed when invalid.
  */
 export function loadConfig(
@@ -316,6 +357,11 @@ export function loadConfig(
   }
   if (apiVenues.length === 0) throw new ConfigError("API_VENUES must name at least one venue");
   const liveTradingVenues = liveTradingVenuesOf(e.LIVE_TRADING_VENUES, apiVenues) as Venue[];
+  const accountReadVenues = accountReadVenuesOf(e.ACCOUNT_READ_VENUES, apiVenues) as Venue[];
+  // kept as the origin itself (scheme in lower case, no closing slash): the reader appends the path it signs
+  const accountReadUrls: Partial<Record<Venue, string>> = { coinswitch: new URL(e.COINSWITCH_ACCOUNT_URL).origin };
+  // a trader's key and its signature travel to this address: in production it is never plain http
+  for (const id of accountReadVenues) if (isProd && !accountReadUrls[id]?.startsWith("https://")) throw new ConfigError(`the account address of ${id} must be https in production`);
   if (!apiVenues.includes(VENUES[0])) warn(`API_VENUES omits ${VENUES[0]}: its rule ticks, settlement spot and IV history are off while its exchange still trades`);
 
   let betterAuthSecret = e.BETTER_AUTH_SECRET;
@@ -390,6 +436,8 @@ export function loadConfig(
     venueRestUrls: { delta_india: e.DELTA_REST_URL, deribit: e.DERIBIT_REST_URL, coinswitch: e.BYBIT_REST_URL },
     apiVenues,
     liveTradingVenues,
+    accountReadVenues,
+    accountReadUrls,
     trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS, lostAnswerGraceMs: e.TRADING_LOST_ANSWER_GRACE_MS },
     autopilotLive: autopilotLiveOf(e.AUTOPILOT_LIVE, e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL, e.NODE_ENV === "test"),
     egressIp: e.EGRESS_IP,

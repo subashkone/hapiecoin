@@ -103,6 +103,7 @@ const deps: AppDeps = {
   delta: new DeltaPrivateClientImpl({ baseUrl: config.deltaTradingRestUrl, nodeEnv: config.nodeEnv }),
   trading: clients.tradingFor(DEFAULT_VENUE),
   tradingFor: (venue) => clients.tradingFor(venue),
+  accountReaderFor: (venue) => clients.accountReaderFor(venue), // ADR-179: null unless ACCOUNT_READ_VENUES names the venue
   marginInputs: (asset, venue, spot) => clients.marginInputs(asset, venue, spot),
   // ADR-144: the default venue's public candles for the backtest in the app, spaced as the nightly chain history spaces its own
   markSource: defaultCandles ? spacedSource({ candles: (p) => defaultCandles(p) }) : undefined,
@@ -222,6 +223,7 @@ const server = serve({ fetch: app.fetch, port: config.apiPort }, (info) => {
       tradingHost: config.deltaTradingHost,
       tradingEnv: config.deltaTradingEnv,
       liveTradingVenues: config.liveTradingVenues, // ADR-175: the venues beside the default that may place live orders; empty unless named
+      accountReadVenues: config.accountReadVenues, // ADR-179: the venues whose accounts are read with a trader's own key; empty unless named
       docs: config.isProd ? null : `${config.betterAuthUrl}/v1/docs`,
     },
     "HapieCoin API listening",

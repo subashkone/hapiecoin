@@ -74,6 +74,13 @@ describe.each(listVenues().map((v) => [v.id, v] as const))("HC-SH-118 [VENUES] %
     expect(venue.capabilities.liveTrading).toBe(venue.trading !== undefined);
     for (const pct of [venue.fees.feePct, venue.fees.gstPct, venue.fees.feeCapPct]) expect(pct).toMatch(DECIMAL);
   });
+
+  it("HC-SH-154 says its account is read without trading exactly when it carries an account reader, and such a venue has no trading client (ADR-179)", () => {
+    expect(venue.capabilities.readOnlyAccount === true).toBe(venue.account !== undefined);
+    if (venue.account !== undefined) expect(venue.trading).toBeUndefined();
+    // the browser reads the core and the API the adapter: they must say the same
+    expect(VENUE_CORES[venue.id].capabilities.readOnlyAccount).toBe(venue.capabilities.readOnlyAccount);
+  });
 });
 
 describe("HC-SH-149 [VENUES] a preview venue is offered only where it is named (ADR-169)", () => {

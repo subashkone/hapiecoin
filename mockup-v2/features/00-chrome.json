@@ -1352,5 +1352,25 @@
     "how": "With rupees as the display currency a figure of a USDT exchange is shown in rupees, so the tag beside it on a card and in the trade dialog reads \"from USDT\" and its tooltip says the amount was converted (1 USDT = 1 USD, then the dollar rate). Beside a dollar figure, and beside the header price, which is never converted, it stays \"USDT\". An exchange quoted in US dollars shows no tag in either currency",
     "evidence": "ADR-172 (25 Dec 2026): apps/web/src/components/trading/QuoteCurrencyTag.tsx (shown), CardFigures.tsx, TradeModeDialog.tsx; test: apps/web/src/lib/venue-fee-profile.test.tsx HC-SH-153",
     "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A CoinSwitch key can be connected to read the account, by an admin only while CoinSwitch is a preview",
+    "how": "Where the server names CoinSwitch for account reads, an admin can connect a CoinSwitch API key. The key is checked with one signed read of the balance before it is saved, and is stored encrypted like any exchange key; a key or secret of the wrong form is refused before anything is sent. For everyone else, and on a server that does not name CoinSwitch, connecting a key is refused exactly as before: CoinSwitch is data-only. No customer's key is accepted until CoinSwitch is opened to customers, which is the owner's decision",
+    "evidence": "ADR-179 (30 Dec 2026): apps/api/src/account-read.ts (accountReaderOfUser, linkableVenues), apps/api/src/routes/credentials.ts (POST /v1/credentials, accountKeyFailure), packages/venues/src/port/adapter.ts (readOnlyAccount, account); tests: api account-read.test.ts HC-SH-154, venues port/account.test.ts and port/conformance.test.ts HC-SH-154, coinswitch/account.test.ts HC-SH-154",
+    "test": "unit (api, venues)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A key that only reads an account is listed apart from the keys that trade",
+    "how": "The list every trading screen reads to know whether an exchange is connected holds only keys that can trade. A key connected to read a CoinSwitch account is in a list of its own, with its exchange named, so no screen that reads the server's list takes it for a connected Delta account. Until the dialog that connects such a key is in (HC-SH-156), the browser's own copy of that list would hold a key it had just connected for up to half a minute, which is one reason the server setting stays off until then. A Delta key is listed and checked as it always was",
+    "evidence": "ADR-179 (30 Dec 2026): apps/api/src/routes/credentials.ts (GET /v1/credentials), apps/api/src/routes/account-read.ts (GET /v1/credentials/read-only), packages/schema/src/accounts.ts (ReadOnlyAccount, ReadOnlyAccountList); tests: api account-read.test.ts HC-SH-155, schema accounts.test.ts HC-SH-155",
+    "test": "unit (api, schema)"
   }
 ]

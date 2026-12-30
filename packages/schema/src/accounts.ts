@@ -127,6 +127,57 @@ export const BrokerCredentialPublic = z.strictObject({
 });
 export type BrokerCredentialPublic = z.infer<typeof BrokerCredentialPublic>;
 
+/**
+ * ADR-179 (HC-SH-155): a key connected to READ an account on a venue HapieCoin places no order on. Listed apart from
+ * `BrokerCredentialPublic`: every screen that asks "is an exchange connected for trading" reads that list, and a
+ * read-only key must never answer it. Strict, as that one is: a secret fails validation.
+ */
+export const ReadOnlyAccount = z.strictObject({
+  id: Id,
+  brokerId: Id,
+  venue: Venue,
+  label: AccountLabel,
+  apiKeyMasked: ApiKeyMasked,
+  connectedAt: IsoDateTime,
+  /** Egress IP the user must put on the key's list at the exchange. */
+  whitelistedIp: z.ipv4(),
+});
+export type ReadOnlyAccount = z.infer<typeof ReadOnlyAccount>;
+
+/** The trader's read-only keys, and the venues on which this trader may connect one here (empty where none may). */
+export const ReadOnlyAccountList = z.strictObject({ items: z.array(ReadOnlyAccount), linkable: z.array(Venue) });
+export type ReadOnlyAccountList = z.infer<typeof ReadOnlyAccountList>;
+
+/**
+ * ADR-179 (HC-TR-360): what a read-only key's account held when it was read. A position is the venue's own symbol, a
+ * side and a positive size in the venue's unit, as the venue gave it (on CoinSwitch taken to be the coin, GAPS #212 l);
+ * `null` is a figure the venue did not give, never a zero. `coins` empty
+ * means the venue reported no balance, which is not a balance of zero.
+ */
+export const AccountSnapshot = z.strictObject({
+  accountId: Id,
+  brokerId: Id,
+  venue: Venue,
+  /** When the exchange was asked; an answer may be up to a few seconds old when it is served again. */
+  readAt: IsoDateTime,
+  balances: z.strictObject({
+    equityUsd: DecimalString.nullable(),
+    availableUsd: DecimalString.nullable(),
+    coins: z.array(z.strictObject({ coin: z.string().min(1), walletBalance: DecimalString, equity: DecimalString.nullable(), usdValue: DecimalString.nullable() })),
+  }),
+  positions: z.array(
+    z.strictObject({
+      symbol: z.string().min(1),
+      side: z.enum(["buy", "sell"]),
+      size: PositiveDecimal,
+      entryPrice: DecimalString.nullable(),
+      mark: DecimalString.nullable(),
+      unrealizedPnl: DecimalString.nullable(),
+    }),
+  ),
+});
+export type AccountSnapshot = z.infer<typeof AccountSnapshot>;
+
 /** HC-SH-138 (ADR-092): where live orders go. "production" only when the trading host is a real exchange host; a testnet, a local mock or a proxy is "testnet". The host is shown, never a key. */
 export const TradingEnv = z.strictObject({
   env: z.enum(["testnet", "production"]),
