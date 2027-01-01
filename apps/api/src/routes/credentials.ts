@@ -6,14 +6,14 @@
  * strategy names the key it trades through, and a key a live strategy still names cannot be removed.
  */
 import { requireSecondFactor } from "../security/second-factor.js";
-import { AccountLabel, BrokerCredentialPublic, Id, MAX_ACCOUNTS_PER_BROKER, TradingEnv } from "@hapiecoin/schema";
+import { AccountLabel, BrokerCredentialPublic, Id, MAX_ACCOUNTS_PER_BROKER, PREVIEW_ORDER_OPEN_STATES, TradingEnv } from "@hapiecoin/schema";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import type { AccountVerifyResult } from "@hapiecoin/venues";
 import { accountReaderOfUser, isReadOnlyVenue } from "../account-read.js";
 import { auditFrom } from "../audit.js";
 import { endMandatesOfAccount } from "../autopilot-mandate.js";
-import { brokerCredentials, brokers, strategies } from "../db/schema.js";
+import { brokerCredentials, brokers, strategies, venueOrders } from "../db/schema.js";
 import { dataOnlyReason } from "./live-exec.js";
 import type { DeltaCredentialErrorCode } from "../delta/private-client.js";
 import { type AppEnv, currentUser } from "../security/context.js";
@@ -161,6 +161,15 @@ export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps
         .where(and(eq(brokerCredentials.userId, me.id), eq(brokerCredentials.brokerId, body.brokerId)))
         .orderBy(brokerCredentials.connectedAt);
       const existing = mine.find((r) => r.label === body.label);
+      // ADR-181: connecting a label again replaces its key under the same id. An order sent through the old key that
+      // may still be open would then be read with the new one, which may belong to another account
+      if (existing) {
+        const open = await deps.db
+          .select({ id: venueOrders.id })
+          .from(venueOrders)
+          .where(and(eq(venueOrders.accountId, existing.id), inArray(venueOrders.state, [...PREVIEW_ORDER_OPEN_STATES])));
+        if (open.length) throw errors.conflict(`${open.length === 1 ? "An order" : `${open.length} orders`} sent through this key may still be open · check or cancel ${open.length === 1 ? "it" : "them"} before connecting the key again`);
+      }
       if (!existing && mine.length >= MAX_ACCOUNTS_PER_BROKER) throw errors.badRequest(`At most ${MAX_ACCOUNTS_PER_BROKER} accounts per exchange`);
       // the second key for this exchange: the strategies placed through the first one stay bound to it, so no
       // running strategy is ever left to guess between keys (ADR-068)
@@ -248,6 +257,12 @@ export function registerCredentialRoutes(app: OpenAPIHono<AppEnv>, deps: AppDeps
         .from(strategies)
         .where(and(eq(strategies.userId, me.id), eq(strategies.status, "live"), or(eq(strategies.accountId, row.id), and(eq(strategies.brokerId, row.brokerId), isNull(strategies.accountId)))));
       if (live.length) throw errors.conflict(`${live.length} live ${live.length === 1 ? "strategy trades" : "strategies trade"} through this key · square off or stop them first`);
+      // ADR-181: an order sent through this key that may still be at the exchange could no longer be read or cancelled from here
+      const open = await deps.db
+        .select({ id: venueOrders.id })
+        .from(venueOrders)
+        .where(and(eq(venueOrders.accountId, row.id), inArray(venueOrders.state, [...PREVIEW_ORDER_OPEN_STATES])));
+      if (open.length) throw errors.conflict(`${open.length === 1 ? "An order" : `${open.length} orders`} sent through this key may still be open · check or cancel ${open.length === 1 ? "it" : "them"} first`);
       // drafts, paper and closed strategies stop naming the key (the column is `restrict`, never a silent fallback)
       await deps.db.update(strategies).set({ accountId: null }).where(and(eq(strategies.userId, me.id), eq(strategies.accountId, row.id)));
       // HC-TR-298: a mandate for live Autopilot through this account ends with it, in the same transaction as the removal

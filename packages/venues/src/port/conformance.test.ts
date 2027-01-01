@@ -81,6 +81,13 @@ describe.each(listVenues().map((v) => [v.id, v] as const))("HC-SH-118 [VENUES] %
     // the browser reads the core and the API the adapter: they must say the same
     expect(VENUE_CORES[venue.id].capabilities.readOnlyAccount).toBe(venue.capabilities.readOnlyAccount);
   });
+
+  it("HC-TR-368 says single orders can be sent exactly when it carries an order port; such a venue reads its account too and is still not live trading unless it says so itself (ADR-181)", () => {
+    expect(venue.capabilities.previewOrders === true).toBe(venue.orders !== undefined);
+    // an order is only ever believed when it has been read back, and a sell needs the position read: no order port without an account reader
+    if (venue.orders !== undefined) expect(venue.account).toBeDefined();
+    expect(VENUE_CORES[venue.id].capabilities.previewOrders).toBe(venue.capabilities.previewOrders);
+  });
 });
 
 describe("HC-SH-149 [VENUES] a preview venue is offered only where it is named (ADR-169)", () => {

@@ -295,6 +295,13 @@
       "when": 1796310081891,
       "tag": "0041_secret_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798793297741,
+      "tag": "0042_quick_banshee",
+      "breakpoints": true
     }
   ]
 }

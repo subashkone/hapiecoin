@@ -7,8 +7,8 @@ paths:
 ---
 # Trading safety
 
-## Rule 1: only the live executor places orders
-- One module (the live executor in `packages/venues`) may call order-placing endpoints. Everything else uses the paper executor or the shared order model.
+## Rule 1: only an exchange's order module places orders
+- Each exchange has one module in `packages/venues` that may call its order-placing endpoints (Delta Exchange India: `delta/trading.ts`; CoinSwitch: `coinswitch/orders.ts`, ADR-181). Everything else uses the paper executor or the shared order model.
 - Why: a stray call from a test or a worker places a real BTC option order with real money.
 
 ## Rule 2: tests never touch live endpoints

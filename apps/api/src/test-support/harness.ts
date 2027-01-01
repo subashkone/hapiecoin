@@ -14,7 +14,7 @@ import { type Config, loadConfig } from "../config.js";
 import { createDb, type Db, type DbHandle } from "../db/client.js";
 import { plans, subscriptions } from "../db/schema.js";
 import { SEED, seed } from "../db/seed.js";
-import { DEFAULT_VENUE, FakeAccountReader, FakeDeltaTradingClient, VenueCapabilityError } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, FakeAccountReader, FakeDeltaTradingClient, FakeOrderPort, type Instrument, type Quote, VenueCapabilityError } from "@hapiecoin/venues";
 import { FakeDeltaPrivateClient } from "../delta/private-client.js";
 import { createLogger } from "../logger.js";
 import { MailCapture } from "../mailer.js";
@@ -40,6 +40,8 @@ export const TEST_ENV: Record<string, string> = {
   // ADR-176: a server waits a minute before it believes an order whose answer was lost is not on the exchange; tests
   // do not wait, and the ones about the wait set it themselves
   TRADING_LOST_ANSWER_GRACE_MS: "0",
+  // ADR-181: the same wait for an order on a preview exchange; the tests about it set it themselves
+  PREVIEW_ORDER_GRACE_MS: "0",
 };
 
 export interface RequestOptions {
@@ -66,6 +68,10 @@ export interface TestApp {
   trading: FakeDeltaTradingClient;
   /** ADR-179: the stand-in account reader; the app is handed it only for a venue ACCOUNT_READ_VENUES names (none by default). */
   accountReader: FakeAccountReader;
+  /** ADR-181: the stand-in order port; the app is handed it only for a venue PREVIEW_ORDER_VENUES names (none by default). */
+  orderPort: FakeOrderPort;
+  /** ADR-181: the instruments and prices the order checks read; a test fills them. */
+  market: { instruments: Instrument[]; quotes: Quote[]; down: boolean };
   /** The app's dependency bag, for tests that drive background jobs directly (reconcilePending). */
   deps: AppDeps;
   rateStore: MemoryRateStore;
@@ -139,6 +145,8 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
   const delta = new FakeDeltaPrivateClient();
   const trading = new FakeDeltaTradingClient();
   const accountReader = new FakeAccountReader();
+  const orderPort = new FakeOrderPort();
+  const market: { instruments: Instrument[]; quotes: Quote[]; down: boolean } = { instruments: [], quotes: [], down: false };
   const now = { value: Date.now() };
   const metrics = createApiMetrics({ now: () => now.value });
   const rateStore = new MemoryRateStore({ now: () => now.value });
@@ -168,6 +176,17 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     },
     // ADR-179: as in production, a reader only for a venue ACCOUNT_READ_VENUES names; the one fake stands for it
     accountReaderFor: (venue) => ((config.accountReadVenues as readonly string[]).includes(venue) ? accountReader : null),
+    // ADR-181: as in production, an order port only for a venue PREVIEW_ORDER_VENUES names; the one fake stands for it
+    orderPortFor: (venue) => ((config.previewOrderVenues as readonly string[]).includes(venue) ? orderPort : null),
+    // the public market data the order checks read, for the venues this API serves; a test sets what it holds
+    venueRestFor: (venue) =>
+      (config.apiVenues as readonly string[]).includes(venue)
+        ? {
+            products: () => (market.down ? Promise.reject(new Error("the market data did not answer")) : Promise.resolve(market.instruments)),
+            tickers: (underlying) => (market.down ? Promise.reject(new Error("the market data did not answer")) : Promise.resolve(market.quotes.filter((q) => q.symbol.startsWith(`${underlying}-`)))),
+          }
+        : null,
+    previewOrderSleep: () => Promise.resolve(), // a test does not wait between two reads of an order
     authOptions: authOptionsPublic(config),
     errors,
     metrics,
@@ -227,6 +246,8 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     deps,
     trading,
     accountReader,
+    orderPort,
+    market,
     config,
     db: handle.db,
     handle,

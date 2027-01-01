@@ -1382,5 +1382,15 @@
     "how": "Opened from CoinSwitch by a user who may connect a key there, API Settings is about CoinSwitch: the key is for reading the balance and the open positions and HapieCoin places no orders on CoinSwitch, the secret is 64 characters, the IP address goes on the key's list at CoinSwitch. A connected key is listed as read only, with Disconnect. Such a key never counts as a connected trading exchange anywhere in the workspace. A user who may not connect one sees one sentence in place of the form, and the trade dialog's reason for no live orders speaks of a key only to a user who may connect one. With a Delta exchange picked the dialog is the one it was",
     "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/dialogs/ApiSettingsDialog.tsx, apps/web/src/lib/api/queries.ts (useConnectReadOnly, useDisconnectReadOnly), apps/web/src/lib/venue.ts (readOnlyAccount, dataOnlyNote), apps/web/src/components/trading/TradeFlow.tsx; tests: apps/web/src/components/dialogs/api-settings-readonly.test.tsx HC-SH-156, account-snapshot.test.tsx HC-SH-156 (the trade dialog's sentence); dialogs.test.tsx unedited (the Delta dialog)",
     "test": "unit (Vitest)"
+  },
+  {
+    "screen": "Venues · CoinSwitch (preview)",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "A key connected to read a CoinSwitch account is used for an order only after its owner agrees for that key",
+    "how": "A CoinSwitch key was connected under words that say it only reads the account. Before it is used to place or cancel an order its owner agrees to exactly that, for that one key, with the typed word and, where it is on, the authenticator code; the sentence agreed to is recorded. The agreement belongs to the key as it was connected: the same label connected again is a new key with no agreement. It can be withdrawn, but not while an order sent through the key may still be open, and such a key can be neither removed nor connected again, since the order could then not be read or cancelled from HapieCoin, or would be read with a key of another account. Checking an order needs no agreement; cancelling one does",
+    "evidence": "ADR-181 (1 Jan 2027): apps/api/src/routes/preview-orders.ts (order-consent routes, requireAgreed, keyOfOrder), apps/api/src/db/schema.ts (venue_order_consents, migration 0042), apps/api/src/routes/credentials.ts (a key with an open order is neither removed nor connected again), packages/schema/src/preview-orders.ts (OrderConsent, orderConsentWords); tests: api preview-orders.test.ts HC-SH-157, schema preview-orders.test.ts HC-SH-157",
+    "test": "unit (api, schema)"
   }
 ]

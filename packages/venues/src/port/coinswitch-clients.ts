@@ -1,11 +1,12 @@
 /**
  * CoinSwitch, the full adapter: the core plus the public REST and market-data factories, both of which read Bybit's
  * public endpoints (ADR-170), and the read-only account reader, which asks CoinSwitch itself with the trader's own key
- * (ADR-179). No trading factory: no order can be built for it.
+ * (ADR-179), and the order port for single smallest orders (ADR-181). No trading factory: no strategy can go live on it.
  */
 import { BybitMarketData } from "../bybit/market-data.js";
 import { BybitRestClient } from "../bybit/rest.js";
 import { CoinswitchAccountReader } from "../coinswitch/account.js";
+import { CoinswitchOrderClient } from "../coinswitch/orders.js";
 import type { Instrument, Quote } from "../types.js";
 import type { VenueAdapter, VenueRest, VenueRestOptions } from "./adapter.js";
 import { COINSWITCH_CORE } from "./coinswitch.js";
@@ -54,4 +55,6 @@ export const COINSWITCH: VenueAdapter = {
   rest: coinswitchRest,
   marketData: (options) => new BybitMarketData({ ...options, underlyings: UNDERLYINGS }),
   account: (options) => new CoinswitchAccountReader(options),
+  // ADR-181: the one module that may send CoinSwitch an order; built only where the server's setting names the venue
+  orders: (options) => new CoinswitchOrderClient(options),
 };

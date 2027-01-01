@@ -84,6 +84,24 @@ const RawEnv = z.object({
    * key can be connected for it and no request ever reaches its account API. Never set it without the owner's word.
    */
   ACCOUNT_READ_VENUES: z.string().default(""),
+  /**
+   * ADR-181 (HC-TR-368): the venues to which an admin may send single orders of the smallest size through the
+   * venue's order port, comma-separated. Empty by default: a venue that is not named gets no order port, so no order
+   * can be built for it. It is NOT live trading (see LIVE_TRADING_VENUES): no strategy goes live on such a venue.
+   * THERE IS NO TEST ENVIRONMENT BEHIND IT: an order sent this way is an order for real money. Never set it without
+   * the owner's word.
+   */
+  PREVIEW_ORDER_VENUES: z.string().default(""),
+  /** ADR-181: the most one such order may cost (price times size, in the venue's quote currency). */
+  PREVIEW_ORDER_MAX_PREMIUM: z.coerce.number().min(0.01).max(1000).default(10),
+  /**
+   * ADR-181: how long after an order was last sent "not listed" is not believed, so that it is neither sent again
+   * nor settled. A setting of this path's own, apart from TRADING_LOST_ANSWER_GRACE_MS (ADR-176): that one is
+   * Delta's to tune, and this exchange has no test environment. At least half a minute wherever orders are switched on, a server under test apart.
+   */
+  PREVIEW_ORDER_GRACE_MS: z.coerce.number().int().min(0).max(3_600_000).default(60_000),
+  /** ADR-181: how many such orders one user may send in a day (UTC). */
+  PREVIEW_ORDER_MAX_PER_DAY: z.coerce.number().int().min(1).max(100).default(10),
   /** ADR-179: CoinSwitch's own API, asked only by the account reader and only when ACCOUNT_READ_VENUES names coinswitch. There is no test environment: this address serves real accounts. */
   COINSWITCH_ACCOUNT_URL: z.url().refine(isBareOrigin, "must be an address with no path, query, fragment or sign-in part").default("https://dma.coinswitch.co"),
   /** Egress IP users must whitelist at the exchange (HC-SH-036). Placeholder until the production egress is fixed. */
@@ -184,6 +202,10 @@ export interface Config {
   accountReadVenues: Venue[];
   /** ADR-179: the address a venue's account reader asks; only a venue with a reader has one. */
   accountReadUrls: Partial<Record<Venue, string>>;
+  /** ADR-181 (HC-TR-368): the venues that get an order port; empty unless PREVIEW_ORDER_VENUES names one. */
+  previewOrderVenues: Venue[];
+  /** ADR-181: the limits on a single order sent through an order port. `bandPct`: how far above the best ask a buy may be priced, in percent. */
+  previewOrders: { maxPremium: number; maxPerDay: number; bandPct: number; graceMs: number };
   trading: { disabled: boolean; maxNotionalUsd: number; maxLegs: number; markBandPct: number; reconcileMs: number; lostAnswerGraceMs: number };
   /** ADR-148: true only when AUTOPILOT_LIVE is "testnet" and the trading host is a named testnet host. */
   autopilotLive: boolean;
@@ -324,6 +346,31 @@ export function accountReadVenuesOf(raw: string, apiVenues: readonly string[], v
 }
 
 /**
+ * ADR-181 (HC-TR-368), which amends ADR-175: the venues PREVIEW_ORDER_VENUES switches on for single orders through a
+ * venue's order port. ADR-175 made `LIVE_TRADING_VENUES` the one list of venues that place live orders, and refuses a
+ * venue that is data-only there. This is a second list on purpose: naming CoinSwitch in the first would declare it a
+ * live-trading venue and open every Delta-shaped route to it, while what is wanted is one kind of order from one
+ * screen. The two lists mean different things and a venue is never in both (one that trades live needs no preview).
+ * Off unless named, and a name that cannot be honoured stops the server at startup with the reason: an unknown
+ * venue; a venue with no order port; one that trades live (its orders go the live way); one `API_VENUES` does not
+ * serve, whose prices the order checks need; one `ACCOUNT_READ_VENUES` does not name, whose positions a sell is
+ * checked against and whose orders are read back with the same key.
+ */
+export function previewOrderVenuesOf(raw: string, apiVenues: readonly string[], accountReadVenues: readonly string[], venues: readonly Pick<VenueCore, "id" | "label" | "capabilities">[] = listVenueCores()): string[] {
+  const out: string[] = [];
+  for (const id of parseVenueList(raw)) {
+    const venue = venues.find((v) => v.id === id);
+    if (venue === undefined) throw new ConfigError(`PREVIEW_ORDER_VENUES names an unknown venue "${id}" (known: ${venues.map((v) => v.id).join(", ")})`);
+    if (venue.capabilities.liveTrading) throw new ConfigError(`PREVIEW_ORDER_VENUES names ${id}: ${venue.label} trades live in HapieCoin, and its orders go that way`);
+    if (venue.capabilities.previewOrders !== true) throw new ConfigError(`PREVIEW_ORDER_VENUES names ${id}: ${venue.label} has no order port in HapieCoin to switch on`);
+    if (!apiVenues.includes(id)) throw new ConfigError(`PREVIEW_ORDER_VENUES names ${id}, which API_VENUES does not: an order there could not be checked against a price`);
+    if (!accountReadVenues.includes(id)) throw new ConfigError(`PREVIEW_ORDER_VENUES names ${id}, which ACCOUNT_READ_VENUES does not: an order there could not be read back, nor a sell checked against the position`);
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/**
  * Parse and validate the environment. Throws `ConfigError` with every issue listed when invalid.
  */
 export function loadConfig(
@@ -362,6 +409,10 @@ export function loadConfig(
   const accountReadUrls: Partial<Record<Venue, string>> = { coinswitch: new URL(e.COINSWITCH_ACCOUNT_URL).origin };
   // a trader's key and its signature travel to this address: in production it is never plain http
   for (const id of accountReadVenues) if (isProd && !accountReadUrls[id]?.startsWith("https://")) throw new ConfigError(`the account address of ${id} must be https in production`);
+  // an order is sent to the same address its account is read from, so the https rule above covers it (ADR-181: the order's body is not signed)
+  const previewOrderVenues = previewOrderVenuesOf(e.PREVIEW_ORDER_VENUES, apiVenues, accountReadVenues) as Venue[];
+  // wherever an order can really be sent, which is every server but one under test: the owner's own machine too
+  if (e.NODE_ENV !== "test" && previewOrderVenues.length > 0 && e.PREVIEW_ORDER_GRACE_MS < 30_000) throw new ConfigError("PREVIEW_ORDER_GRACE_MS must be at least 30000 where orders are switched on: an order just sent may not be listed yet");
   if (!apiVenues.includes(VENUES[0])) warn(`API_VENUES omits ${VENUES[0]}: its rule ticks, settlement spot and IV history are off while its exchange still trades`);
 
   let betterAuthSecret = e.BETTER_AUTH_SECRET;
@@ -438,6 +489,8 @@ export function loadConfig(
     liveTradingVenues,
     accountReadVenues,
     accountReadUrls,
+    previewOrderVenues,
+    previewOrders: { maxPremium: e.PREVIEW_ORDER_MAX_PREMIUM, maxPerDay: e.PREVIEW_ORDER_MAX_PER_DAY, bandPct: 5, graceMs: e.PREVIEW_ORDER_GRACE_MS },
     trading: { disabled: e.TRADING_DISABLED === "1" || e.TRADING_DISABLED === "true", maxNotionalUsd: e.TRADING_MAX_NOTIONAL_USD, maxLegs: e.TRADING_MAX_LEGS, markBandPct: e.TRADING_MARK_BAND_PCT, reconcileMs: e.TRADING_RECONCILE_MS, lostAnswerGraceMs: e.TRADING_LOST_ANSWER_GRACE_MS },
     autopilotLive: autopilotLiveOf(e.AUTOPILOT_LIVE, e.DELTA_TRADING_REST_URL ?? e.DELTA_REST_URL, e.NODE_ENV === "test"),
     egressIp: e.EGRESS_IP,

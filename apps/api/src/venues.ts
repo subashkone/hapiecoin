@@ -6,7 +6,7 @@
  * them into `deps` and the background jobs; the test harness gives tests a fake per trading venue.
  */
 import type { Underlying, Venue } from "@hapiecoin/schema";
-import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, type VenueAccountReader, VenueCapabilityError, type VenueAdapter, type VenueCore, type VenueRest, accountReaderOf, getVenue, isOffered, listVenues, tradingClientOf } from "@hapiecoin/venues";
+import { DEFAULT_VENUE, type DeltaTradingClient, type FetchLike, type VenueAccountReader, VenueCapabilityError, type VenueAdapter, type VenueCore, type VenueOrderPort, type VenueRest, accountReaderOf, getVenue, isOffered, listVenues, orderPortOf, tradingClientOf } from "@hapiecoin/venues";
 import type { Config } from "./config.js";
 import type { MarketSource } from "./iv-snapshot.js";
 import type { RulesTick } from "./rules-engine.js";
@@ -21,6 +21,8 @@ export interface VenueClients {
   tradingFor(venue: string): DeltaTradingClient;
   /** ADR-179: the read-only account reader of a venue ACCOUNT_READ_VENUES names; null for every other venue, so no key can be connected there and none is ever used. */
   accountReaderFor(venue: string): VenueAccountReader | null;
+  /** ADR-181: the order port of a venue PREVIEW_ORDER_VENUES names; null for every other venue, so no order can be built for it. It is not a trading client: `tradingFor` still throws for such a venue. */
+  orderPortFor(venue: string): VenueOrderPort | null;
   /** The public REST client of an enabled venue; null for a venue this API does not read. */
   restFor(venue: string): VenueRest | null;
   /** One snapshotter source per enabled venue, through that venue's schema bridge (venue-stamped rows, ADR-065). */
@@ -68,7 +70,7 @@ export interface VenueClientOptions {
   adapters?: readonly VenueAdapter[] | undefined;
 }
 
-export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv" | "liveTradingVenues" | "accountReadVenues" | "accountReadUrls">, opts: VenueClientOptions = {}): VenueClients {
+export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRestUrls" | "deltaTradingRestUrl" | "nodeEnv" | "liveTradingVenues" | "accountReadVenues" | "accountReadUrls" | "previewOrderVenues">, opts: VenueClientOptions = {}): VenueClients {
   const trading = new Map<string, DeltaTradingClient>();
   for (const adapter of opts.adapters ?? listVenues()) {
     if (adapter.trading === undefined) continue; // data-only (ADR-067): no client, so no order can ever be built for it
@@ -91,6 +93,15 @@ export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRest
     const baseUrl = config.accountReadUrls[id];
     if (adapter === undefined || baseUrl === undefined) throw new VenueCapabilityError(id, "account reader");
     readers.set(id, accountReaderOf(adapter, { baseUrl, nodeEnv: config.nodeEnv, ...(opts.fetch ? { fetch: opts.fetch } : {}) }));
+  }
+  // ADR-181 (HC-TR-368): an order port only for a venue PREVIEW_ORDER_VENUES names, sending to the address its account
+  // is read from. As above, a venue that was named and has no port, or no address, stops the server
+  const orderPorts = new Map<string, VenueOrderPort>();
+  for (const id of config.previewOrderVenues) {
+    const adapter = (opts.adapters ?? listVenues()).find((a) => a.id === id);
+    const baseUrl = config.accountReadUrls[id];
+    if (adapter === undefined || baseUrl === undefined) throw new VenueCapabilityError(id, "order port");
+    orderPorts.set(id, orderPortOf(adapter, { baseUrl, nodeEnv: config.nodeEnv, ...(opts.fetch ? { fetch: opts.fetch } : {}) }));
   }
   const rest = new Map<string, { adapter: VenueAdapter; rest: VenueRest }>();
   for (const id of config.apiVenues) {
@@ -118,6 +129,7 @@ export function createVenueClients(config: Pick<Config, "apiVenues" | "venueRest
       return client;
     },
     accountReaderFor: (venue) => readers.get(venue) ?? null,
+    orderPortFor: (venue) => orderPorts.get(venue) ?? null,
     restFor: (venue) => rest.get(venue)?.rest ?? null,
     sources,
     liveSpot,

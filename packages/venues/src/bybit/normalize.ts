@@ -93,6 +93,33 @@ export function finestTick(filter: RawOptionInstrument["priceFilter"]): string {
   return canonDecimal(best);
 }
 
+/** A decimal in its canonical form; undefined for anything that is not one (an empty text, a word). */
+function decimalOrNone(v: string): string | undefined {
+  try {
+    return canonDecimal(v);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The price bands of an instrument as the venue lists them (ADR-181): each with its own tick, from `min` up to `max`.
+ * A band whose tick is not a positive number, or whose ends are not decimals, is left out: a price in it then has no
+ * step, and an order at that price is not sent. It never fails the instrument, which the chain is built from. A
+ * venue that lists no band gives none (`undefined`), and the instrument's one tick stands; bands that were listed and
+ * of which none can be read give an empty list, in which no price has a step.
+ */
+export function tickSteps(filter: RawOptionInstrument["priceFilter"]): { min: string; max: string | null; tickSize: string }[] | undefined {
+  const steps: { min: string; max: string | null; tickSize: string }[] = [];
+  for (const s of filter.tickSizeStep ?? []) {
+    const min = decimalOrNone(s.min === "" ? "0" : s.min);
+    const max = s.max === "" ? null : decimalOrNone(s.max);
+    const tickSize = Number(s.tickSize) > 0 ? decimalOrNone(s.tickSize) : undefined;
+    if (min !== undefined && max !== undefined && tickSize !== undefined) steps.push({ min, max, tickSize });
+  }
+  return (filter.tickSizeStep ?? []).length > 0 ? steps : undefined;
+}
+
 /** Raw option instrument -> Instrument. The strike and the expiry come from the venue record (ADR-006). */
 export function toBybitInstrument(raw: RawOptionInstrument): Instrument {
   const parsed = parseBybitOption(raw.symbol);
@@ -113,6 +140,8 @@ export function toBybitInstrument(raw: RawOptionInstrument): Instrument {
     /** One coin per contract; sizes are entered in the coin (the smallest order is the venue's `minOrderQty`). */
     contractValue: "1",
     tickSize: finestTick(raw.priceFilter),
+    tickSteps: tickSteps(raw.priceFilter),
+    minOrderQty: decimalOrNone(raw.lotSizeFilter.minOrderQty),
     // the shared vocabulary of the schema bridge (`isActive` is `state === "live"`), not the venue's own words
     state: trading ? "live" : "upcoming",
     tradingStatus: trading ? "operational" : raw.status.toLowerCase(),

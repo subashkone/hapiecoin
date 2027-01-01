@@ -16,9 +16,9 @@
  * empty account.
  */
 import { z } from "zod";
-import { canonDecimal } from "../decimal.js";
 import { networkWithoutRedirects, type TradingFetch } from "../delta/trading.js";
 import { type AccountActivity, type AccountActivityGap, type AccountBalances, type AccountCoinBalance, type AccountCredentials, type AccountFill, type AccountOrder, type AccountPosition, AccountReadError, type AccountReaderOptions, type AccountVerifyResult, type VenueAccountReader } from "../port/account.js";
+import { decimal, flag, instant, text, toOrder } from "./rows.js";
 import { isCoinswitchKey, isCoinswitchSecret, signCoinswitchGet } from "./sign.js";
 
 const LABEL = "CoinSwitch";
@@ -56,25 +56,6 @@ const RawWallet = z.object({
 });
 const RawCoin = z.object({ coin: z.string().min(1), walletBalance: z.string(), equity: z.unknown().optional(), usdValue: z.unknown().optional() });
 const RawList = z.object({ list: z.array(z.unknown()), nextPageCursor: z.string().optional() });
-const RawOrder = z.object({
-  orderId: z.string().min(1),
-  symbol: z.string().min(1),
-  side: z.string(),
-  qty: z.string(),
-  orderStatus: z.string().min(1),
-  orderLinkId: z.unknown().optional(),
-  orderType: z.unknown().optional(),
-  price: z.unknown().optional(),
-  avgPrice: z.unknown().optional(),
-  cumExecQty: z.unknown().optional(),
-  cumExecFee: z.unknown().optional(),
-  optionTaxMarkupFee: z.unknown().optional(),
-  reduceOnly: z.unknown().optional(),
-  cancelType: z.unknown().optional(),
-  rejectReason: z.unknown().optional(),
-  createdTime: z.unknown().optional(),
-  updatedTime: z.unknown().optional(),
-});
 const RawFill = z.object({
   execId: z.string().min(1),
   symbol: z.string().min(1),
@@ -93,16 +74,6 @@ const RawFill = z.object({
 });
 const RawPosition = z.object({ symbol: z.string().min(1), side: z.string(), size: z.string(), avgPrice: z.unknown().optional(), markPrice: z.unknown().optional(), unrealisedPnl: z.unknown().optional() });
 
-/** A plain decimal in its canonical form; null for anything else (an empty text, a word, a number). */
-function decimal(v: unknown): string | null {
-  if (typeof v !== "string" || v.trim() === "") return null;
-  try {
-    return canonDecimal(v);
-  } catch {
-    return null;
-  }
-}
-
 /** The names of the fields of what the venue sent, for the log: names only, never a value, and only names of an ordinary form. */
 export function fieldNames(value: unknown): string[] {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return [];
@@ -111,26 +82,6 @@ export function fieldNames(value: unknown): string[] {
 
 function unexpected(what: string, sent: unknown): AccountReadError {
   return new AccountReadError("unexpected", `${LABEL} answered ${what} in a form HapieCoin does not know yet`, fieldNames(sent));
-}
-
-/** A text the venue sent, kept as it came; null for none (absent, empty, or not a text). */
-function text(v: unknown): string | null {
-  return typeof v === "string" && v.trim() !== "" ? v : null;
-}
-
-/** The years a time of an order or a fill can sensibly fall in, as epoch milliseconds. */
-const EARLIEST_MS = Date.UTC(2015, 0, 1);
-const LATEST_MS = Date.UTC(2100, 0, 1);
-
-/**
- * Epoch milliseconds, as a text of digits or a number, to an ISO instant. Anything that does not fall between 2015
- * and 2100 as milliseconds is no time: a count of seconds or of microseconds is not shown as a date in 1970 or in the
- * year 57968, which would be a guess at its unit passed off as a fact.
- */
-function instant(v: unknown): string | null {
-  const ms = typeof v === "number" ? v : typeof v === "string" && /^\d{1,17}$/.test(v) ? Number(v) : Number.NaN;
-  if (!Number.isSafeInteger(ms) || ms < EARLIEST_MS || ms >= LATEST_MS) return null;
-  return new Date(ms).toISOString();
 }
 
 /**
@@ -153,39 +104,6 @@ function asSent(v: unknown): string | null {
 function fresher(held: AccountOrder, next: AccountOrder, nextFromHistory: boolean): AccountOrder {
   if (held.updatedAt !== null && next.updatedAt !== null && held.updatedAt !== next.updatedAt) return next.updatedAt > held.updatedAt ? next : held;
   return nextFromHistory ? held : next;
-}
-
-function flag(v: unknown): boolean | null {
-  return typeof v === "boolean" ? v : null;
-}
-
-/** One order row; "unknown" for a row that cannot be read. What an order IS (its id, symbol, side, size, state) is held strictly; every other figure may be absent. */
-function toOrder(row: unknown): AccountOrder | "unknown" {
-  const raw = RawOrder.safeParse(row);
-  if (!raw.success) return "unknown";
-  const r = raw.data;
-  const qty = decimal(r.qty);
-  if (qty === null || qty.startsWith("-")) return "unknown";
-  if (r.side !== "Buy" && r.side !== "Sell") return "unknown";
-  return {
-    orderId: r.orderId,
-    clientOrderId: text(r.orderLinkId),
-    symbol: r.symbol,
-    side: r.side === "Buy" ? "buy" : "sell",
-    type: text(r.orderType),
-    price: decimal(r.price),
-    qty,
-    status: r.orderStatus,
-    filledQty: decimal(r.cumExecQty),
-    avgFillPrice: decimal(r.avgPrice),
-    fee: decimal(r.cumExecFee),
-    taxFee: decimal(r.optionTaxMarkupFee),
-    reduceOnly: flag(r.reduceOnly),
-    cancelType: text(r.cancelType),
-    rejectReason: text(r.rejectReason),
-    createdAt: instant(r.createdTime),
-    updatedAt: instant(r.updatedTime),
-  };
 }
 
 /** One fill row; "unknown" for a row that cannot be read. */

@@ -20,6 +20,7 @@ import type { DeltaTradingClient, DeltaTradingClientOptions } from "../delta/tra
 import type { FetchLike } from "../http.js";
 import type { VenueMarketData, VenueMarketDataOptions } from "../market-data.js";
 import type { AccountReaderOptions, VenueAccountReader } from "./account.js";
+import type { OrderPortOptions, VenueOrderPort } from "./orders.js";
 import type { CandleResolution } from "../delta/rest.js";
 import type { Candle, ChainRow, ChainSnapshot, Instrument, Quote } from "../types.js";
 
@@ -119,6 +120,13 @@ export interface VenueCapabilities {
    * Absent on a venue that trades (its keys are trading keys) and on one that takes no key at all.
    */
   readOnlyAccount?: boolean;
+  /**
+   * ADR-181 (HC-TR-368): single orders of the smallest size can be sent to this venue through its order port, by an
+   * admin, where the server's `PREVIEW_ORDER_VENUES` names it. It is NOT live trading: `liveTrading` stays false, no
+   * strategy goes live here and every route of the live order path refuses the venue. True only on a venue that has
+   * an `orders` factory; absent everywhere else.
+   */
+  previewOrders?: boolean;
 }
 
 /** Venue records -> `@hapiecoin/schema` records (throws `SchemaAdapterError` for what the schema cannot hold). */
@@ -200,6 +208,8 @@ export interface VenueAdapter extends VenueCore {
   readonly trading?: (options: DeltaTradingClientOptions) => DeltaTradingClient;
   /** ADR-179: the read-only account reader (a key check, balance, positions); absent on a venue whose account is not read this way. It can place no order. */
   readonly account?: (options: AccountReaderOptions) => VenueAccountReader;
+  /** ADR-181: the venue's order port (place, find, cancel), the one module that may send the venue an order; absent on a venue HapieCoin sends none to this way. */
+  readonly orders?: (options: OrderPortOptions) => VenueOrderPort;
 }
 
 export class UnknownVenueError extends Error {
@@ -244,6 +254,12 @@ export function tradingClientOf(adapter: VenueAdapter, options: DeltaTradingClie
 export function accountReaderOf(adapter: VenueAdapter, options: AccountReaderOptions): VenueAccountReader {
   if (adapter.account === undefined) throw new VenueCapabilityError(adapter.id, "account reader");
   return adapter.account(options);
+}
+
+/** The venue's order port (ADR-181); throws on a venue that has none. */
+export function orderPortOf(adapter: VenueAdapter, options: OrderPortOptions): VenueOrderPort {
+  if (adapter.orders === undefined) throw new VenueCapabilityError(adapter.id, "order port");
+  return adapter.orders(options);
 }
 
 /** The name a chip or a one-line message uses for a venue: its short label, else its label. */
