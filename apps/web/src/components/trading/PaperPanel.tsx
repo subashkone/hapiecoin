@@ -12,7 +12,7 @@ import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { strategyKeys, useCreateStrategy, useDeleteStrategy, useStrategies } from "@/lib/api/strategies";
 import { useAccountPositions, useLiveCancelOrder, useLiveRepriceOrder, useLiveRetry, useLiveSync } from "@/lib/api/live";
 import { type AccountRef, accountKey, accountLabel, accountRefOf } from "@/lib/accounts";
-import { useBrokers, useCredential, useSettings } from "@/lib/api/queries";
+import { useBrokers, useCredential, useReadOnlyAccounts, useSettings } from "@/lib/api/queries";
 import { type MindfulPauseInfo, mindfulFor } from "@/lib/strategy/mindful";
 import { BatchLiveDialog } from "./BatchLiveDialog";
 import { RetryDialog } from "./RetryDialog";
@@ -195,6 +195,11 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
   // closed = archived strategies that were traded in this mode; they stay on this tab under the Closed chip (ADR-059)
   const everyClosed = useMemo(() => (data ?? []).filter((s) => s.status === "archived" && s.tradingMode === kind), [data, kind]);
   const scope = useExchangeScope(useMemo(() => [...every, ...everyClosed], [every, everyClosed]));
+  // ADR-182: where this user could place single orders on the exchange in view, the chip does not say "no live trading"
+  // over a ticket for real orders. The key list is the one the account card reads (one request between them), and is
+  // asked for only on an exchange whose account is read: on Delta and on Deribit nothing is asked
+  const readOnlyKeys = useReadOnlyAccounts(kind === "live" && scope.about !== null && scope.dataOnly && readOnlyAccount(scope.about));
+  const ordersHere = scope.about !== null && (readOnlyKeys.data?.orderable ?? []).includes(scope.about);
   const all = useMemo(() => inScope(every, scope.on), [every, scope.on]);
   const closed = useMemo(() => inScope(everyClosed, scope.on), [everyClosed, scope.on]);
   const scopedData = useMemo(() => (scope.on === null || data === undefined ? data : inScope(data, scope.on)), [data, scope.on]);
@@ -447,12 +452,12 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
           </Button>
         ) : (
           <span className={cn("micro ml-auto rounded border px-1.5 py-0.5", connected && !scope.dataOnly ? "border-profit text-profit" : "border-border text-muted-foreground")} data-testid="live-exchange-chip" data-state={scope.dataOnly ? "unavailable" : undefined}>
-            {scope.dataOnly ? `no live trading on ${exchangeLabel(scope.about!)}` : connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected"}
+            {scope.dataOnly ? `${ordersHere ? "no strategy trading" : "no live trading"} on ${exchangeLabel(scope.about!)}` : connected ? <>exchange connected <TradingEnvTag /></> : "exchange not connected"}
           </span>
         )}
       </div>
       {kind === "live" && !scope.dataOnly ? <NetPositionsPanel money={money} /> : null}
-      {/* HC-TR-362 (ADR-179): on an exchange with no orders whose account can be read, what that account holds, read only */}
+      {/* HC-TR-362 (ADR-179): on an exchange that trades no strategies whose account can be read, what that account holds; the order ticket of ADR-182 stands under it where the server allows one */}
       {kind === "live" && scope.about !== null && scope.dataOnly && readOnlyAccount(scope.about) ? <AccountSnapshotCard venue={scope.about} /> : null}
       <div className="grid grid-cols-2 gap-2 px-3 py-2 sm:grid-cols-3 2xl:grid-cols-6" data-testid={`${kind}-strip`} data-portfolio={portfolio.pending ? "pending" : portfolio.open ? "ready" : "empty"}>
         <div className="rounded border border-border px-2 py-1.5"><div className="micro">Total P&amp;L</div><div className={cn("num text-[15px] font-medium", totals.total >= 0 ? "text-profit" : "text-loss")} data-testid={`${kind}-total`}>{fmtMoney(totals.total, money, { signed: true })}</div><div className="micro">{all.length} {all.length === 1 ? "trade" : "trades"} · {totals.open} open {totals.open === 1 ? "leg" : "legs"}</div></div>
@@ -470,7 +475,7 @@ export function PaperPanel({ book, feedLive, kind = "paper" }: { book: PaperBook
         ) : rows.length === 0 && filtered && !q && lifeRows.length > 0 ? (
           <EmptyState title="No trades match these filters" description={`${[coinOn, sourceLabel, accountOnLabel].filter(Boolean).join(" · ")}: nothing under ${LIFE.find((l) => l.key === life)!.label}`} action={<Button size="sm" variant="outline" onClick={clearFilters} data-testid={`${kind}-filters-clear`}>Clear filters</Button>} className="py-12" data-testid={`${kind}-empty`} />
         ) : scopeLabel !== null && !q && lifeRows.length === 0 && outOfView !== "" ? (
-          <EmptyState title={life === "closed" ? `No closed ${kind} trades on ${scopeLabel}` : life === "expiring" ? `Nothing expires within a day on ${scopeLabel}` : kind === "live" && scope.dataOnly ? `No live trades on ${scopeLabel}` : `No ${kind} trades on ${scopeLabel} yet`} description={`${kind === "live" && scope.dataOnly ? `${scopeLabel} is data-only on HapieCoin · ` : ""}${outOfView}`} action={<Button size="sm" variant="outline" onClick={() => { scope.pick("all"); turn(1); }} data-testid={`${kind}-exchanges-show-all`}>Show all exchanges</Button>} className="py-12" data-testid={`${kind}-empty`} />
+          <EmptyState title={life === "closed" ? `No closed ${kind} trades on ${scopeLabel}` : life === "expiring" ? `Nothing expires within a day on ${scopeLabel}` : kind === "live" && scope.dataOnly ? `No live trades on ${scopeLabel}` : `No ${kind} trades on ${scopeLabel} yet`} description={`${kind === "live" && scope.dataOnly ? `${scopeLabel} ${ordersHere ? "trades no strategies" : "is data-only"} on HapieCoin · ` : ""}${outOfView}`} action={<Button size="sm" variant="outline" onClick={() => { scope.pick("all"); turn(1); }} data-testid={`${kind}-exchanges-show-all`}>Show all exchanges</Button>} className="py-12" data-testid={`${kind}-empty`} />
         ) : rows.length === 0 ? (
           <EmptyState title={q ? `No matching ${kind} trades` : life === "closed" ? `No closed ${kind} trades yet` : life === "expiring" ? "Nothing expires within a day" : kind === "paper" ? "No paper trades yet" : "No live trades"} description={q ? "Try a different search" : life !== "open" ? "The Open chip shows what is running" : kind === "paper" ? "Click Paper trade in the Builder to begin" : "Go live from a paper card, or pick Live in the Builder's trade dialog."} className="py-12" data-testid={`${kind}-empty`} />
         ) : (

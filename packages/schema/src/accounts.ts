@@ -144,8 +144,13 @@ export const ReadOnlyAccount = z.strictObject({
 });
 export type ReadOnlyAccount = z.infer<typeof ReadOnlyAccount>;
 
-/** The trader's read-only keys, and the venues on which this trader may connect one here (empty where none may). */
-export const ReadOnlyAccountList = z.strictObject({ items: z.array(ReadOnlyAccount), linkable: z.array(Venue) });
+/**
+ * The trader's read-only keys, and the venues on which this trader may connect one here (empty where none may).
+ * `orderable` (ADR-182) names the venues on which this trader could place single orders through such a key on this
+ * server: none for anyone but an admin, and none where the server's setting names no venue. A server from before it
+ * sends none, which reads as none.
+ */
+export const ReadOnlyAccountList = z.strictObject({ items: z.array(ReadOnlyAccount), linkable: z.array(Venue), orderable: z.array(Venue).default([]) });
 export type ReadOnlyAccountList = z.infer<typeof ReadOnlyAccountList>;
 
 /**

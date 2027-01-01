@@ -218,6 +218,9 @@ describe("HC-SH-155 a read-only key and its account (ADR-179)", () => {
     // the two lists do not parse each other's rows: a read-only key cannot pass for a trading key
     expect(BrokerCredentialPublic.safeParse(key).success).toBe(false);
     expect(ReadOnlyAccountList.safeParse({ items: [key], linkable: ["coinswitch"] }).success).toBe(true);
+    expect(ReadOnlyAccountList.parse({ items: [key], linkable: ["coinswitch"] }).orderable).toEqual([]); // ADR-182: a server from before the field names none
+    expect(ReadOnlyAccountList.parse({ items: [key], linkable: ["coinswitch"], orderable: ["coinswitch"] }).orderable).toEqual(["coinswitch"]);
+    expect(ReadOnlyAccountList.safeParse({ items: [key], linkable: [], orderable: ["somewhere"] }).success).toBe(false);
     expect(ReadOnlyAccountList.safeParse({ items: [key] }).success).toBe(false);
     expect(ReadOnlyAccountList.safeParse({ items: [], linkable: ["somewhere"] }).success).toBe(false);
   });

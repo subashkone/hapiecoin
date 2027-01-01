@@ -30,7 +30,7 @@
  *  - a placement names itself (`idempotencyKey`): the same request sent twice answers the first order.
  * Nothing here touches Delta Exchange India's order path, `strategy_orders`, or `dataOnlyReason`.
  */
-import { ApiError, Id, OrderConsent, PREVIEW_ORDER_OPEN_STATES, PreviewOrder, PreviewOrderConfirm, PreviewOrderList, PreviewOrderPlace, type Venue, compareDecimal, isPositiveDecimal, orderConsentWords } from "@hapiecoin/schema";
+import { ApiError, Id, OrderConsent, PREVIEW_ORDER_OPEN_STATES, PreviewOrder, PreviewOrderConfirm, PreviewOrderList, PreviewOrderPlace, PreviewOrderTicket, PreviewOrderTicketQuery, type Venue, compareDecimal, isPositiveDecimal, orderConsentWords } from "@hapiecoin/schema";
 import { AccountReadError, type AccountCredentials, type FindOrderAnswer, type Instrument, type PlaceOrderAnswer, type Quote, type VenueOrderPort, canonDecimal, getVenueCore } from "@hapiecoin/venues";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
@@ -38,7 +38,7 @@ import type { Context } from "hono";
 import { accountReaderOfUser } from "../account-read.js";
 import { auditFrom } from "../audit.js";
 import { brokerCredentials, brokers, venueOrderConsents, venueOrders } from "../db/schema.js";
-import { CANCEL_READ_BACK_WAITS_MS, MAX_ORDER_ATTEMPTS, type OrderPatch, READ_BACK_WAITS_MS, type VenueOrderRow, checkOrder, foundPatch, heldBack, inFlight, isOpenState, mayBeRepeat, orderPortOfUser, readBack, readSince, secondsUntilBelievable, stateFromVenue, toPreviewOrder } from "../preview-orders.js";
+import { CANCEL_READ_BACK_WAITS_MS, IN_FLIGHT_MS, MAX_ORDER_ATTEMPTS, type OrderPatch, READ_BACK_WAITS_MS, type VenueOrderRow, checkOrder, foundPatch, heldBack, inFlight, isOpenState, mayBeRepeat, orderPortOfUser, readBack, readSince, secondsUntilBelievable, stateFromVenue, ticketTerms, toPreviewOrder } from "../preview-orders.js";
 import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
 import { requireAdmin } from "../security/guards.js";
@@ -87,9 +87,12 @@ export function registerPreviewOrderRoutes(app: OpenAPIHono<AppEnv>, deps: AppDe
     return row !== undefined && row.userId === key.userId && row.keyConnectedAt.getTime() === key.connectedAt.getTime() ? row.agreedAt : null;
   }
 
+  const notAgreed = (venue: string): string => `This key was connected to read the account · agree first that it may place orders on ${labelOf(venue)}`;
+  const dayFull = (max: number): string => `${max} orders were sent today, the most for one day · the count starts again at 00:00 UTC`;
+
   /** Lock 3. */
   async function requireAgreed(key: KeyRow, venue: string): Promise<void> {
-    if ((await agreedAt(key)) === null) throw errors.conflict(`This key was connected to read the account · agree first that it may place orders on ${labelOf(venue)}`);
+    if ((await agreedAt(key)) === null) throw errors.conflict(notAgreed(venue));
   }
 
   /** The caller's own order. */
@@ -264,8 +267,75 @@ export function registerPreviewOrderRoutes(app: OpenAPIHono<AppEnv>, deps: AppDe
       const open = await deps.db.select().from(venueOrders).where(and(eq(venueOrders.userId, me.id), inArray(venueOrders.state, [...PREVIEW_ORDER_OPEN_STATES]))).orderBy(desc(venueOrders.createdAt));
       const newest = await deps.db.select().from(venueOrders).where(eq(venueOrders.userId, me.id)).orderBy(desc(venueOrders.createdAt)).limit(50);
       const rows = [...open, ...newest.filter((r) => !open.some((o) => o.id === r.id))].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-      const limits = { maxPremium: String(deps.config.previewOrders.maxPremium), maxPerDay: deps.config.previewOrders.maxPerDay, usedToday: await usedToday(me.id, new Date()) };
+      const limits = { maxPremium: String(deps.config.previewOrders.maxPremium), maxPerDay: deps.config.previewOrders.maxPerDay, usedToday: await usedToday(me.id, new Date()), waitMs: graceMs(), inFlightMs: IN_FLIGHT_MS };
       return c.json({ items: rows.map(toPreviewOrder), realMoney: true as const, limits }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/v1/preview-orders/ticket",
+      tags: ["preview-orders"],
+      summary: "What one order would be before it is sent: its size, price step, the market as the server reads it, how far from it the price may be, the cost, and the refusal a placement would get. Sends nothing and reads no account (HC-TR-369)",
+      security: cookieAuth,
+      middleware: admin,
+      request: { query: PreviewOrderTicketQuery },
+      responses: { 200: jsonContent(PreviewOrderTicket, "The order as it would be checked"), 400: errorResponses[400], 401: errorResponses[401], 403: errorResponses[403], 404: errorResponses[404], 409: errorResponses[409], 503: jsonContent(ApiError, "The exchange's list and prices could not be read") },
+    }),
+    async (c) => {
+      const me = currentUser(c);
+      const q = c.req.valid("query");
+      const { key, venue } = await keyOf(me, q.accountId);
+      portOf(me, venue); // locks 1 and 2: nothing is said of an order where none can be sent
+      const label = labelOf(venue);
+      const { symbol, asset, expiry, strike, kind } = q;
+      const parts = asset !== undefined && expiry !== undefined && strike !== undefined && kind !== undefined ? { asset, expiry, strike, kind } : null;
+      if (symbol === undefined && parts === null) throw errors.badRequest("Name the option: its symbol, or its coin, expiry, strike and kind");
+      const market = deps.venueRestFor?.(venue) ?? null;
+      if (market === null) throw errors.unavailable(`${label}'s prices are not read on this server, so an order cannot be checked`);
+      let instrument: Instrument | undefined;
+      let quote: Quote | undefined;
+      try {
+        const list = await market.products();
+        // by the exchange's own name, or by what the option is: the strike is one the exchange lists for that expiry, or there is no option (ADR-006)
+        instrument = symbol !== undefined ? list.find((i) => i.symbol === symbol) : list.find((i) => parts !== null && i.underlying === parts.asset && i.expiryDate === parts.expiry && i.kind === parts.kind && i.strike !== null && compareDecimal(i.strike, parts.strike) === 0);
+        const found = instrument;
+        if (found !== undefined) quote = (await market.tickers(found.underlying)).find((x) => x.symbol === found.symbol);
+      } catch (e) {
+        deps.logger.warn({ err: errorMessage(e), userId: me.id, venue }, "order ticket: the market could not be read");
+        throw errors.unavailable(`${label}'s list and prices could not be read, so an order cannot be checked · try again in a moment`);
+      }
+      const now = new Date();
+      const limits = deps.config.previewOrders;
+      const named = instrument?.symbol ?? symbol ?? (parts === null ? "" : `${parts.asset} ${parts.expiry} ${parts.strike} ${parts.kind}`);
+      const terms = ticketTerms({ label, symbol: named, side: q.side, price: q.price === undefined ? null : canonDecimal(q.price), instrument, quote, limits });
+      const agreed = (await agreedAt(key)) !== null;
+      const used = await usedToday(me.id, now);
+      // the locks in the order a placement meets them (3, 4, 6, then 7 to 11); the first that would stop it is the one named
+      const refusal = !agreed ? notAgreed(venue) : ((await tradingBlockedReason(deps, me)) ?? (used >= limits.maxPerDay ? dayFull(limits.maxPerDay) : terms.refusal));
+      const text = (v: string | null | undefined): string | null => (v !== undefined && v !== null && isPositiveDecimal(v) ? v : null);
+      return c.json(
+        {
+          accountId: key.id,
+          venue,
+          side: q.side,
+          symbol: instrument?.symbol ?? null,
+          sizeAsset: instrument?.underlying ?? null,
+          quoteAsset: instrument?.quoteAsset ?? null,
+          bid: text(quote?.bid),
+          ask: text(quote?.ask),
+          mark: text(quote?.mark),
+          price: q.price === undefined ? null : canonDecimal(q.price),
+          ...terms,
+          refusal,
+          limits: { maxPremium: String(limits.maxPremium), maxPerDay: limits.maxPerDay, usedToday: used, bandPct: limits.bandPct },
+          agreed,
+          realMoney: true as const,
+          readAt: now.toISOString(),
+        },
+        200,
+      );
     },
   );
 
@@ -299,7 +369,7 @@ export function registerPreviewOrderRoutes(app: OpenAPIHono<AppEnv>, deps: AppDe
       await rateLimit(c); // lock 6
       const now = new Date();
       const max = deps.config.previewOrders.maxPerDay;
-      if ((await usedToday(me.id, now)) >= max) throw errors.conflict(`${max} orders were sent today, the most for one day · the count starts again at 00:00 UTC`);
+      if ((await usedToday(me.id, now)) >= max) throw errors.conflict(dayFull(max));
       const price = canonDecimal(body.price);
       const creds = await unsealKey(deps, me, key.brokerId, key);
       const qty = await vet(me, venue, creds, { symbol: body.symbol, side: body.side, price }); // locks 7 to 12
@@ -335,7 +405,7 @@ export function registerPreviewOrderRoutes(app: OpenAPIHono<AppEnv>, deps: AppDe
       }
       try {
         // counted again with the row in it: requests that arrived together cannot each pass the count made before them
-        if ((await usedToday(me.id, now)) > max) throw errors.conflict(`${max} orders were sent today, the most for one day · the count starts again at 00:00 UTC`);
+        if ((await usedToday(me.id, now)) > max) throw errors.conflict(dayFull(max));
         // the key once more, now that the row stands between it and being removed or connected again: were it changed
         // while this request was being checked, the order would go out through a key it could never be followed with
         if (!(await keyUnchanged())) throw errors.conflict(KEY_CHANGED);

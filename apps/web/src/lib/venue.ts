@@ -137,10 +137,13 @@ export function notOfferedNote(venue: string): string {
  * The plain sentence the UI shows wherever a live path is refused on a venue with no live trading (mirrors the API's
  * 409). `mayLink` is the server's answer that THIS user may connect a key that reads the account there (ADR-179):
  * only then does the sentence speak of a key, because nobody is told about a key they cannot connect. Without it the
- * sentence is the one it always was, for every venue.
+ * sentence is the one it always was, for every venue. `mayOrder` is the server's answer that this user could place
+ * single orders through such a key (ADR-182).
  */
-export function dataOnlyNote(venue: string, mayLink = false): string {
+export function dataOnlyNote(venue: string, mayLink = false, mayOrder = false): string {
   const label = getVenueCore(venue).label;
+  // ADR-182: where this user could place single orders through such a key, the sentence does not say a key only reads
+  if (mayLink && mayOrder && readOnlyAccount(venue)) return `${label} on HapieCoin is for chains, analysis and paper trading. Strategies are not traded live there; a connected key reads the account, and places single orders only where you agreed to that on the Live tab.`;
   if (mayLink && readOnlyAccount(venue)) return `${label} on HapieCoin is for chains, analysis and paper trading. Live orders are not available; a connected key only reads the account.`;
   return `${label} is data-only on HapieCoin: chains, analysis and paper trading. API keys and live orders are not available.`;
 }

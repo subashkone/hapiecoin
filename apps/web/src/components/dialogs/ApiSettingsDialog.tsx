@@ -120,6 +120,12 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
   const reads = broker !== undefined && readOnlyAccount(broker.venue);
   const readsLabel = reads ? getVenueCore(broker.venue).label : "";
   const mayLink = reads && linkable.includes(broker.venue);
+  // HC-SH-158 (ADR-182): where the server says this user could place single orders through such a key, the dialog no
+  // longer says that none are ever placed: a key still only reads until its owner agrees to more, on the Live tab
+  const mayOrder = reads && (readOnly.data?.orderable ?? []).includes(broker.venue);
+  /** What such a key is for, in two words: it only reads, unless this user could agree to more. */
+  const readsAs = mayOrder ? "reads the account" : "read only";
+  const noOrders = reads ? (mayOrder ? `A key only reads the account until you agree, on the Live tab, that it may place orders on ${readsLabel}.` : `HapieCoin places no orders on ${readsLabel}.`) : "";
   const mine = reads ? readOnlyItems.filter((k) => k.brokerId === brokerId) : accountsOf(items, brokerId);
   // a key or a secret typed for one kind of exchange is never left in the boxes for the other
   const wasReading = useRef(reads);
@@ -182,7 +188,7 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
             setApiKey("");
             setCode("");
             setCodeError(null);
-            toast.success(`${readsLabel} key connected`, { description: replacing ? `Key for ${label.trim()} replaced · read only` : "Read only: balance and positions. No orders are placed" });
+            toast.success(`${readsLabel} key connected`, { description: mayOrder ? `It reads balance and positions · it places orders only once you agree to that on the Live tab` : replacing ? `Key for ${label.trim()} replaced · read only` : "Read only: balance and positions. No orders are placed" });
           },
           onError: (e) => {
             if (!refused(e, "Save Failed")) toast.error("Save Failed", { description: e.message });
@@ -249,7 +255,7 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
           <DialogTitle>{reads ? `${readsLabel} API Settings` : "Delta Exchange API Settings"}</DialogTitle>
           <DialogDescription>
             {reads
-              ? `Connect a ${readsLabel} key so HapieCoin can read that account's balance and open positions. HapieCoin places no orders on ${readsLabel}.`
+              ? `Connect a ${readsLabel} key so HapieCoin can read that account's balance and open positions. ${noOrders}`
               : "Connect your exchange account for live trading and wallet balance. A sub-account is one more key with its own name."}
           </DialogDescription>
         </DialogHeader>
@@ -276,15 +282,15 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
                 <>
                   <Check className="size-4 text-muted-foreground" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <b>{mine.length === 1 ? "Connected · read only" : `Connected · read only · ${mine.length} keys`}</b>
+                    <b>{mine.length === 1 ? `Connected · ${readsAs}` : `Connected · ${readsAs} · ${mine.length} keys`}</b>
                     <div className="text-muted-foreground" data-testid="api-readonly-what">
-                      {mayLink ? `Balance and positions are read. No order can be placed on ${readsLabel} from HapieCoin.` : `This account is not being read right now. No order can be placed on ${readsLabel} from HapieCoin.`}
+                      {mayOrder ? `Balance and positions are read. Orders are placed on ${readsLabel} only with a key you agreed to on the Live tab.` : mayLink ? `Balance and positions are read. No order can be placed on ${readsLabel} from HapieCoin.` : `This account is not being read right now. No order can be placed on ${readsLabel} from HapieCoin.`}
                     </div>
                     <div className="mt-1 flex flex-col gap-1" data-testid="api-readonly-accounts">
                       {mine.map((it) => (
                         <div key={it.id} className="flex flex-wrap items-center gap-2 rounded border border-border px-2 py-1 font-mono text-2xs" data-testid="api-readonly-account" data-label={it.label}>
                           <b className="font-sans">{it.label}</b>
-                          <span className="micro rounded border border-border px-1 font-sans">read only</span>
+                          <span className="micro rounded border border-border px-1 font-sans" data-testid="api-readonly-pill">{mayOrder ? "reads · orders only if agreed" : "read only"}</span>
                           <span className="text-muted-foreground">API Key: {it.apiKeyMasked}</span>
                           <span className="text-muted-foreground">Connected: {fmtDate(it.connectedAt)}</span>
                           <Button variant="ghost" size="sm" className="ml-auto text-destructive" loading={disconnectReadOnly.isPending && disconnectReadOnly.variables !== undefined && disconnectId(disconnectReadOnly.variables) === it.id} onClick={() => removeReadOnly(it.id, it.label)} title="Remove this key · HapieCoin stops reading the account" data-testid="disconnect-readonly" data-account-id={it.id}>
@@ -300,7 +306,7 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
                   <CircleAlert className="size-4 text-muted-foreground" aria-hidden="true" />
                   <div>
                     <b>No {readsLabel} key connected</b>
-                    <div className="text-muted-foreground">{mayLink ? `A key lets HapieCoin read the account's balance and positions. It places no orders on ${readsLabel}.` : `Paper trading on ${readsLabel} needs no key.`}</div>
+                    <div className="text-muted-foreground">{mayLink ? `A key lets HapieCoin read the account's balance and positions. ${mayOrder ? noOrders : `It places no orders on ${readsLabel}.`}` : `Paper trading on ${readsLabel} needs no key.`}</div>
                   </div>
                 </>
               )}
@@ -371,7 +377,7 @@ export function ApiSettingsDialog({ open, onOpenChange }: DialogProps) {
             </p>
           ) : (
             <>
-              <div className="micro mt-4 mb-1.5">{reads ? (mine.length ? `Add a ${readsLabel} key or replace one · read only` : `${readsLabel} API key · read only`) : mine.length ? "Add a key (a sub-account) or replace one" : "API Credentials"}</div>
+              <div className="micro mt-4 mb-1.5">{reads ? (mine.length ? `Add a ${readsLabel} key or replace one · ${readsAs}` : `${readsLabel} API key · ${readsAs}`) : mine.length ? "Add a key (a sub-account) or replace one" : "API Credentials"}</div>
               <Field label="Account name">
                 <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Main, Sub 1, Hedge book…" maxLength={32} data-testid="api-label" />
               </Field>

@@ -34,6 +34,8 @@ export interface RequestOptions<T> {
   signal?: AbortSignal;
   /** Headers for this call only (the second-factor code, ADR-086). */
   headers?: Record<string, string>;
+  /** Told the status of a successful answer, where it says something the body does not (200 "already made" against 201 "made", ADR-182). */
+  onStatus?: (status: number) => void;
 }
 
 /** Build the error thrown for a non-2xx response; tolerant of non-JSON bodies. */
@@ -73,6 +75,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     if (opts.signal) init.signal = opts.signal;
     const res = await doFetch(base + path, init);
     if (!res.ok) throw await parseApiError(res);
+    opts.onStatus?.(res.status);
     if (!opts.schema) return undefined as T;
     if (res.status === 204) throw new ApiError(res.status, "EMPTY_RESPONSE", `Expected a body from ${path}`);
     const json: unknown = await res.json();

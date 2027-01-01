@@ -14,6 +14,7 @@ import { mockPlaybookRecords } from "./mock-playbooks";
 import { type MockProposalMark, mockProposals } from "./mock-proposals";
 import { expiriesOf } from "./fixtures/chain";
 import { mockIvHistory, mockMarkHistory } from "./mock-market";
+import { type MockOrderBook, newOrderBook, orderableFor, registerMockPreviewOrders } from "./mock-preview-orders";
 import { DEFAULT_PUBLIC_PAGE, Handle, publicTraderFrom, AlertCreate, AlertPatch, AlertTrigger, INTERVAL_MONTHS, LIMIT_KEYS, LIMIT_LABELS, MAX_ALERTS, bannerSchedule, base64Bytes, breakdownFor, commissionFor, invoiceNumber, toPaise, maskApiKey, monthKey, renderTemplate, realizedPnl, toDecimal, type CloseReason, RulesBody, ruleLevel, nearestSettlement, settleInstantMs, MAX_ACCOUNTS_PER_BROKER, type FillLike, verifiedFromFills, sumSince, dayBack } from "@hapiecoin/schema";
 
 export const SESSION_COOKIE = "better-auth.session_token";
@@ -61,6 +62,8 @@ interface Account {
   /** ADR-180: how often the orders and fills, and the export, were asked for. */
   activityReads: number;
   exportReads: number;
+  /** ADR-181, ADR-182: this account's agreements, single orders and the stand-in exchange behind them; a test turns its knobs. */
+  orderBook: MockOrderBook;
   /** Fills "read from the exchange" per key (ADR-073); every product is a 0.001 BTC contract here. */
   fills: (FillLike & { id: string; accountId: string })[];
   /** Refresh presses (tests assert the read happened). */
@@ -200,6 +203,10 @@ export interface MockState {
   tradingEnv: "testnet" | "production";
   /** ADR-179 test knob: the venues this mock server reads accounts on (the API's ACCOUNT_READ_VENUES); none by default, as on every real server today. */
   accountReadVenues: Venue[];
+  /** ADR-181 test knob: the venues this mock server sends single orders to (the API's PREVIEW_ORDER_VENUES); none by default, as on every real server today. */
+  previewOrderVenues: Venue[];
+  /** ADR-182 test knob: how long after an order was sent the mock refuses to send it again or to settle it (the API's PREVIEW_ORDER_GRACE_MS). */
+  previewOrderWaitMs: number;
   /** OTPs issued: `${email}:${type}` → code (always TEST_OTP, but recorded for assertions). */
   otps: Map<string, string>;
 }
@@ -287,6 +294,7 @@ export function createAccount(
     accountActivity: { orders: [], fills: [], gaps: [] },
     activityReads: 0,
     exportReads: 0,
+    orderBook: newOrderBook(),
     fills: [],
     verifiedReads: 0,
     publicPage: { ...DEFAULT_PUBLIC_PAGE },
@@ -319,7 +327,7 @@ export function createSession(state: MockState, email: string): string {
 
 export function createMockApi(state: MockState = { plans: seedPlans(),
     menuItems: seedMenuItems(),
-    accounts: new Map(), commissions: [], banners: [], savedStrategies: [], savedBacktests: [], savedBacktestReads: 1, savedBacktestSource: true, savedPaper: {}, savedApprovers: [], mandates: [], autopilotLive: false, mandatesDown: false, coupons: [], payments: [], checkoutMode: "mock", clientErrors: [], backtestDays: 12, replayDays: 12, tradingEnv: "testnet", accountReadVenues: [], ivHistoryDays: 365, telegramConfigured: true, telegramAutoLink: true, campaigns: [], invites: [], sessions: new Map(), otps: new Map() }) {
+    accounts: new Map(), commissions: [], banners: [], savedStrategies: [], savedBacktests: [], savedBacktestReads: 1, savedBacktestSource: true, savedPaper: {}, savedApprovers: [], mandates: [], autopilotLive: false, mandatesDown: false, coupons: [], payments: [], checkoutMode: "mock", clientErrors: [], backtestDays: 12, replayDays: 12, tradingEnv: "testnet", accountReadVenues: [], previewOrderVenues: [], previewOrderWaitMs: 60_000, ivHistoryDays: 365, telegramConfigured: true, telegramAutoLink: true, campaigns: [], invites: [], sessions: new Map(), otps: new Map() }) {
   const app = new Hono();
 
   const err = (c: Context, status: 400 | 401 | 402 | 403 | 404 | 409 | 429 | 503, code: string, message: string, details?: Record<string, unknown>) =>
@@ -991,8 +999,12 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
       const held = acc.readOnlyKeys.filter((k) => k.brokerId === body.brokerId);
       const known = held.find((k) => k.label === label);
       if (!known && held.length >= MAX_ACCOUNTS_PER_BROKER) return err(c, 400, "BAD_REQUEST", `At most ${MAX_ACCOUNTS_PER_BROKER} accounts per exchange`);
+      // ADR-181, like the API: a key with an order that may still be open is not connected again, since the order could then not be followed
+      const openThrough = known ? acc.orderBook.orders.filter((o) => o.accountId === known.id && (o.state === "sent" || o.state === "unconfirmed" || o.state === "resting")).length : 0;
+      if (openThrough > 0) return err(c, 409, "CONFLICT", `${openThrough === 1 ? "An order" : `${openThrough} orders`} sent through this key may still be open · check or cancel ${openThrough === 1 ? "it" : "them"} before connecting the key again`);
       const made: ReadOnlyAccount = { id: known?.id ?? id("crd"), brokerId: body.brokerId, venue, label, apiKeyMasked: maskApiKey(body.apiKey), connectedAt: new Date().toISOString(), whitelistedIp: WHITELIST_IP };
       acc.readOnlyKeys = known ? acc.readOnlyKeys.map((k) => (k.id === known.id ? made : k)) : [...acc.readOnlyKeys, made];
+      if (known) delete acc.orderBook.consents[known.id]; // ADR-181, like the API: a key connected again is another key, with no agreement
       // the route answers the key in the trading keys' shape, which names no venue
       return c.json({ id: made.id, brokerId: made.brokerId, label: made.label, apiKeyMasked: made.apiKeyMasked, connectedAt: made.connectedAt, whitelistedIp: made.whitelistedIp }, 201);
     }
@@ -1025,7 +1037,9 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
   });
   v1.get("/credentials/whitelist-ip", (c) => c.json({ ip: WHITELIST_IP }));
   // ADR-179: the keys that only read an account, and what such an account holds
-  v1.get("/credentials/read-only", (c) => c.json({ items: current(c)!.readOnlyKeys, linkable: linkableFor(current(c)!) }));
+  v1.get("/credentials/read-only", (c) => c.json({ items: current(c)!.readOnlyKeys, linkable: linkableFor(current(c)!), orderable: orderableFor(current(c)!, state.previewOrderVenues.filter((v) => state.accountReadVenues.includes(v))) }));
+  // ADR-181, ADR-182: the agreement for a key, the ticket and the single orders of a preview exchange
+  registerMockPreviewOrders(v1, { current: (c) => current(c) ?? undefined, err, secondFactorRefusal, settings: () => ({ venues: state.previewOrderVenues.filter((v) => state.accountReadVenues.includes(v)), waitMs: state.previewOrderWaitMs, inFlightMs: 30_000 }) });
   v1.get("/credentials/:id/account", (c) => {
     const acc = current(c)!;
     const key = acc.readOnlyKeys.find((k) => k.id === c.req.param("id"));

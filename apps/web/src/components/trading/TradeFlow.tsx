@@ -83,6 +83,7 @@ export function TradeFlow({ book }: { book: PaperBook }) {
   // ADR-179: asked only on an exchange whose account can be read with a key, and only to word the "no live orders" sentence for a user who may connect one
   const readOnlyKeys = useReadOnlyAccounts(readOnlyAccount(tradeVenue));
   const mayLinkHere = (readOnlyKeys.data?.linkable ?? []).includes(tradeVenue);
+  const mayOrderHere = (readOnlyKeys.data?.orderable ?? []).includes(tradeVenue);
   // HC-TR-345 (ADR-172): a venue with no profile at all gets a way forward in the dialog, once the list has loaded
   const venueOffer = useMemo(() => feeProfileFor(tradeVenue, [], null), [tradeVenue]);
   const noProfile =
@@ -256,7 +257,8 @@ export function TradeFlow({ book }: { book: PaperBook }) {
         accounts={credential?.items ?? []}
         initialAccountId={target?.accountId ?? null}
         connected={connected}
-        dataOnly={dataOnly(tradeVenue) ? dataOnlyNote(tradeVenue, mayLinkHere) : null}
+        dataOnly={dataOnly(tradeVenue) ? dataOnlyNote(tradeVenue, mayLinkHere, mayOrderHere) : null}
+        dataOnlyTitle={mayLinkHere && mayOrderHere ? "No strategy trading here" : undefined}
         venue={tradeVenue}
         priceModeLabel={customPrices ? "Custom (entered prices)" : `Live (${getVenueCore(tradeVenue).label})`}
         lockLive={flow.mode === "live"}

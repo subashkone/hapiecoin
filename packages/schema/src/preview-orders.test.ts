@@ -1,7 +1,7 @@
 // ADR-181: the shapes of a single order on a preview exchange. They are strict on purpose: an order for real money is
 // never read loosely, and a request can carry neither a size nor an order type.
 import { describe, expect, it } from "vitest";
-import { OrderConsent, PREVIEW_ORDER_OPEN_STATES, PREVIEW_ORDER_STATES, PreviewOrder, PreviewOrderConfirm, PreviewOrderList, PreviewOrderPlace, orderConsentWords } from "./preview-orders.js";
+import { OrderConsent, PREVIEW_ORDER_OPEN_STATES, PREVIEW_ORDER_STATES, PreviewOrder, PreviewOrderConfirm, PreviewOrderList, PreviewOrderPlace, PreviewOrderTicket, PreviewOrderTicketQuery, orderConsentWords } from "./preview-orders.js";
 
 const ORDER = {
   id: "hc_AbCdEf012345",
@@ -23,6 +23,7 @@ const ORDER = {
   realMoney: true,
   createdAt: "2027-01-04T09:30:00.000Z",
   updatedAt: "2027-01-04T09:30:01.000Z",
+  sentAt: "2027-01-04T09:30:00.000Z",
   checkedAt: null,
 };
 
@@ -46,9 +47,40 @@ describe("HC-TR-366 an order on a preview exchange, as the API answers it (ADR-1
   });
 
   it("HC-TR-366 the list says it too, with the limits on an order", () => {
-    const list = { items: [ORDER], realMoney: true, limits: { maxPremium: "10", maxPerDay: 10, usedToday: 1 } };
+    const list = { items: [ORDER], realMoney: true, limits: { maxPremium: "10", maxPerDay: 10, usedToday: 1, waitMs: 60000, inFlightMs: 30000 } };
     expect(PreviewOrderList.parse(list)).toEqual(list);
     expect(PreviewOrderList.safeParse({ ...list, realMoney: false }).success).toBe(false);
+    // the waits are the server's, and an order says when it was last sent: a screen counts down from nothing of its own (ADR-182)
+    expect(PreviewOrderList.safeParse({ ...list, limits: { maxPremium: "10", maxPerDay: 10, usedToday: 1 } }).success).toBe(false);
+    expect(PreviewOrderList.safeParse({ ...list, limits: { ...list.limits, waitMs: -1 } }).success).toBe(false);
+    const unsent: Record<string, unknown> = { ...ORDER };
+    delete unsent["sentAt"];
+    expect(PreviewOrder.safeParse(unsent).success).toBe(false);
+  });
+});
+
+describe("HC-TR-369 one order as the server would check it, before it is sent (ADR-182)", () => {
+  const ASK = { accountId: "crd_1", side: "buy" };
+  const TICKET = { accountId: "crd_1", venue: "coinswitch", side: "buy", symbol: "BTC-24SEP27-46000-C-USDT", qty: "0.01", sizeAsset: "BTC", quoteAsset: "USDT", bid: "240", ask: "260", mark: "250", price: "255", tick: "5", bound: { price: "273", from: "best ask" }, cost: "2.55", limits: { maxPremium: "10", maxPerDay: 10, usedToday: 0, bandPct: 5 }, agreed: true, refusal: null, realMoney: true, readAt: "2027-01-04T09:30:00.000Z" };
+
+  it("HC-TR-369 the question names the option by its symbol or by what it is, and carries no size", () => {
+    expect(PreviewOrderTicketQuery.parse({ ...ASK, symbol: " BTC-24SEP27-46000-C-USDT " }).symbol).toBe("BTC-24SEP27-46000-C-USDT");
+    const parts = { ...ASK, asset: "BTC", expiry: "2027-09-24", strike: "46000", kind: "call", price: "255" };
+    expect(PreviewOrderTicketQuery.parse(parts)).toEqual(parts);
+    expect(PreviewOrderTicketQuery.parse(ASK)).toEqual(ASK); // the route says which of the two is missing
+    for (const bad of [{ side: "hold" }, { price: "0" }, { price: "-5" }, { strike: "0" }, { expiry: "24 Sep 2027" }, { kind: "future" }, { symbol: " " }]) expect(PreviewOrderTicketQuery.safeParse({ ...parts, ...bad }).success, JSON.stringify(bad)).toBe(false);
+    const unkeyed: Record<string, unknown> = { ...parts };
+    delete unkeyed["accountId"];
+    expect(PreviewOrderTicketQuery.safeParse(unkeyed).success).toBe(false);
+  });
+
+  it("HC-TR-369 the answer always says real money, and a figure the server could not give is null, never a zero", () => {
+    expect(PreviewOrderTicket.parse(TICKET)).toEqual(TICKET);
+    const blind = { ...TICKET, symbol: null, qty: null, sizeAsset: null, quoteAsset: null, bid: null, ask: null, mark: null, price: null, tick: null, bound: null, cost: null, agreed: false, refusal: "BTC 2027-09-24 46500 call is not an option CoinSwitch lists for trading right now" };
+    expect(PreviewOrderTicket.parse(blind)).toEqual(blind);
+    expect(PreviewOrderTicket.safeParse({ ...TICKET, realMoney: false }).success).toBe(false);
+    expect(PreviewOrderTicket.safeParse({ ...TICKET, bound: { price: "273", from: "last trade" } }).success).toBe(false);
+    expect(PreviewOrderTicket.safeParse({ ...TICKET, size: "1" }).success).toBe(false);
   });
 });
 
