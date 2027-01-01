@@ -10548,6 +10548,36 @@
   "evidence": "ADR-179 (30 Dec 2026): apps/web/src/components/trading/AccountSnapshotCard.tsx, PaperPanel.tsx (one line), apps/web/src/lib/api/queries.ts (useReadOnlyAccounts, useAccountSnapshot); test: apps/web/src/components/trading/account-snapshot.test.tsx HC-TR-362"
  },
  {
+  "id": "HC-TR-363",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Trading · server",
+  "feature": "The recent orders and fills of a connected CoinSwitch account are read, as CoinSwitch reports them",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (venues, api, schema)",
+  "acceptance": "For a key connected to read a CoinSwitch account the server also reads every open order, the latest closed orders and the latest fills of each coin. An order keeps CoinSwitch's own word for its state, and of an order listed twice the fresher copy is kept; a fill keeps its fee and any further charge as sent, whatever its form. The open orders must be read whole or the read fails; any other part that could not be read is named, so that what is listed is never passed off as the whole. The reader can still only read: five addresses, all of them reads. The exchange's own answers can also be had as they came, with the fields named like an id and the page cursors replaced on the server; the file says what was and was not replaced, for the owner to look at before passing it on. Nothing here places an order",
+  "evidence": "ADR-180, GAPS #213 (31 Dec 2026): packages/venues/src/coinswitch/account.ts (getActivity, exportRaw, PATHS), packages/venues/src/port/account.ts, apps/api/src/routes/account-read.ts (GET /v1/credentials/{id}/account/activity and /export), apps/api/src/account-read.ts (maskIds), packages/schema/src/accounts.ts (AccountActivity, AccountExport); tests: venues coinswitch/account.test.ts HC-TR-363, api account-read.test.ts HC-TR-363, schema accounts.test.ts HC-TR-363"
+ },
+ {
+  "id": "HC-TR-364",
+  "area": "21-trading",
+  "areaName": "Builder, paper & live trading, journal",
+  "owner": "Trading engineer",
+  "route": "/desk",
+  "screen": "Desk · Live Trades panel",
+  "feature": "The CoinSwitch account card lists the account's recent orders and fills when asked",
+  "status": "working",
+  "isNew": true,
+  "phase": 5,
+  "test": "unit (Vitest)",
+  "acceptance": "Under the positions, the read-only account card has a part for recent orders and fills. It is read only when Show is pressed, and again only on Read again. Orders show CoinSwitch's own word for their state, size, price, what has filled, the average price, the fee and any tax; fills show size, price, fee, fee rate and any further charge exactly as CoinSwitch sent it. A part that could not be read is named above the lists. The list says that a cancelled or rejected order may no longer be listed. A button saves CoinSwitch's own answers as a file with the fields named like an id replaced. There is still no Exit and no Cancel: nothing on the card sends an order",
+  "evidence": "ADR-180 (31 Dec 2026): apps/web/src/components/trading/AccountSnapshotCard.tsx (Activity, Orders, Fills), apps/web/src/lib/api/queries.ts (useAccountActivity, fetchAccountExport); test: apps/web/src/components/trading/account-snapshot.test.tsx HC-TR-364"
+ },
+ {
   "id": "HC-AC-001",
   "area": "30-account",
   "areaName": "Subscription & referrals",

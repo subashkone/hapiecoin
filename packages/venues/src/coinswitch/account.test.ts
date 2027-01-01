@@ -7,7 +7,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TradingFetch } from "../delta/trading.js";
 import { AccountReadError } from "../port/account.js";
-import { COINSWITCH_ACCOUNT_PATHS, COINSWITCH_KEY_FORM, COINSWITCH_POSITIONS_PAGE_CAP, COINSWITCH_REFUSED, COINSWITCH_SECRET_FORM, CoinswitchAccountReader, fieldNames } from "./account.js";
+import { COINSWITCH_ACCOUNT_PATHS, COINSWITCH_KEY_FORM, COINSWITCH_OPEN_ORDERS_PAGE_CAP, COINSWITCH_OPTION_COINS, COINSWITCH_POSITIONS_PAGE_CAP, COINSWITCH_REFUSED, COINSWITCH_SECRET_FORM, CoinswitchAccountReader, fieldNames } from "./account.js";
 
 // RFC 8032 test vector 1: a published key pair, not anybody's key
 const CREDS = { apiKey: "key-abcd", apiSecret: "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60" };
@@ -45,7 +45,7 @@ const failure = async (p: Promise<unknown>): Promise<AccountReadError> => {
 };
 
 describe("HC-TR-358 the CoinSwitch reader can only read (ADR-179)", () => {
-  it("HC-TR-358 the CoinSwitch reader sends only GET, only to its two paths, with no body, whatever it is asked", async () => {
+  it("HC-TR-358 the CoinSwitch reader sends only GET, only to its own paths, with no body, whatever it is asked", async () => {
     const t = transport({
       "/v5/account/wallet-balance": WALLET,
       "/v5/position/list": [ok({ list: [{ symbol: "BTC-26MAR27-90000-C-USDT", side: "Buy", size: "0.01" }], nextPageCursor: "next-1" }), NO_POSITIONS],
@@ -60,7 +60,7 @@ describe("HC-TR-358 the CoinSwitch reader can only read (ADR-179)", () => {
       "GET https://dma.test/v5/position/list?category=option&limit=200",
       "GET https://dma.test/v5/position/list?category=option&limit=200&cursor=next-1",
     ]);
-    expect(COINSWITCH_ACCOUNT_PATHS).toEqual(["/v5/account/wallet-balance", "/v5/position/list"]);
+    expect(COINSWITCH_ACCOUNT_PATHS).toEqual(["/v5/account/wallet-balance", "/v5/position/list", "/v5/order/realtime", "/v5/order/history", "/v5/execution/list"]);
     for (const s of t.sent) {
       expect(s.keys).toEqual(["headers", "method", "signal"]); // no body is ever sent
       expect(COINSWITCH_ACCOUNT_PATHS).toContain(new URL(s.url).pathname);
@@ -70,11 +70,15 @@ describe("HC-TR-358 the CoinSwitch reader can only read (ADR-179)", () => {
     }
   });
 
-  it("HC-TR-358 the reader's source names no order, cancel, leverage or funds address and no method but GET", () => {
+  it("HC-TR-358 the reader's source names five addresses, all of them reads, and no method but GET, however they are quoted", () => {
     for (const file of ["account.ts", "sign.ts"]) {
       const source = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
-      for (const never of ['"POST"', '"PUT"', '"DELETE"', '"PATCH"', "/v5/order", "/v5/position/set", "/v5/asset", "/dma/", "funds/transfer", "body:"]) expect(source, `${file} must not contain ${never}`).not.toContain(never);
-      expect(source.match(/"\/v5\/[^"]+"/g) ?? []).toEqual(file === "account.ts" ? ['"/v5/account/wallet-balance"', '"/v5/position/list"'] : []);
+      // any other method, as a word, in any quotes or none
+      expect(source.match(/\b(POST|PUT|DELETE|PATCH)\b/g) ?? [], `${file} names a method that writes`).toEqual([]);
+      for (const never of ["/dma/", "funds/transfer", "body:"]) expect(source, `${file} must not contain ${never}`).not.toContain(never);
+      // every address in the source, whole, whatever quotes it sits in: five reads in the reader (ADR-180 added the
+      // orders, the order history and the fills), none in the signer, and nothing that places, changes or cancels
+      expect(source.match(/\/v5\/[A-Za-z0-9/_-]+/g) ?? []).toEqual(file === "account.ts" ? ["/v5/account/wallet-balance", "/v5/position/list", "/v5/order/realtime", "/v5/order/history", "/v5/execution/list"] : []);
     }
   });
 
@@ -305,5 +309,182 @@ describe("HC-TR-358 against a server that answers with a redirect, the key goes 
     expect(await r.verify(CREDS)).toEqual({ ok: false, code: "unavailable", message: "CoinSwitch could not be reached (it answered with a redirect, which is never followed)" });
     expect(await failure(r.getPositions(CREDS))).toMatchObject({ kind: "unavailable" });
     expect(hits).toEqual(["GET /v5/account/wallet-balance?accountType=UNIFIED key=key-abcd", "GET /v5/position/list?category=option&limit=200 key=key-abcd"]);
+  });
+});
+
+describe("HC-TR-363 the account's recent orders and fills are what CoinSwitch reported, or an error (ADR-180)", () => {
+  const T0 = 1_766_000_000_000;
+  const order = (more: Record<string, unknown>) => ({ orderId: "ord-1", orderLinkId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "Buy", orderType: "Limit", price: "1500.50", qty: "0.01", orderStatus: "Filled", avgPrice: "1499.9", cumExecQty: "0.01", cumExecFee: "0.0145", reduceOnly: false, cancelType: "UNKNOWN", rejectReason: "EC_NoError", createdTime: String(T0), updatedTime: String(T0 + 500), ...more });
+  const fill = (more: Record<string, unknown>) => ({ execId: "exec-1", orderId: "ord-1", orderLinkId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "Buy", execPrice: "1499.9", execQty: "0.01", execFee: "0.0145", feeCurrency: "USDT", feeRate: "0.0003", isMaker: false, execType: "Trade", extraFees: "", execTime: String(T0 + 400), ...more });
+  const list = (rows: unknown[], next = "") => ok({ category: "option", list: rows, nextPageCursor: next });
+  const NONE = list([]);
+  /** Open orders, recent closed orders, the history, then a page of fills a coin. */
+  const account = (parts: { open?: unknown[]; closed?: unknown; history?: unknown; fills?: unknown[] } = {}) =>
+    transport({
+      "/v5/order/realtime": [list(parts.open ?? []), (parts.closed as { status: number; body: string } | undefined) ?? NONE],
+      "/v5/order/history": [(parts.history as { status: number; body: string } | undefined) ?? NONE],
+      "/v5/execution/list": (parts.fills as { status: number; body: string }[] | undefined) ?? COINSWITCH_OPTION_COINS.map(() => NONE),
+    });
+
+  it("HC-TR-363 the orders and fills are asked for with seven reads: the open orders, the recent closed ones, the history, and the fills of each coin", async () => {
+    const t = account();
+    expect(await reader(t.fetch).getActivity(CREDS)).toEqual({ orders: [], fills: [], gaps: [] });
+    expect(t.sent.map((x) => `${x.method} ${x.url.replace("https://dma.test", "")}`)).toEqual([
+      "GET /v5/order/realtime?category=option&limit=50",
+      "GET /v5/order/realtime?category=option&openOnly=1&limit=50",
+      "GET /v5/order/history?category=option&limit=50",
+      "GET /v5/execution/list?category=option&baseCoin=BTC&limit=50",
+      "GET /v5/execution/list?category=option&baseCoin=ETH&limit=50",
+      "GET /v5/execution/list?category=option&baseCoin=SOL&limit=50",
+      "GET /v5/execution/list?category=option&baseCoin=XAUT&limit=50",
+    ]);
+    for (const x of t.sent) expect(x.keys).toEqual(["headers", "method", "signal"]); // reads, with no body
+  });
+
+  it("HC-TR-363 an order is its id, symbol, side, size and state as CoinSwitch gave them; an order listed twice is one order, and gains the tax its history row alone carries", async () => {
+    const resting = order({ orderId: "ord-2", orderLinkId: "", orderStatus: "New", avgPrice: "", cumExecQty: "0", cumExecFee: "0", side: "Sell", reduceOnly: true, createdTime: String(T0 + 60_000), updatedTime: "soon" });
+    const t = account({ open: [resting], closed: list([order({})]), history: list([order({ optionTaxMarkupFee: "0.0026" }), order({ orderId: "ord-0", orderStatus: "SomethingNew", createdTime: T0 - 60_000, orderType: 7, reduceOnly: "no" })]) });
+    const { orders, gaps } = await reader(t.fetch).getActivity(CREDS);
+    expect(gaps).toEqual([]);
+    expect(orders).toEqual([
+      { orderId: "ord-2", clientOrderId: null, symbol: "BTC-26MAR27-90000-C-USDT", side: "sell", type: "Limit", price: "1500.5", qty: "0.01", status: "New", filledQty: "0", avgFillPrice: null, fee: "0", taxFee: null, reduceOnly: true, cancelType: "UNKNOWN", rejectReason: "EC_NoError", createdAt: new Date(T0 + 60_000).toISOString(), updatedAt: null },
+      { orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "buy", type: "Limit", price: "1500.5", qty: "0.01", status: "Filled", filledQty: "0.01", avgFillPrice: "1499.9", fee: "0.0145", taxFee: "0.0026", reduceOnly: false, cancelType: "UNKNOWN", rejectReason: "EC_NoError", createdAt: new Date(T0).toISOString(), updatedAt: new Date(T0 + 500).toISOString() },
+      // a state HapieCoin has no name for is kept as it came; a figure in another form is absent, never guessed
+      { orderId: "ord-0", clientOrderId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "buy", type: null, price: "1500.5", qty: "0.01", status: "SomethingNew", filledQty: "0.01", avgFillPrice: "1499.9", fee: "0.0145", taxFee: null, reduceOnly: null, cancelType: "UNKNOWN", rejectReason: "EC_NoError", createdAt: new Date(T0 - 60_000).toISOString(), updatedAt: new Date(T0 + 500).toISOString() },
+    ]);
+  });
+
+  it("HC-TR-363 an order open at one read and filled by the next is shown filled: of two copies of one order the fresher is kept", async () => {
+    const resting = order({ orderStatus: "New", avgPrice: "", cumExecQty: "0", cumExecFee: "0", updatedTime: String(T0) });
+    const filled = order({ updatedTime: String(T0 + 100) });
+    // the open orders read first, the closed ones a moment later
+    const moved = await reader(account({ open: [resting], closed: list([filled]) }).fetch).getActivity(CREDS);
+    expect(moved.orders.map((o) => [o.orderId, o.status, o.filledQty, o.fee])).toEqual([["ord-1", "Filled", "0.01", "0.0145"]]);
+    // with no time to go by, the copy of the later read of the quick lists is the order: an order does not go back from closed to open
+    const untimed = await reader(account({ open: [order({ orderStatus: "New", updatedTime: "" })], closed: list([order({ updatedTime: "" })]) }).fetch).getActivity(CREDS);
+    expect(untimed.orders.map((o) => o.status)).toEqual(["Filled"]);
+    // the history may lag: its copy wins only when its time is later, and it still gives its tax when it loses
+    const lagging = await reader(account({ closed: list([filled]), history: list([order({ orderStatus: "New", updatedTime: String(T0), optionTaxMarkupFee: "0.0026" })]) }).fetch).getActivity(CREDS);
+    expect(lagging.orders.map((o) => [o.status, o.taxFee])).toEqual([["Filled", "0.0026"]]);
+    const untimedHistory = await reader(account({ closed: list([order({ updatedTime: "" })]), history: list([order({ orderStatus: "New", updatedTime: "" })]) }).fetch).getActivity(CREDS);
+    expect(untimedHistory.orders.map((o) => o.status)).toEqual(["Filled"]);
+    const ahead = await reader(account({ open: [resting], history: list([order({ orderStatus: "Cancelled", updatedTime: String(T0 + 900) })]) }).fetch).getActivity(CREDS);
+    expect(ahead.orders.map((o) => o.status)).toEqual(["Cancelled"]);
+    // a tax the fresher copy carries itself is kept too
+    const taxed = await reader(account({ open: [resting], closed: list([order({ updatedTime: String(T0 + 100), optionTaxMarkupFee: "0.003" })]) }).fetch).getActivity(CREDS);
+    expect(taxed.orders.map((o) => o.taxFee)).toEqual(["0.003"]);
+  });
+
+  it("HC-TR-363 a fill is its id, symbol, side, price and size, with the fee and any further charge exactly as sent; fills of every coin come newest first", async () => {
+    const eth = fill({ execId: "exec-2", symbol: "ETH-26MAR27-2000-P-USDT", side: "Sell", execPrice: "88.10", execQty: "1.5", isMaker: true, extraFees: '[{"feeType":"GST","feeAmount":"0.002"}]', execTime: String(T0 + 900), orderLinkId: "" });
+    // the form of further charges was never seen: sent as a list, an object or a number they are kept as their JSON text, never dropped
+    const asList = fill({ execId: "exec-3", extraFees: [{ feeType: "GST", feeAmount: "0.002" }], execTime: String(T0 + 300) });
+    const asObject = fill({ execId: "exec-4", extraFees: { GST: "0.002" }, execTime: String(T0 + 200) });
+    const asNumber = fill({ execId: "exec-5", extraFees: 0.002, execTime: String(T0 + 100) });
+    const none = [fill({ execId: "exec-6", extraFees: [], execTime: String(T0 + 50) }), fill({ execId: "exec-7", extraFees: null, execTime: String(T0 + 40) }), fill({ execId: "exec-8", extraFees: "  ", execTime: String(T0 + 30) })];
+    const charged = await reader(account({ fills: [list([asList, asObject, asNumber, ...none]), NONE, NONE, NONE] }).fetch).getActivity(CREDS);
+    expect(charged.fills.map((f) => [f.fillId, f.extraFees])).toEqual([["exec-3", '[{"feeType":"GST","feeAmount":"0.002"}]'], ["exec-4", '{"GST":"0.002"}'], ["exec-5", "0.002"], ["exec-6", null], ["exec-7", null], ["exec-8", null]]);
+    const old = fill({ execId: "exec-0", execTime: "never", execFee: "", feeRate: "n/a", isMaker: "false", execType: 3 });
+    const t = account({ fills: [list([fill({}), old]), list([eth]), NONE, NONE] });
+    const { fills, gaps } = await reader(t.fetch).getActivity(CREDS);
+    expect(gaps).toEqual([]);
+    expect(fills).toEqual([
+      { fillId: "exec-2", orderId: "ord-1", clientOrderId: null, symbol: "ETH-26MAR27-2000-P-USDT", side: "sell", price: "88.1", qty: "1.5", fee: "0.0145", feeCurrency: "USDT", feeRate: "0.0003", maker: true, type: "Trade", extraFees: '[{"feeType":"GST","feeAmount":"0.002"}]', at: new Date(T0 + 900).toISOString() },
+      { fillId: "exec-1", orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "buy", price: "1499.9", qty: "0.01", fee: "0.0145", feeCurrency: "USDT", feeRate: "0.0003", maker: false, type: "Trade", extraFees: null, at: new Date(T0 + 400).toISOString() },
+      { fillId: "exec-0", orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-26MAR27-90000-C-USDT", side: "buy", price: "1499.9", qty: "0.01", fee: null, feeCurrency: "USDT", feeRate: null, maker: null, type: null, extraFees: null, at: null },
+    ]);
+  });
+
+  it("HC-TR-363 a part that could not be read beside the open orders is named as a gap, and what was read is still given: never passed off as the whole", async () => {
+    const t = account({
+      open: [order({ orderId: "ord-9", orderStatus: "New" })],
+      closed: { status: 500, body: "" },
+      history: list([order({}), { orderId: "ord-x", secret_note: "1234.5" }]),
+      fills: [list([fill({})]), ok({ rows: [] }), { status: 200, body: JSON.stringify({ retCode: 10001, retMsg: "baseCoin invalid" }) }, list([fill({ execId: "exec-7" }), { execId: "exec-8", symbol: "XAUT-1", side: "Buy", execPrice: "1", execQty: "-1" }])],
+    });
+    const got = await reader(t.fetch).getActivity(CREDS);
+    expect(got.orders.map((o) => o.orderId)).toEqual(["ord-9"]); // the history page with a row that cannot be read gives none of its rows
+    expect(got.fills.map((f) => f.fillId)).toEqual(["exec-1"]); // and so the XAUT page: its good row is not kept beside a bad one
+    expect(got.gaps).toEqual([
+      { what: "the recent closed orders", reason: "CoinSwitch answered HTTP 500", fields: [] },
+      { what: "the order history", reason: "CoinSwitch answered an order in a form HapieCoin does not know yet", fields: ["orderId", "secret_note"] },
+      { what: "the ETH fills", reason: "CoinSwitch answered the ETH fills in a form HapieCoin does not know yet", fields: ["rows"] },
+      { what: "the SOL fills", reason: "CoinSwitch answered with its error code 10001", fields: [] },
+      { what: "the XAUT fills", reason: "CoinSwitch answered a fill in a form HapieCoin does not know yet", fields: ["execId", "execPrice", "execQty", "side", "symbol"] },
+    ]);
+    expect(JSON.stringify(got.gaps)).not.toContain("1234.5");
+  });
+
+  it("HC-TR-363 a fill that cannot be read (no id, no price, a side HapieCoin does not know, a negative size) makes its coin a gap; it is never left out of a list that looks whole", async () => {
+    for (const bad of [{ execId: "exec-9" }, fill({ execId: "" }), fill({ side: "Long" }), fill({ execPrice: "n/a" }), fill({ execQty: "" }), fill({ execQty: "-0.01" }), "text"]) {
+      const got = await reader(account({ fills: [list([fill({}), bad]), NONE, NONE, NONE] }).fetch).getActivity(CREDS);
+      expect(got.fills).toEqual([]);
+      expect(got.gaps.map((g) => [g.what, g.reason])).toEqual([["the BTC fills", "CoinSwitch answered a fill in a form HapieCoin does not know yet"]]);
+    }
+  });
+
+  it("HC-TR-363 the open orders must be whole: a failure there, or a key CoinSwitch refuses anywhere, fails the read", async () => {
+    const down = transport({ "/v5/order/realtime": [{ status: 503, body: "" }] });
+    expect(await failure(reader(down.fetch).getActivity(CREDS))).toMatchObject({ kind: "unavailable", message: "CoinSwitch answered HTTP 503" });
+    for (const bad of [order({ side: "Long" }), order({ qty: "-1" }), order({ qty: "some" }), order({ orderId: "" }), order({ orderStatus: "" }), { orderId: "o", symbol: "s" }, "text"]) {
+      expect(await failure(reader(account({ open: [order({}), bad] }).fetch).getActivity(CREDS))).toMatchObject({ kind: "unexpected", message: "CoinSwitch answered an order in a form HapieCoin does not know yet" });
+    }
+    expect(await failure(reader(transport({ "/v5/order/realtime": [ok({ orders: [] })] }).fetch).getActivity(CREDS))).toMatchObject({ kind: "unexpected", message: "CoinSwitch answered the open orders in a form HapieCoin does not know yet", fields: ["orders"] });
+    // a refused key is no gap: nothing of the account is shown for it
+    const refusedLater = account({ closed: { status: 401, body: "" } });
+    expect(await failure(reader(refusedLater.fetch).getActivity(CREDS))).toMatchObject({ kind: "refused", message: COINSWITCH_REFUSED });
+    const refusedFills = account({ fills: [NONE, { status: 403, body: "" }, NONE, NONE] });
+    expect(await failure(reader(refusedFills.fetch).getActivity(CREDS))).toMatchObject({ kind: "refused" });
+    // a read that never left the server (here: the wait between two calls broke) is a gap like any other failure after the open orders, with its own words
+    const broken = await reader(account().fetch, { sleep: () => Promise.reject(new Error("no timer")), minIntervalMs: 5 }).getActivity(CREDS);
+    expect(broken.gaps.map((g) => g.reason)).toEqual(Array.from({ length: 6 }, () => "CoinSwitch could not be asked"));
+    expect(broken.gaps.map((g) => g.what)).toEqual(["the recent closed orders", "the order history", "the BTC fills", "the ETH fills", "the SOL fills", "the XAUT fills"]);
+  });
+
+  it("HC-TR-363 the open orders are read to their last page; a list that does not end, or repeats itself, is an error", async () => {
+    const paged = transport({ "/v5/order/realtime": [list([order({ orderId: "a" })], "c1"), list([order({ orderId: "b" })], "c2"), list([], "c3"), NONE], "/v5/order/history": [NONE], "/v5/execution/list": COINSWITCH_OPTION_COINS.map(() => NONE) });
+    expect((await reader(paged.fetch).getActivity(CREDS)).orders.map((o) => o.orderId).sort()).toEqual(["a", "b"]);
+    expect(paged.sent.slice(0, 3).map((x) => x.url.replace("https://dma.test", ""))).toEqual(["/v5/order/realtime?category=option&limit=50", "/v5/order/realtime?category=option&limit=50&cursor=c1", "/v5/order/realtime?category=option&limit=50&cursor=c2"]);
+    const endless = transport({ "/v5/order/realtime": Array.from({ length: COINSWITCH_OPEN_ORDERS_PAGE_CAP + 1 }, (_, i) => list([order({ orderId: `o${i}` })], `c${i}`)) });
+    expect(await failure(reader(endless.fetch).getActivity(CREDS))).toMatchObject({ kind: "unexpected", message: "CoinSwitch's open orders did not end within 3 pages of 50" });
+    expect(endless.sent).toHaveLength(COINSWITCH_OPEN_ORDERS_PAGE_CAP);
+    const looping = transport({ "/v5/order/realtime": [list([order({})], "same"), list([order({ orderId: "ord-3" })], "same")] });
+    expect(await failure(reader(looping.fetch).getActivity(CREDS))).toMatchObject({ kind: "unexpected", message: "CoinSwitch's open orders could not be read to their end (the list repeats itself)" });
+  });
+
+  it("HC-TR-363 a time is shown only when it is plainly one in milliseconds: a count of seconds or of microseconds is no time, not a date in 1970 or the year 57968", async () => {
+    const times = [String(T0), T0, "1766000000", "1767139200000000", "17660000000000000000", "0", -5, "2026-12-30", null, 9e15, String(Date.UTC(2015, 0, 1)), String(Date.UTC(2014, 11, 31)), String(Date.UTC(2100, 0, 1))];
+    const t = account({ open: times.map((createdTime, i) => order({ orderId: `t${i}`, createdTime, orderStatus: "New" })) });
+    const got = await reader(t.fetch).getActivity(CREDS);
+    const at = (id: string) => got.orders.find((o) => o.orderId === id)!.createdAt;
+    expect([at("t0"), at("t1")]).toEqual([new Date(T0).toISOString(), new Date(T0).toISOString()]);
+    expect(at("t10")).toBe("2015-01-01T00:00:00.000Z");
+    // seconds, microseconds, twenty digits, zero, a negative, a date in words, nothing, a number past 2100, and the day before 2015
+    for (const id of ["t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t11", "t12"]) expect(at(id), id).toBeNull();
+    // every time that is given is one the schema of the answer takes (four-digit years)
+    for (const o of got.orders) if (o.createdAt !== null) expect(o.createdAt).toMatch(/^20\d{2}-/);
+  });
+
+  it("HC-TR-363 the export gives CoinSwitch's own answer to every read by name, untouched; a part that failed says why, and a refused key gives nothing", async () => {
+    const wallet = { list: [{ accountType: "UNIFIED", totalEquity: "5", coin: [] }] };
+    const t = transport({
+      "/v5/account/wallet-balance": ok(wallet),
+      "/v5/position/list": { status: 500, body: "" },
+      "/v5/order/realtime": [list([order({})]), NONE],
+      "/v5/order/history": [NONE],
+      "/v5/execution/list": [list([fill({})]), NONE, { status: 200, body: JSON.stringify({ retCode: 10001 }) }, NONE],
+    });
+    const raw = await reader(t.fetch).exportRaw(CREDS);
+    expect(Object.keys(raw)).toEqual(["balance", "positions", "openOrders", "closedOrders", "orderHistory", "fillsBTC", "fillsETH", "fillsSOL", "fillsXAUT"]);
+    expect(raw["balance"]).toEqual(wallet);
+    expect(raw["positions"]).toEqual({ error: "CoinSwitch answered HTTP 500" });
+    expect(raw["openOrders"]).toEqual({ category: "option", list: [order({})], nextPageCursor: "" });
+    expect(raw["fillsBTC"]).toEqual({ category: "option", list: [fill({})], nextPageCursor: "" });
+    expect(raw["fillsSOL"]).toEqual({ error: "CoinSwitch answered with its error code 10001" });
+    expect(t.sent.every((x) => x.method === "GET")).toBe(true);
+    for (const x of t.sent) expect(x.keys).toEqual(["headers", "method", "signal"]); // reads, with no body
+    expect(t.sent).toHaveLength(9);
+    const refused = transport({ "/v5/account/wallet-balance": ok(wallet), "/v5/position/list": { status: 401, body: "" } });
+    expect(await failure(reader(refused.fetch).exportRaw(CREDS))).toMatchObject({ kind: "refused" });
   });
 });

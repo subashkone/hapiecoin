@@ -3,7 +3,7 @@
 // deliberately simple: one OTP (123456), sessions in a Map, settings/brokers/credentials per user.
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
-import type { AccountSnapshot, ReadOnlyAccount, Venue, Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
+import type { AccountActivity, AccountSnapshot, ReadOnlyAccount, Venue, Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
 import { mockAnalyticsSnapshots } from "./mock-analytics";
 import { AUTOPILOT_PLAYBOOKS, type SweepAxisSpec } from "@hapiecoin/pricing";
 import { MANDATE_CONFIRM_MESSAGE, MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, MANDATE_REFUSALS, type Mandate, MandateSign } from "@hapiecoin/schema";
@@ -26,6 +26,11 @@ const newBackupCodes = () => Array.from({ length: 10 }, (_, i) => `${(1000 + i *
 /** The typed confirmation the routes require on a live entry (ADR-078). */
 const isLiveWord = (w: string | undefined): boolean => (w ?? "").trim().toUpperCase() === "LIVE";
 export const WHITELIST_IP = "172.236.179.136";
+/**
+ * When a seed that is meant to be live (the BASIC20 coupon, the Welcome Offer banner) ends: the last minute of next
+ * year, by the clock. Written as 31 Dec 2026 both went out of date on 1 January 2027 and took two browser tests with them.
+ */
+const LIVE_UNTIL = new Date(Date.UTC(new Date().getUTCFullYear() + 1, 11, 31, 23, 59)).toISOString();
 /** ADR-179: the venues whose accounts are only read (the port's `readOnlyAccount`), all of them previews today. */
 const READ_ONLY_VENUES: readonly Venue[] = ["coinswitch"];
 
@@ -51,6 +56,11 @@ interface Account {
   accountReadFails?: { status: 409 | 503; message: string };
   /** ADR-179: how often each read-only key's account was asked for. */
   accountReads: number;
+  /** ADR-180: what the mock answers for a read-only key's recent orders and fills; a test sets it. */
+  accountActivity: Pick<AccountActivity, "orders" | "fills" | "gaps">;
+  /** ADR-180: how often the orders and fills, and the export, were asked for. */
+  activityReads: number;
+  exportReads: number;
   /** Fills "read from the exchange" per key (ADR-073); every product is a 0.001 BTC contract here. */
   fills: (FillLike & { id: string; accountId: string })[];
   /** Refresh presses (tests assert the read happened). */
@@ -274,6 +284,9 @@ export function createAccount(
     readOnlyKeys: [],
     accountSnapshot: { balances: { equityUsd: null, availableUsd: null, coins: [] }, positions: [] },
     accountReads: 0,
+    accountActivity: { orders: [], fills: [], gaps: [] },
+    activityReads: 0,
+    exportReads: 0,
     fills: [],
     verifiedReads: 0,
     publicPage: { ...DEFAULT_PUBLIC_PAGE },
@@ -1022,6 +1035,27 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     if (acc.accountReadFails) return err(c, acc.accountReadFails.status, acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", acc.accountReadFails.message);
     const snapshot: AccountSnapshot = { accountId: key.id, brokerId: key.brokerId, venue: key.venue, readAt: new Date().toISOString(), ...acc.accountSnapshot };
     return c.json(snapshot);
+  });
+  // ADR-180: the recent orders and fills of a read-only key's account, and the exchange's own answers with every id replaced
+  const readOnlyKeyOf = (c: Context) => {
+    const acc = current(c)!;
+    const key = acc.readOnlyKeys.find((k) => k.id === c.req.param("id"));
+    return key && linkableFor(acc).includes(key.venue) ? { acc, key } : null;
+  };
+  v1.get("/credentials/:id/account/activity", (c) => {
+    const found = readOnlyKeyOf(c);
+    if (!found) return err(c, 409, "CONFLICT", "CoinSwitch accounts are not read on HapieCoin right now");
+    found.acc.activityReads += 1;
+    if (found.acc.accountReadFails) return err(c, found.acc.accountReadFails.status, found.acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", found.acc.accountReadFails.message);
+    const activity: AccountActivity = { accountId: found.key.id, brokerId: found.key.brokerId, venue: found.key.venue, readAt: new Date().toISOString(), ...found.acc.accountActivity };
+    return c.json(activity);
+  });
+  v1.get("/credentials/:id/account/export", (c) => {
+    const found = readOnlyKeyOf(c);
+    if (!found) return err(c, 409, "CONFLICT", "CoinSwitch accounts are not read on HapieCoin right now");
+    found.acc.exportReads += 1;
+    if (found.acc.accountReadFails) return err(c, found.acc.accountReadFails.status, found.acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", found.acc.accountReadFails.message);
+    return c.json({ exportedAt: new Date().toISOString(), venue: found.key.venue, note: "CoinSwitch's own answers (the result of each read, first page only). Replaced by placeholders: every field named like an id (ending in Id, Ids, Uid or _id, and id, uid, seq) and every page cursor; a number replaced this way is a text here. Everything else is as it came: balances, symbols, prices, sizes, times and states are real. Look at the file before passing it on.", answers: { openOrders: { list: [{ orderId: "<orderId-1>", orderStatus: "New" }] } } });
   });
   // ADR-107: the workspace needs a running subscription or a Free plan on offer; an admin always gets in
   const accessOf = (acc: Account) => acc.user.role === "admin" || activeSub(acc) !== null || acc.plan.state === "active" || acc.plan.state === "expiring_soon" || state.plans.some((p) => p.active && Number(p.intervals.monthly.priceInr) === 0);
@@ -2696,7 +2730,7 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
       const at = nowIso();
       const mk = (x: Partial<Coupon> & Pick<Coupon, "code" | "discountType" | "discountValue" | "planIds">): Coupon => ({ id: id("cpn"), description: "", minOrderInr: "0", maxUses: null, usedCount: 0, perUserLimit: 1, startsAt: null, endsAt: null, scope: "public", intervals: ["monthly", "quarterly", "yearly"], assignedUserIds: [], active: true, createdAt: at, updatedAt: at, ...x });
       state.coupons.push(
-        mk({ code: "BASIC20", description: "Get 20% off your first plan", discountType: "percent", discountValue: "20", planIds: ["pln_basic", "pln_pro"], maxUses: 100, usedCount: 37, endsAt: "2026-12-31T23:59:00.000Z" }),
+        mk({ code: "BASIC20", description: "Get 20% off your first plan", discountType: "percent", discountValue: "20", planIds: ["pln_basic", "pln_pro"], maxUses: 100, usedCount: 37, endsAt: LIVE_UNTIL }),
         mk({ code: "PRO500", description: "₹500 off Pro yearly", discountType: "fixed", discountValue: "500", minOrderInr: "5000", planIds: ["pln_pro"], intervals: ["yearly"], maxUses: 200, usedCount: 58 }),
         mk({ code: "COMMUNITY25", description: "Community members & their referrals", discountType: "percent", discountValue: "25", planIds: ["pln_basic", "pln_pro", "pln_elite"], intervals: ["quarterly", "yearly"], scope: "community", assignedUserIds: [acc.user.id], perUserLimit: 2 }),
         mk({ code: "DIWALI30", description: "Festive offer (expired)", discountType: "percent", discountValue: "30", planIds: ["pln_basic", "pln_pro"], startsAt: "2025-10-15T00:00:00.000Z", endsAt: "2025-11-15T23:59:00.000Z", active: false }),
@@ -2729,7 +2763,7 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
       // n banners: live once-a-day, live once-per-session, scheduled, hidden … cycling
       const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
       const presets: Omit<MockBanner, "id" | "createdAt" | "updatedAt" | "image" | "imageType" | "imageBytes">[] = [
-        { title: "Welcome Offer", description: "Get 20% off your first plan with code BASIC20", linkUrl: "https://hapiecoin.com/subscription", frequency: "once_per_day", startsAt: "2026-09-01T00:00:00.000Z", endsAt: "2026-12-31T23:59:00.000Z", active: true },
+        { title: "Welcome Offer", description: "Get 20% off your first plan with code BASIC20", linkUrl: "https://hapiecoin.com/subscription", frequency: "once_per_day", startsAt: "2026-09-01T00:00:00.000Z", endsAt: LIVE_UNTIL, active: true },
         { title: "Live Trading is here", description: "Connect your Delta Exchange API key and trade real orders from the builder.", linkUrl: "https://www.deltaexchange.com/", frequency: "once_per_session", startsAt: null, endsAt: null, active: true },
         { title: "Festive Sale", description: "30% off yearly plans", linkUrl: null, frequency: "every_time", startsAt: "2099-10-15T00:00:00.000Z", endsAt: "2099-11-15T23:59:00.000Z", active: true },
         { title: "Old Promo", description: "ended", linkUrl: null, frequency: "every_time", startsAt: "2025-10-15T00:00:00.000Z", endsAt: "2025-11-15T23:59:00.000Z", active: false },

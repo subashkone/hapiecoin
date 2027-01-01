@@ -1,11 +1,11 @@
 // ADR-179: a key connected to READ a CoinSwitch account (HC-SH-154, HC-SH-155), what that account holds (HC-TR-360),
 // and the three things that must all hold before either happens. The order path is not opened by any of it: every
 // route that sends an order still refuses the venue, and the stand-in trading client is never asked to place one.
-import { AccountSnapshot, BrokerCredentialPublic, ReadOnlyAccountList, type Strategy } from "@hapiecoin/schema";
+import { AccountActivity, AccountExport, AccountSnapshot, BrokerCredentialPublic, ReadOnlyAccountList, type Strategy } from "@hapiecoin/schema";
 import { AccountReadError, COINSWITCH_REFUSED } from "@hapiecoin/venues";
 import { and, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { accountReaderOfUser, isReadOnlyVenue, linkableVenues } from "./account-read.js";
+import { accountReaderOfUser, exportNote, isReadOnlyVenue, linkableVenues, maskIds } from "./account-read.js";
 import { brokerCredentials, fillWatermarks, strategies, users } from "./db/schema.js";
 import { SEED } from "./db/seed.js";
 import { ACCOUNT_SNAPSHOT_TTL_MS, RecentReads } from "./routes/account-read.js";
@@ -434,5 +434,176 @@ describe("HC-TR-360 a CoinSwitch key opens no order path (ADR-179)", () => {
     expect(verified.accounts).toHaveLength(1);
     expect(verified.accounts.map((a) => a.accountId)).not.toContain(key);
     await on.db.delete(brokerCredentials).where(and(eq(brokerCredentials.id, key), eq(brokerCredentials.userId, customerId)));
+  });
+});
+
+describe("HC-TR-363 the recent orders and fills of a read-only key's account (ADR-180)", () => {
+  let keyId: string;
+  const activity = () => on.request(`/v1/credentials/${keyId}/account/activity`, { cookie: admin });
+  const exported = () => on.request(`/v1/credentials/${keyId}/account/export`, { cookie: admin });
+  /** One more wait ahead of the real clock on each call, as in the tests above; these routes hold their own reads. */
+  let waits = 100;
+  const later = (): void => {
+    waits += 1;
+    const ahead = waits * (ACCOUNT_SNAPSHOT_TTL_MS + 1);
+    const real = trueNow();
+    vi.spyOn(Date, "now").mockImplementation(() => real + ahead);
+  };
+  const ORDER = { orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-24SEP27-46000-C-USDT", side: "buy" as const, type: "Limit", price: "2550", qty: "0.01", status: "Filled", filledQty: "0.01", avgFillPrice: "2549.5", fee: "0.0145", taxFee: "0.0026", reduceOnly: false, cancelType: "UNKNOWN", rejectReason: "EC_NoError", createdAt: "2026-12-30T10:00:00.000Z", updatedAt: null };
+  const FILL = { fillId: "exec-1", orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-24SEP27-46000-C-USDT", side: "buy" as const, price: "2549.5", qty: "0.01", fee: "0.0145", feeCurrency: "USDT", feeRate: "0.0003", maker: false, type: "Trade", extraFees: null, at: "2026-12-30T10:00:01.000Z" };
+  beforeAll(async () => {
+    keyId = (await readOnly(on, admin)).items[0]!.id;
+  });
+  afterEach(() => {
+    on.accountReader.activity = { orders: [], fills: [], gaps: [] };
+    on.accountReader.raw = {};
+  });
+
+  it("HC-TR-363 the orders and fills as the exchange reported them, asked for once and held for ten seconds; a part that could not be read is named, and its field names go to the log only", async () => {
+    on.accountReader.activity = { orders: [ORDER], fills: [FILL], gaps: [{ what: "the SOL fills", reason: "CoinSwitch answered with its error code 10001", fields: ["retCode", "retMsg"] }] };
+    const warned = vi.spyOn(on.deps.logger, "warn");
+    later();
+    const asked = on.accountReader.calls.length;
+    const res = await activity();
+    expect(res.status).toBe(200);
+    const body = AccountActivity.parse(await json(res));
+    expect(body).toMatchObject({ accountId: keyId, brokerId: adminBroker, venue: "coinswitch", orders: [ORDER], fills: [FILL], gaps: [{ what: "the SOL fills", reason: "CoinSwitch answered with its error code 10001" }] });
+    expect(JSON.stringify(body)).not.toContain("retMsg"); // the names of an unknown answer's fields are for the log
+    expect(warned).toHaveBeenCalledTimes(1);
+    expect(warned).toHaveBeenLastCalledWith({ what: "the SOL fills", reason: "CoinSwitch answered with its error code 10001", fields: ["retCode", "retMsg"], userId: SEED.adminId, accountId: keyId, venue: "coinswitch" }, "account activity read in part");
+    expect(on.accountReader.calls.slice(asked)).toEqual(["activity abcd"]); // one read of the activity, and neither the balance nor the positions
+    expect(await json(await activity())).toEqual(body);
+    expect(on.accountReader.calls).toHaveLength(asked + 1);
+    later();
+    expect((await activity()).status).toBe(200);
+    expect(on.accountReader.calls).toHaveLength(asked + 2);
+  });
+
+  it("HC-TR-363 a read that failed is an error with the reader's sentence, never empty lists; it is held like a good one", async () => {
+    const cases = [
+      { failure: new AccountReadError("refused", COINSWITCH_REFUSED), status: 409, text: "connect it again in API Settings" },
+      { failure: new AccountReadError("unavailable", "CoinSwitch answered HTTP 503"), status: 503, text: "CoinSwitch answered HTTP 503 · try again in a moment" },
+      { failure: new AccountReadError("unexpected", "CoinSwitch answered the open orders in a form HapieCoin does not know yet", ["orders"]), status: 503, text: "nothing is shown rather than a guess" },
+    ];
+    for (const c of cases) {
+      on.accountReader.failure = c.failure;
+      later();
+      const asked = on.accountReader.calls.length;
+      for (const res of [await activity(), await activity()]) {
+        expect(res.status).toBe(c.status);
+        expect(await message(res)).toContain(c.text);
+      }
+      expect(on.accountReader.calls).toHaveLength(asked + 1);
+    }
+  });
+
+  it("HC-TR-363 the same three locks as the account itself: not for a customer, not for another's key, not for a key that trades, not without the admin role", async () => {
+    expect((await on.request(`/v1/credentials/${keyId}/account/activity`, { cookie: customer })).status).toBe(404);
+    expect((await on.request(`/v1/credentials/${keyId}/account/export`, { cookie: customer })).status).toBe(404);
+    expect((await on.request(`/v1/credentials/${keyId}/account/activity`)).status).toBe(401);
+    expect((await on.request(`/v1/credentials/${keyId}/account/export`)).status).toBe(401);
+    const [deltaKey] = await on.db.select({ id: brokerCredentials.id }).from(brokerCredentials).where(and(eq(brokerCredentials.userId, customerId), eq(brokerCredentials.brokerId, SEED.brokerId)));
+    for (const path of ["activity", "export"]) {
+      const res = await on.request(`/v1/credentials/${deltaKey!.id}/account/${path}`, { cookie: customer });
+      expect(res.status).toBe(409);
+      expect(await message(res)).toBe("This key trades · its balance and positions are on the Live tab");
+    }
+    later();
+    expect((await activity()).status).toBe(200);
+    expect((await exported()).status).toBe(200);
+    const asked = on.accountReader.calls.length;
+    await on.db.update(users).set({ role: "user" }).where(eq(users.id, SEED.adminId));
+    try {
+      for (const res of [await activity(), await exported()]) {
+        expect(res.status).toBe(409);
+        expect(await message(res)).toBe(NOT_READ);
+      }
+    } finally {
+      await on.db.update(users).set({ role: "admin" }).where(eq(users.id, SEED.adminId));
+    }
+    expect(on.accountReader.calls).toHaveLength(asked);
+    // and on a server that does not name the venue a stored key gives neither
+    const [offKey] = await off.db.select({ id: brokerCredentials.id }).from(brokerCredentials).where(eq(brokerCredentials.userId, SEED.adminId));
+    for (const path of ["activity", "export"]) {
+      const res = await off.request(`/v1/credentials/${offKey!.id}/account/${path}`, { cookie: offAdmin });
+      expect(res.status).toBe(409);
+      expect(await message(res)).toBe(NOT_READ);
+    }
+  });
+
+  it("HC-TR-363 the export is the exchange's own answers with the fields named like an id, and the page cursors, replaced: an order and its fill still belong together, and prices, sizes and states are as they came", async () => {
+    on.accountReader.raw = {
+      balance: { list: [{ accountType: "UNIFIED", totalEquity: "1250.5", coin: [{ coin: "USDT", walletBalance: "1200" }] }] },
+      openOrders: { category: "option", list: [{ orderId: "8f2a-real-order-id", orderLinkId: "hc-leg1-1", symbol: "BTC-24SEP27-46000-C-USDT", price: "2550", orderStatus: "New", blockTradeId: "", seq: 5723621632 }], nextPageCursor: "8f2a-real-order-id%3A1766000000000%2C8f2a-real-order-id%3A1766000000000" },
+      fillsBTC: { list: [{ execId: "77aa-real-exec-id", orderId: "8f2a-real-order-id", orderLinkId: "hc-leg1-1", execPrice: "2549.5", execFee: "0.0145" }] },
+      fillsSOL: { error: "CoinSwitch answered with its error code 10001" },
+    };
+    later();
+    const asked = on.accountReader.calls.length;
+    const res = await exported();
+    expect(res.status).toBe(200);
+    const body = AccountExport.parse(await json(res));
+    expect(body.venue).toBe("coinswitch");
+    expect(body.note).toBe(exportNote("CoinSwitch"));
+    expect(body.note).toBe("CoinSwitch's own answers (the result of each read, first page only). Replaced by placeholders: every field named like an id (ending in Id, Ids, Uid or _id, and id, uid, seq) and every page cursor; a number replaced this way is a text here. Everything else is as it came: balances, symbols, prices, sizes, times and states are real. Look at the file before passing it on.");
+    expect(body.answers).toEqual({
+      balance: { list: [{ accountType: "UNIFIED", totalEquity: "1250.5", coin: [{ coin: "USDT", walletBalance: "1200" }] }] },
+      openOrders: { category: "option", list: [{ orderId: "<orderId-1>", orderLinkId: "<orderLinkId-1>", symbol: "BTC-24SEP27-46000-C-USDT", price: "2550", orderStatus: "New", blockTradeId: "", seq: "<seq-1>" }], nextPageCursor: "<nextPageCursor-1>" },
+      fillsBTC: { list: [{ execId: "<execId-1>", orderId: "<orderId-1>", orderLinkId: "<orderLinkId-1>", execPrice: "2549.5", execFee: "0.0145" }] },
+      fillsSOL: { error: "CoinSwitch answered with its error code 10001" },
+    });
+    const sent = JSON.stringify(body);
+    for (const never of ["8f2a-real-order-id", "77aa-real-exec-id", "hc-leg1-1", "5723621632", CS_KEY, CS_SECRET]) expect(sent).not.toContain(never);
+    expect(on.accountReader.calls.slice(asked)).toEqual(["export abcd"]);
+    expect(await json(await exported())).toEqual(body); // held like the other reads
+    expect(on.accountReader.calls).toHaveLength(asked + 1);
+    // a key the exchange refuses gives no export
+    on.accountReader.failure = new AccountReadError("refused", COINSWITCH_REFUSED);
+    later();
+    expect((await exported()).status).toBe(409);
+  });
+
+  it("HC-TR-363 replacing ids: by field name, the same id the same placeholder, an empty id left empty, nothing else touched and the answer passed in left as it was", () => {
+    const answer = { list: [{ orderId: "a", parentOrderLinkId: "", uid: 42, id: "x", symbolID: "s1", side: "Buy", paid: "1.5", idle: "not an id", nested: { execId: "e", orderId: "a", more: [{ orderId: "b" }, 7, null, "text"] } }], orderId: "b" };
+    const before = JSON.stringify(answer);
+    expect(maskIds(answer)).toEqual({
+      list: [{ orderId: "<orderId-1>", parentOrderLinkId: "", uid: "<uid-1>", id: "<id-1>", symbolID: "<symbolID-1>", side: "Buy", paid: "1.5", idle: "not an id", nested: { execId: "<execId-1>", orderId: "<orderId-1>", more: [{ orderId: "<orderId-2>" }, 7, null, "text"] } }],
+      orderId: "<orderId-2>",
+    });
+    expect(JSON.stringify(answer)).toBe(before);
+    for (const plain of [null, 5, "text", true]) expect(maskIds(plain)).toBe(plain);
+    expect(maskIds({ orderId: null, execId: { inner: "kept" }, seq: true })).toEqual({ orderId: null, execId: { inner: "kept" }, seq: true });
+  });
+
+  it("HC-TR-363 replacing ids: a page cursor, which can be built from the ids of the rows it follows; ids under other spellings; and each id of a list of ids", () => {
+    expect(
+      maskIds({
+        nextPageCursor: "8f2a%3A1766000000000",
+        cursor: "page_token%3D2",
+        emptyCursor: "",
+        parentUid: "9001",
+        accountUID: 9002,
+        order_id: "o-1",
+        exec_ids: ["e-1", "e-2", "e-1"],
+        orderIds: ["o-1", 77, "", { orderId: "o-1" }, null],
+        ids: ["p", "q"],
+        precursory: "kept: it does not end in cursor",
+        valid: "kept: it does not end in an id",
+        paid: "1.5",
+      }),
+    ).toEqual({
+      nextPageCursor: "<nextPageCursor-1>",
+      cursor: "<cursor-1>",
+      emptyCursor: "",
+      parentUid: "<parentUid-1>",
+      accountUID: "<accountUID-1>",
+      order_id: "<order_id-1>",
+      exec_ids: ["<exec_ids-1>", "<exec_ids-2>", "<exec_ids-1>"],
+      orderIds: ["<orderIds-1>", "<orderIds-2>", "", { orderId: "<orderId-1>" }, null],
+      ids: ["<ids-1>", "<ids-2>"],
+      precursory: "kept: it does not end in cursor",
+      valid: "kept: it does not end in an id",
+      paid: "1.5",
+    });
   });
 });

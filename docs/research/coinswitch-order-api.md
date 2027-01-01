@@ -149,3 +149,9 @@ Two things may work in HapieCoin's favour, each with a condition that is not set
 - **Signed as above, with the time in milliseconds.** A value is percent-encoded in the address and signed as it is, which is what the sample's `urlencode` and `unquote_plus` come to.
 - **Only where a server names CoinSwitch in `ACCOUNT_READ_VENUES`,** and, while CoinSwitch is a preview, only for an admin. Prices still come from Bybit's public feed with no key.
 - **Still not seen:** a balance row or a position row of a real account, CoinSwitch's answer to a refused key beyond its status, its rate limits (GAPS #212).
+
+## What HapieCoin reads of orders and fills (added 31 Dec 2026, ADR-180)
+
+- **Three more reads, still nothing else:** `GET /v5/order/realtime?category=option&limit=50` (open orders, read to their end), the same with `openOnly=1` (the latest closed orders of the quick list), `GET /v5/order/history?category=option&limit=50`, and `GET /v5/execution/list?category=option&baseCoin=<coin>&limit=50` for BTC, ETH, SOL and XAUT.
+- **From Bybit's pages, re-read 31 Dec 2026:** `openOnly=0` lists open orders, `openOnly=1` the recent closed ones, at most 500, emptied when Bybit restarts; an option order's fee is `cumExecFee`; the history adds `optionTaxMarkupFee`, "returned when a tax markup fee is recorded"; a fill's `extraFees` is "returned only for kyc=Indian user" or some spot orders, with no form given; fills asked for no coin answer for BTC; the order lists page at 50, the fills at 100.
+- **Still not seen:** any of these rows from a real account.

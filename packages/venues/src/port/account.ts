@@ -54,6 +54,73 @@ export interface AccountPosition {
 }
 
 /**
+ * An order as the venue lists it (ADR-180): open, or recently closed. Read only; HapieCoin did not necessarily place
+ * it. Ids are the venue's own text. `status`, `type`, `cancelType` and `rejectReason` are the venue's own words, kept
+ * as they came: a state HapieCoin has no name for is shown, never guessed at.
+ */
+export interface AccountOrder {
+  orderId: string;
+  /** The id the placer gave the order; null when the venue sent none. */
+  clientOrderId: string | null;
+  symbol: string;
+  side: "buy" | "sell";
+  type: string | null;
+  price: string | null;
+  qty: string;
+  status: string;
+  filledQty: string | null;
+  avgFillPrice: string | null;
+  /** The trading fee charged so far, as the venue reports it. */
+  fee: string | null;
+  /** A tax the venue recorded on the order beside its fee, when it reports one. */
+  taxFee: string | null;
+  reduceOnly: boolean | null;
+  cancelType: string | null;
+  rejectReason: string | null;
+  /** ISO instants; null when the venue sent no usable time. */
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/** One fill as the venue reports it (ADR-180): the account's own trades, whoever placed the order. */
+export interface AccountFill {
+  fillId: string;
+  orderId: string | null;
+  clientOrderId: string | null;
+  symbol: string;
+  side: "buy" | "sell";
+  price: string;
+  qty: string;
+  fee: string | null;
+  feeCurrency: string | null;
+  feeRate: string | null;
+  maker: boolean | null;
+  /** The venue's own word for the kind of fill (a trade, a delivery, ...). */
+  type: string | null;
+  /** Further charges (a tax, say) exactly as the venue sent them: their form was never seen, so they are not interpreted. */
+  extraFees: string | null;
+  at: string | null;
+}
+
+/** What a part of the activity could not be read, in words for the trader, and the field names of an unknown answer for the log. */
+export interface AccountActivityGap {
+  what: string;
+  reason: string;
+  fields: readonly string[];
+}
+
+/**
+ * The account's recent orders and fills (ADR-180). `orders` is every open order and the latest closed ones the venue
+ * lists; `fills` the latest fills. `gaps` names any part that could not be read (the fills of one coin, say): what is
+ * listed is then not the whole, and the screen says so. A key the venue refuses is an error, not a gap.
+ */
+export interface AccountActivity {
+  orders: AccountOrder[];
+  fills: AccountFill[];
+  gaps: AccountActivityGap[];
+}
+
+/**
  * A read that did not give an account. `refused`: the venue would not serve this key. `unavailable`: it did not
  * answer, or answered with an error of its own. `unexpected`: it answered in a form HapieCoin does not know, and
  * `fields` then names the fields of what it sent (names only, never a value). A caller never turns any of the three
@@ -81,6 +148,14 @@ export interface VenueAccountReader {
   getBalances(creds: AccountCredentials): Promise<AccountBalances>;
   /** Every open position, read to its end. Throws `AccountReadError`; never answers a shorter list. */
   getPositions(creds: AccountCredentials): Promise<AccountPosition[]>;
+  /** Recent orders and fills (ADR-180). Throws `AccountReadError` for a refused key or when the orders cannot be read; a part that could not be read beside them is a gap. */
+  getActivity(creds: AccountCredentials): Promise<AccountActivity>;
+  /**
+   * The venue's own answer to each kind of read above, by name (ADR-180): the result of the venue's reply as it came,
+   * the first page only of a list that has more. For the owner to look at and to build fixtures from. A part that could
+   * not be read is `{ error: reason }`. The caller replaces ids before it leaves the server.
+   */
+  exportRaw(creds: AccountCredentials): Promise<Record<string, unknown>>;
 }
 
 export interface AccountReaderOptions {
@@ -103,7 +178,9 @@ export class FakeAccountReader implements VenueAccountReader {
   verifyResult: AccountVerifyResult = { ok: true };
   balances: AccountBalances = { equityUsd: null, availableUsd: null, coins: [] };
   positions: AccountPosition[] = [];
-  /** When set, both reads throw it. */
+  activity: AccountActivity = { orders: [], fills: [], gaps: [] };
+  raw: Record<string, unknown> = {};
+  /** When set, every read throws it. */
   failure: AccountReadError | null = null;
 
   private note(call: string, creds: AccountCredentials): void {
@@ -123,5 +200,15 @@ export class FakeAccountReader implements VenueAccountReader {
   getPositions(creds: AccountCredentials): Promise<AccountPosition[]> {
     this.note("positions", creds);
     return this.failure ? Promise.reject(this.failure) : Promise.resolve(this.positions);
+  }
+
+  getActivity(creds: AccountCredentials): Promise<AccountActivity> {
+    this.note("activity", creds);
+    return this.failure ? Promise.reject(this.failure) : Promise.resolve(this.activity);
+  }
+
+  exportRaw(creds: AccountCredentials): Promise<Record<string, unknown>> {
+    this.note("export", creds);
+    return this.failure ? Promise.reject(this.failure) : Promise.resolve(this.raw);
   }
 }

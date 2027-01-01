@@ -2,7 +2,7 @@
 // optimistic and roll back on error. Components never call fetch directly.
 import { secondFactorHeaders } from "./second-factor";
 import type { TradingEnv } from "@hapiecoin/schema";
-import { AccountSnapshot, Broker, BrokerCredentialPublic, type ReadOnlyAccount, ReadOnlyAccountList, User, UserSettings, type Venue, paginated } from "@hapiecoin/schema";
+import { AccountActivity, AccountExport, AccountSnapshot, Broker, BrokerCredentialPublic, type ReadOnlyAccount, ReadOnlyAccountList, User, UserSettings, type Venue, paginated } from "@hapiecoin/schema";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, api, type ApiClient } from "./client";
@@ -25,6 +25,7 @@ export const queryKeys = {
   /** ADR-179: the keys that only read an account. A key of their own, apart from `credential`, which is the trading keys. */
   readOnlyAccounts: ["read-only-accounts"] as const,
   accountSnapshot: (id: string) => ["read-only-accounts", "snapshot", id] as const,
+  accountActivity: (id: string) => ["read-only-accounts", "activity", id] as const,
   plan: ["plan"] as const,
 };
 
@@ -46,6 +47,9 @@ export function fetchers(client: ApiClient = api) {
     // ADR-179: read-only keys and what their accounts hold
     readOnlyAccounts: () => client.get("/v1/credentials/read-only", ReadOnlyAccountList),
     accountSnapshot: (id: string) => client.get(`/v1/credentials/${encodeURIComponent(id)}/account`, AccountSnapshot),
+    // ADR-180: the account's recent orders and fills, and the exchange's own answers with every id replaced
+    accountActivity: (id: string) => client.get(`/v1/credentials/${encodeURIComponent(id)}/account/activity`, AccountActivity),
+    accountExport: (id: string) => client.get(`/v1/credentials/${encodeURIComponent(id)}/account/export`, AccountExport),
     plan: () => client.get("/v1/plan", PlanState),
     updateSettings: (patch: Partial<UserSettings>, secondFactor?: string) =>
       client.request("/v1/settings", { method: "PUT", body: patch, schema: UserSettings, ...optionalHeaders(secondFactor) }),
@@ -223,6 +227,19 @@ export function useAccountSnapshot(id: string | null) {
 }
 
 /**
+ * ADR-180 (HC-TR-364): the recent orders and fills of a read-only key's account. Asked for only when the trader asks
+ * to see them (`enabled`), and then held to the same rules as the account itself: no timer, no retry by itself.
+ */
+export function useAccountActivity(id: string | null, enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.accountActivity(id ?? ""), queryFn: () => f.accountActivity(id ?? ""), enabled: enabled && id !== null, staleTime: 10_000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+}
+
+/** ADR-180: the exchange's own answers for one key, every id replaced on the server. Fetched when the trader asks for the file, and kept nowhere. */
+export function fetchAccountExport(id: string): Promise<AccountExport> {
+  return f.accountExport(id);
+}
+
+/**
  * Connect a key that only reads an account (ADR-179). A mutation of its own and not `useConnectExchange`: that one puts
  * the new key into the trading keys the whole workspace reads as "an exchange is connected", which this key must
  * never be. The venue is the exchange profile's; the server decides whether the key is accepted.
@@ -236,6 +253,7 @@ export function useConnectReadOnly() {
       const row: ReadOnlyAccount = { ...created, venue };
       qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: [...(prev?.items ?? []).filter((k) => k.id !== row.id), row] }));
       qc.removeQueries({ queryKey: queryKeys.accountSnapshot(row.id) }); // a replaced key keeps its id: what the old key read is not shown for the new one
+      qc.removeQueries({ queryKey: queryKeys.accountActivity(row.id) });
     },
   });
 }
@@ -248,6 +266,7 @@ export function useDisconnectReadOnly() {
       const id = disconnectId(v);
       qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: (prev?.items ?? []).filter((k) => k.id !== id) }));
       qc.removeQueries({ queryKey: queryKeys.accountSnapshot(id) });
+      qc.removeQueries({ queryKey: queryKeys.accountActivity(id) });
       void qc.invalidateQueries({ queryKey: ["strategies"] }); // a paper trade that named the key comes back without it
     },
   });

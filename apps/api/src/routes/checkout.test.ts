@@ -2,9 +2,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { AvailableCouponList, CheckoutOrder, ConfirmResult, Coupon, CouponQuote, Invoice, Payment, PaymentsPage, SubscriptionView } from "@hapiecoin/schema";
+import { invoiceNumber } from "@hapiecoin/schema";
 import { coupons, payments } from "../db/schema.js";
 import { SEED } from "../db/seed.js";
 import { createTestApp, type TestApp } from "../test-support/harness.js";
+
+/**
+ * The invoice number the server gives the n-th paid order of the year: the year is the clock's own (UTC), as in
+ * `nextInvoiceNo`. Written "INV-2026-000n" these tests went red on 1 January 2027.
+ */
+const invoiceNo = (n: number): string => invoiceNumber(new Date().getUTCFullYear(), n);
 
 let t: TestApp;
 let admin: string;
@@ -58,7 +65,7 @@ describe("HC-AC-022..026 checkout with the fake Razorpay", () => {
     t.razorpay.payments.set("pay_X1", { id: "pay_X1", order_id: order.orderId, amount: 80146, status: "captured", method: "upi", error_description: null });
     const ok = await json<ConfirmResult>(await t.request("/v1/checkout/confirm", { cookie: buyer, json: { razorpay_order_id: order.orderId, razorpay_payment_id: "pay_X1", razorpay_signature: t.razorpay.sign(order.orderId, "pay_X1") } }));
     expect(ok.activated).toBe(true);
-    expect(ok.payment).toMatchObject({ status: "paid", method: "upi", razorpayPaymentId: "pay_X1", invoiceNo: "INV-2026-0001" });
+    expect(ok.payment).toMatchObject({ status: "paid", method: "upi", razorpayPaymentId: "pay_X1", invoiceNo: invoiceNo(1) });
     const view = await json<SubscriptionView>(await t.request("/v1/subscription", { cookie: buyer }));
     expect(view.current).toMatchObject({ planName: "Pro", interval: "monthly", paidInr: "801.46" });
     expect(view.current?.expiresAt).not.toBeNull();
@@ -86,7 +93,7 @@ describe("HC-AC-022..026 checkout with the fake Razorpay", () => {
     const view = await json<SubscriptionView>(await t.request("/v1/subscription/activate", { cookie: buyer, json: { planId: SEED.plans.basic, interval: "monthly", couponCode: "FULL" } }));
     expect(view.current).toMatchObject({ planName: "Basic", paidInr: "0" });
     const page = await json<PaymentsPage>(await t.request("/v1/payments", { cookie: buyer }));
-    expect(page.items[0]).toMatchObject({ status: "paid", amountInr: "0.00", couponCode: "FULL", method: "coupon", listInr: "499.00", invoiceNo: "INV-2026-0002" });
+    expect(page.items[0]).toMatchObject({ status: "paid", amountInr: "0.00", couponCode: "FULL", method: "coupon", listInr: "499.00", invoiceNo: invoiceNo(2) });
     expect((await t.request("/v1/subscription/activate", { cookie: buyer, json: { planId: SEED.plans.pro, interval: "monthly" } })).status).toBe(402);
     expect((await t.request("/v1/subscription/activate", { cookie: buyer, json: { planId: SEED.plans.pro, interval: "monthly", couponCode: "OLD" } })).status).toBe(400);
   });
@@ -95,9 +102,9 @@ describe("HC-AC-022..026 checkout with the fake Razorpay", () => {
 describe("HC-AC-062 invoice and ADR-034 webhook", () => {
   it("renders the invoice from the stored row; the webhook settles or fails by signature, idempotently", async () => {
     const page = await json<PaymentsPage>(await t.request("/v1/payments?status=paid", { cookie: buyer }));
-    const paid = page.items.find((p) => p.invoiceNo === "INV-2026-0001")!;
+    const paid = page.items.find((p) => p.invoiceNo === invoiceNo(1))!;
     const inv = await json<Invoice>(await t.request(`/v1/payments/${paid.id}/invoice`, { cookie: buyer }));
-    expect(inv).toMatchObject({ no: "INV-2026-0001", billedTo: { name: "Bea Buyer", email: "buyer@hapiecoin.test", mobile: "9000000077" }, lines: { description: "Pro plan · monthly", listInr: "999.00", planDiscountInr: "150.00", couponCode: "BASIC20", couponDiscountInr: "169.80", taxableInr: "679.20", cgstInr: "61.13", sgstInr: "61.13", totalInr: "801.46" }, payment: { method: "upi", razorpayPaymentId: "pay_X1" } });
+    expect(inv).toMatchObject({ no: invoiceNo(1), billedTo: { name: "Bea Buyer", email: "buyer@hapiecoin.test", mobile: "9000000077" }, lines: { description: "Pro plan · monthly", listInr: "999.00", planDiscountInr: "150.00", couponCode: "BASIC20", couponDiscountInr: "169.80", taxableInr: "679.20", cgstInr: "61.13", sgstInr: "61.13", totalInr: "801.46" }, payment: { method: "upi", razorpayPaymentId: "pay_X1" } });
     expect(inv.seller.name).toBe("HapieCoin");
     const failed = (await json<PaymentsPage>(await t.request("/v1/payments?status=failed", { cookie: buyer }))).items[0]!;
     expect((await t.request(`/v1/payments/${failed.id}/invoice`, { cookie: buyer })).status).toBe(404);
@@ -110,7 +117,7 @@ describe("HC-AC-062 invoice and ADR-034 webhook", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, handled: true, event: "payment.captured" });
     const after = (await json<PaymentsPage>(await t.request("/v1/payments?status=paid", { cookie: buyer }))).items[0]!;
-    expect(after).toMatchObject({ orderId: o3.orderId, status: "paid", method: "card", razorpayPaymentId: "pay_W1", invoiceNo: "INV-2026-0003" });
+    expect(after).toMatchObject({ orderId: o3.orderId, status: "paid", method: "card", razorpayPaymentId: "pay_W1", invoiceNo: invoiceNo(3) });
     const failedEv = JSON.stringify({ event: "payment.failed", payload: { payment: { entity: { id: "pay_W1", order_id: o3.orderId, error_description: "late" } } } });
     await t.request("/v1/billing/webhook", { method: "POST", headers: { "content-type": "application/json", "x-razorpay-signature": t.razorpay.signWebhook(failedEv) }, json: JSON.parse(failedEv) as unknown, origin: null });
     expect((await json<PaymentsPage>(await t.request("/v1/payments?status=paid", { cookie: buyer }))).items[0]?.status).toBe("paid");

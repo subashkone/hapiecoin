@@ -4,13 +4,13 @@
  * the reader behind `deps.accountReaderFor` has no such call, and the order routes keep refusing the venue
  * (`dataOnlyReason` in live-exec.ts is untouched). A read that fails is an error (409 or 503), never an empty account.
  */
-import { AccountSnapshot, ApiError, Id, type ReadOnlyAccount, ReadOnlyAccountList } from "@hapiecoin/schema";
-import { AccountReadError, getVenueCore } from "@hapiecoin/venues";
+import { AccountActivity, AccountExport, AccountSnapshot, ApiError, Id, type ReadOnlyAccount, ReadOnlyAccountList } from "@hapiecoin/schema";
+import { AccountReadError, type VenueAccountReader, getVenueCore } from "@hapiecoin/venues";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, eq } from "drizzle-orm";
-import { accountReaderOfUser, isReadOnlyVenue, linkableVenues } from "../account-read.js";
+import { accountReaderOfUser, exportNote, isReadOnlyVenue, linkableVenues, maskIds } from "../account-read.js";
 import { brokerCredentials, brokers } from "../db/schema.js";
-import { type AppEnv, currentUser } from "../security/context.js";
+import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
 import { requireUser } from "../security/guards.js";
 import { unsealKey } from "./live-exec.js";
@@ -93,6 +93,33 @@ export function registerAccountReadRoutes(app: OpenAPIHono<AppEnv>, deps: AppDep
     },
   );
 
+  /** The caller's own read-only key and the reader this caller may use for it; refused in the routes' own words otherwise. Decided on every request, before any held read is looked for. */
+  async function readable(me: SessionUser, id: string): Promise<{ key: KeyRow; venue: ReadOnlyAccount["venue"]; reader: VenueAccountReader }> {
+    const [row] = await deps.db
+      .select({ key: brokerCredentials, venue: brokers.venue })
+      .from(brokerCredentials)
+      .innerJoin(brokers, eq(brokerCredentials.brokerId, brokers.id))
+      .where(and(eq(brokerCredentials.userId, me.id), eq(brokerCredentials.id, id)))
+      .limit(1);
+    if (!row) throw errors.notFound("Connected exchange");
+    // a key that trades is read through the trading client on the Live tab; this route never opens one
+    if (!isReadOnlyVenue(row.venue)) throw errors.conflict("This key trades · its balance and positions are on the Live tab");
+    const reader = accountReaderOfUser(deps, me, row.venue);
+    if (reader === null) throw errors.conflict(`${getVenueCore(row.venue).label} accounts are not read on HapieCoin right now`);
+    return { key: row.key, venue: row.venue, reader };
+  }
+
+  /** A read that failed, as the route answers it: logged once with the reader's own sentence and the NAMES of an unknown answer's fields (never a value, never a key). */
+  function failed(e: unknown, me: SessionUser, key: KeyRow, venue: string, what: string): never {
+    if (!(e instanceof AccountReadError)) throw e;
+    deps.logger.warn({ kind: e.kind, reason: e.message, fields: e.fields, detail: e.detail, userId: me.id, accountId: key.id, venue }, what);
+    if (e.kind === "refused") throw errors.conflict(`${e.message.replace(/\.$/, "")} · if the key itself changed, connect it again in API Settings`);
+    // an unreadable account is 503, never "holds nothing"
+    throw errors.unavailable(e.kind === "unexpected" ? `${e.message} · nothing is shown rather than a guess` : `${e.message} · try again in a moment`);
+  }
+
+  const held = (key: KeyRow): string => `${key.id}:${key.connectedAt.getTime()}`;
+
   app.openapi(
     createRoute({
       method: "get",
@@ -106,38 +133,85 @@ export function registerAccountReadRoutes(app: OpenAPIHono<AppEnv>, deps: AppDep
     }),
     async (c) => {
       const me = currentUser(c);
-      const { id } = c.req.valid("param");
-      const [row] = await deps.db
-        .select({ key: brokerCredentials, venue: brokers.venue })
-        .from(brokerCredentials)
-        .innerJoin(brokers, eq(brokerCredentials.brokerId, brokers.id))
-        .where(and(eq(brokerCredentials.userId, me.id), eq(brokerCredentials.id, id)))
-        .limit(1);
-      if (!row) throw errors.notFound("Connected exchange");
-      // a key that trades is read through the trading client on the Live tab; this route never opens one
-      if (!isReadOnlyVenue(row.venue)) throw errors.conflict("This key trades · its balance and positions are on the Live tab");
-      const label = getVenueCore(row.venue).label;
-      const reader = accountReaderOfUser(deps, me, row.venue);
-      if (reader === null) throw errors.conflict(`${label} accounts are not read on HapieCoin right now`);
-      // who may read is decided above on every request; only then is a recent read looked for
+      const { key, venue, reader } = await readable(me, c.req.valid("param").id);
       const now = Date.now();
-      const snapshot = await recent.get(`${row.key.id}:${row.key.connectedAt.getTime()}`, now, async () => {
-        const creds = await unsealKey(deps, me, row.key.brokerId, row.key);
+      const snapshot = await recent.get(held(key), now, async () => {
+        const creds = await unsealKey(deps, me, key.brokerId, key);
         try {
           // one after the other: two reads of one account are not sent at the same moment
           const balances = await reader.getBalances(creds);
           const positions = await reader.getPositions(creds);
-          return { accountId: row.key.id, brokerId: row.key.brokerId, venue: row.venue, readAt: new Date(now).toISOString(), balances, positions };
+          return { accountId: key.id, brokerId: key.brokerId, venue, readAt: new Date(now).toISOString(), balances, positions };
         } catch (e) {
-          if (!(e instanceof AccountReadError)) throw e;
-          // the reader's own sentence and the NAMES of the fields of an answer it did not know: never a value, never a key
-          deps.logger.warn({ kind: e.kind, reason: e.message, fields: e.fields, detail: e.detail, userId: me.id, accountId: row.key.id, venue: row.venue }, "account read failed");
-          if (e.kind === "refused") throw errors.conflict(`${e.message.replace(/\.$/, "")} · if the key itself changed, connect it again in API Settings`);
-          // an unreadable account is 503, never "holds nothing"
-          throw errors.unavailable(e.kind === "unexpected" ? `${e.message} · nothing is shown rather than a guess` : `${e.message} · try again in a moment`);
+          return failed(e, me, key, venue, "account read failed");
         }
       });
       return c.json(snapshot, 200);
+    },
+  );
+
+  // ADR-180 (HC-TR-363): the account's recent orders and fills. Read only, like everything here; asked for apart from
+  // the account itself because it is seven to nine reads (the open orders can run to three pages), and held for the same wait
+  const recentActivity = new RecentReads<AccountActivity>(ACCOUNT_SNAPSHOT_TTL_MS);
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/v1/credentials/{id}/account/activity",
+      tags: ["credentials"],
+      summary: "The recent orders and fills of a read-only key's account, as the exchange reports them; a part that could not be read is named (HC-TR-363)",
+      security: cookieAuth,
+      middleware: [guard],
+      request: { params: IdParam },
+      responses: { 200: jsonContent(AccountActivity, "Orders and fills"), 401: errorResponses[401], 404: errorResponses[404], 409: errorResponses[409], 503: jsonContent(ApiError, "Exchange unavailable") },
+    }),
+    async (c) => {
+      const me = currentUser(c);
+      const { key, venue, reader } = await readable(me, c.req.valid("param").id);
+      const now = Date.now();
+      const activity = await recentActivity.get(held(key), now, async () => {
+        const creds = await unsealKey(deps, me, key.brokerId, key);
+        try {
+          const read = await reader.getActivity(creds);
+          // a part that could not be read: its words go to the trader, the names of an unknown answer's fields to the log
+          for (const gap of read.gaps) deps.logger.warn({ what: gap.what, reason: gap.reason, fields: gap.fields, userId: me.id, accountId: key.id, venue }, "account activity read in part");
+          return { accountId: key.id, brokerId: key.brokerId, venue, readAt: new Date(now).toISOString(), orders: read.orders, fills: read.fills, gaps: read.gaps.map((g) => ({ what: g.what, reason: g.reason })) };
+        } catch (e) {
+          return failed(e, me, key, venue, "account activity read failed");
+        }
+      });
+      return c.json(activity, 200);
+    },
+  );
+
+  // ADR-180: the exchange's own answers, for the owner to look at and to build fixtures from. Fields named like an id
+  // and page cursors are replaced before it leaves the server (`maskIds`; its note says what is not); the key, its
+  // secret and the signature are never part of an answer
+  const recentExports = new RecentReads<AccountExport>(ACCOUNT_SNAPSHOT_TTL_MS);
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/v1/credentials/{id}/account/export",
+      tags: ["credentials"],
+      summary: "The exchange's own answers to every read of a read-only key's account, first page each, with fields named like an id and page cursors replaced (ADR-180)",
+      security: cookieAuth,
+      middleware: [guard],
+      request: { params: IdParam },
+      responses: { 200: jsonContent(AccountExport, "The answers"), 401: errorResponses[401], 404: errorResponses[404], 409: errorResponses[409], 503: jsonContent(ApiError, "Exchange unavailable") },
+    }),
+    async (c) => {
+      const me = currentUser(c);
+      const { key, venue, reader } = await readable(me, c.req.valid("param").id);
+      const now = Date.now();
+      const out = await recentExports.get(held(key), now, async () => {
+        const creds = await unsealKey(deps, me, key.brokerId, key);
+        try {
+          const answers = maskIds(await reader.exportRaw(creds)) as Record<string, unknown>;
+          return { exportedAt: new Date(now).toISOString(), venue, note: exportNote(getVenueCore(venue).label), answers };
+        } catch (e) {
+          return failed(e, me, key, venue, "account export failed");
+        }
+      });
+      return c.json(out, 200);
     },
   );
 }

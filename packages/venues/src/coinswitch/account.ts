@@ -4,9 +4,9 @@
  * signature; `docs/research/coinswitch-order-api.md`).
  *
  * READ ONLY BY CONSTRUCTION. There is no CoinSwitch test environment, so every request this class sends reaches a
- * real account. It can send a GET to the two addresses in `PATHS` and nothing else: the signer takes no method and no
- * body, the request helper takes its path from that list, and no order, cancel, leverage or funds-transfer address
- * appears in this file (a test reads the source to keep it so). It follows no redirect (ADR-178): the key and the
+ * real account. It can send a GET to the five addresses in `PATHS` and nothing else: the signer takes no method and no
+ * body, the request helper takes its path from that list, and no address that places, changes or cancels an order,
+ * sets leverage or moves funds appears in this file (a test reads the source to keep it so). It follows no redirect (ADR-178): the key and the
  * signature go to the configured address and nowhere else.
  *
  * What was never seen when this was written: a balance row and a position row of a real account (the owner's run of
@@ -18,13 +18,13 @@
 import { z } from "zod";
 import { canonDecimal } from "../decimal.js";
 import { networkWithoutRedirects, type TradingFetch } from "../delta/trading.js";
-import { type AccountBalances, type AccountCoinBalance, type AccountCredentials, type AccountPosition, AccountReadError, type AccountReaderOptions, type AccountVerifyResult, type VenueAccountReader } from "../port/account.js";
+import { type AccountActivity, type AccountActivityGap, type AccountBalances, type AccountCoinBalance, type AccountCredentials, type AccountFill, type AccountOrder, type AccountPosition, AccountReadError, type AccountReaderOptions, type AccountVerifyResult, type VenueAccountReader } from "../port/account.js";
 import { isCoinswitchKey, isCoinswitchSecret, signCoinswitchGet } from "./sign.js";
 
 const LABEL = "CoinSwitch";
 
-/** Every address this reader can ask. Both are reads. */
-const PATHS = { balance: "/v5/account/wallet-balance", positions: "/v5/position/list" } as const;
+/** Every address this reader can ask. All five are reads: the balance, the positions, and (ADR-180) the orders, the order history and the fills. */
+const PATHS = { balance: "/v5/account/wallet-balance", positions: "/v5/position/list", orders: "/v5/order/realtime", history: "/v5/order/history", fills: "/v5/execution/list" } as const;
 type ReadPath = (typeof PATHS)[keyof typeof PATHS];
 export const COINSWITCH_ACCOUNT_PATHS: readonly string[] = Object.values(PATHS);
 
@@ -37,6 +37,15 @@ export const COINSWITCH_POSITIONS_PAGE_SIZE = 200;
  */
 export const COINSWITCH_POSITIONS_PAGE_CAP = 3;
 
+/** Bybit's largest page of orders. */
+export const COINSWITCH_ORDERS_PAGE_SIZE = 50;
+/** Open orders are read to their end; a list that has not ended after this many pages is an error (150 open orders; Bybit allows 50 a coin). */
+export const COINSWITCH_OPEN_ORDERS_PAGE_CAP = 3;
+/** Fills are asked for a coin at a time (asked for no coin, Bybit answers for BTC alone): the four coins CoinSwitch lists options on. */
+export const COINSWITCH_OPTION_COINS: readonly string[] = ["BTC", "ETH", "SOL", "XAUT"];
+/** The latest fills read for each coin. */
+export const COINSWITCH_FILLS_PAGE_SIZE = 50;
+
 export const COINSWITCH_KEY_FORM = "A CoinSwitch API key has no spaces or line breaks · copy it again from CoinSwitch";
 export const COINSWITCH_SECRET_FORM = "A CoinSwitch API secret is 64 hexadecimal characters · copy it again from CoinSwitch";
 export const COINSWITCH_REFUSED = "CoinSwitch refused the key. Check the key and the secret, that this server's address is on the key's IP list at CoinSwitch, and that the account is admitted to options.";
@@ -46,7 +55,42 @@ const RawWallet = z.object({
   list: z.array(z.object({ totalEquity: z.unknown().optional(), totalAvailableBalance: z.unknown().optional(), coin: z.array(z.unknown()).optional() })),
 });
 const RawCoin = z.object({ coin: z.string().min(1), walletBalance: z.string(), equity: z.unknown().optional(), usdValue: z.unknown().optional() });
-const RawPositions = z.object({ list: z.array(z.unknown()), nextPageCursor: z.string().optional() });
+const RawList = z.object({ list: z.array(z.unknown()), nextPageCursor: z.string().optional() });
+const RawOrder = z.object({
+  orderId: z.string().min(1),
+  symbol: z.string().min(1),
+  side: z.string(),
+  qty: z.string(),
+  orderStatus: z.string().min(1),
+  orderLinkId: z.unknown().optional(),
+  orderType: z.unknown().optional(),
+  price: z.unknown().optional(),
+  avgPrice: z.unknown().optional(),
+  cumExecQty: z.unknown().optional(),
+  cumExecFee: z.unknown().optional(),
+  optionTaxMarkupFee: z.unknown().optional(),
+  reduceOnly: z.unknown().optional(),
+  cancelType: z.unknown().optional(),
+  rejectReason: z.unknown().optional(),
+  createdTime: z.unknown().optional(),
+  updatedTime: z.unknown().optional(),
+});
+const RawFill = z.object({
+  execId: z.string().min(1),
+  symbol: z.string().min(1),
+  side: z.string(),
+  execPrice: z.string(),
+  execQty: z.string(),
+  orderId: z.unknown().optional(),
+  orderLinkId: z.unknown().optional(),
+  execFee: z.unknown().optional(),
+  feeCurrency: z.unknown().optional(),
+  feeRate: z.unknown().optional(),
+  isMaker: z.unknown().optional(),
+  execType: z.unknown().optional(),
+  extraFees: z.unknown().optional(),
+  execTime: z.unknown().optional(),
+});
 const RawPosition = z.object({ symbol: z.string().min(1), side: z.string(), size: z.string(), avgPrice: z.unknown().optional(), markPrice: z.unknown().optional(), unrealisedPnl: z.unknown().optional() });
 
 /** A plain decimal in its canonical form; null for anything else (an empty text, a word, a number). */
@@ -67,6 +111,113 @@ export function fieldNames(value: unknown): string[] {
 
 function unexpected(what: string, sent: unknown): AccountReadError {
   return new AccountReadError("unexpected", `${LABEL} answered ${what} in a form HapieCoin does not know yet`, fieldNames(sent));
+}
+
+/** A text the venue sent, kept as it came; null for none (absent, empty, or not a text). */
+function text(v: unknown): string | null {
+  return typeof v === "string" && v.trim() !== "" ? v : null;
+}
+
+/** The years a time of an order or a fill can sensibly fall in, as epoch milliseconds. */
+const EARLIEST_MS = Date.UTC(2015, 0, 1);
+const LATEST_MS = Date.UTC(2100, 0, 1);
+
+/**
+ * Epoch milliseconds, as a text of digits or a number, to an ISO instant. Anything that does not fall between 2015
+ * and 2100 as milliseconds is no time: a count of seconds or of microseconds is not shown as a date in 1970 or in the
+ * year 57968, which would be a guess at its unit passed off as a fact.
+ */
+function instant(v: unknown): string | null {
+  const ms = typeof v === "number" ? v : typeof v === "string" && /^\d{1,17}$/.test(v) ? Number(v) : Number.NaN;
+  if (!Number.isSafeInteger(ms) || ms < EARLIEST_MS || ms >= LATEST_MS) return null;
+  return new Date(ms).toISOString();
+}
+
+/**
+ * A fill's further charges, whatever their form: a text as it came, anything else (a list, an object, a number) as
+ * its JSON text, so that a charge is never dropped for arriving in a form nobody has seen yet. Nothing sent, an empty
+ * text and an empty list are no charges.
+ */
+function asSent(v: unknown): string | null {
+  if (v === undefined || v === null) return null;
+  if (typeof v === "string") return v.trim() === "" ? null : v;
+  if (Array.isArray(v) && v.length === 0) return null;
+  return JSON.stringify(v);
+}
+
+/**
+ * Which of two copies of one order is the fresher. The later `updatedAt` wins; when the times do not say, a copy from
+ * a later read of the quick lists wins (an order does not go back from closed to open), and a copy from the history
+ * does not, because the history "may delay".
+ */
+function fresher(held: AccountOrder, next: AccountOrder, nextFromHistory: boolean): AccountOrder {
+  if (held.updatedAt !== null && next.updatedAt !== null && held.updatedAt !== next.updatedAt) return next.updatedAt > held.updatedAt ? next : held;
+  return nextFromHistory ? held : next;
+}
+
+function flag(v: unknown): boolean | null {
+  return typeof v === "boolean" ? v : null;
+}
+
+/** One order row; "unknown" for a row that cannot be read. What an order IS (its id, symbol, side, size, state) is held strictly; every other figure may be absent. */
+function toOrder(row: unknown): AccountOrder | "unknown" {
+  const raw = RawOrder.safeParse(row);
+  if (!raw.success) return "unknown";
+  const r = raw.data;
+  const qty = decimal(r.qty);
+  if (qty === null || qty.startsWith("-")) return "unknown";
+  if (r.side !== "Buy" && r.side !== "Sell") return "unknown";
+  return {
+    orderId: r.orderId,
+    clientOrderId: text(r.orderLinkId),
+    symbol: r.symbol,
+    side: r.side === "Buy" ? "buy" : "sell",
+    type: text(r.orderType),
+    price: decimal(r.price),
+    qty,
+    status: r.orderStatus,
+    filledQty: decimal(r.cumExecQty),
+    avgFillPrice: decimal(r.avgPrice),
+    fee: decimal(r.cumExecFee),
+    taxFee: decimal(r.optionTaxMarkupFee),
+    reduceOnly: flag(r.reduceOnly),
+    cancelType: text(r.cancelType),
+    rejectReason: text(r.rejectReason),
+    createdAt: instant(r.createdTime),
+    updatedAt: instant(r.updatedTime),
+  };
+}
+
+/** One fill row; "unknown" for a row that cannot be read. */
+function toFill(row: unknown): AccountFill | "unknown" {
+  const raw = RawFill.safeParse(row);
+  if (!raw.success) return "unknown";
+  const r = raw.data;
+  const price = decimal(r.execPrice);
+  const qty = decimal(r.execQty);
+  if (price === null || qty === null || qty.startsWith("-")) return "unknown";
+  if (r.side !== "Buy" && r.side !== "Sell") return "unknown";
+  return {
+    fillId: r.execId,
+    orderId: text(r.orderId),
+    clientOrderId: text(r.orderLinkId),
+    symbol: r.symbol,
+    side: r.side === "Buy" ? "buy" : "sell",
+    price,
+    qty,
+    fee: decimal(r.execFee),
+    feeCurrency: text(r.feeCurrency),
+    feeRate: decimal(r.feeRate),
+    maker: flag(r.isMaker),
+    type: text(r.execType),
+    extraFees: asSent(r.extraFees),
+    at: instant(r.execTime),
+  };
+}
+
+/** Newest first; a row with no time goes last. */
+function newestFirst<T>(rows: T[], at: (row: T) => string | null): T[] {
+  return [...rows].sort((a, b) => (at(b) ?? "").localeCompare(at(a) ?? ""));
 }
 
 /** One row of the venue's list: a position, `null` for a row that holds none, or "unknown" for a row that cannot be read. */
@@ -195,30 +346,123 @@ export class CoinswitchAccountReader implements VenueAccountReader {
   }
 
   async getPositions(creds: AccountCredentials): Promise<AccountPosition[]> {
+    const rows = await this.readAll(creds, PATHS.positions, COINSWITCH_POSITIONS_PAGE_SIZE, COINSWITCH_POSITIONS_PAGE_CAP, "positions");
     const out: AccountPosition[] = [];
+    for (const row of rows) {
+      const position = toPosition(row);
+      if (position === "unknown") throw unexpected("a position", row);
+      if (position !== null) out.push(position);
+    }
+    return out;
+  }
+
+  /** One page of a list, as the venue sent it. */
+  private async page(creds: AccountCredentials, path: ReadPath, query: readonly (readonly [string, string])[], what: string): Promise<{ rows: unknown[]; next: string }> {
+    const result = await this.read(creds, path, query);
+    const list = RawList.safeParse(result);
+    if (!list.success) throw unexpected(what, result);
+    return { rows: list.data.list, next: list.data.nextPageCursor ?? "" };
+  }
+
+  /**
+   * A list read to its end, a page at a time: every row of every page, or an error; never a shorter list. The end is
+   * no place to go on from, or a page with no rows at all (an exchange may hand out a place to go on from on its last
+   * page too; the page after it is then empty). A list that hands back a place it already gave would be read for
+   * ever, and one that does not end within the cap is not read further: both are the form of the answer, and asking
+   * again would not change it.
+   */
+  private async readAll(creds: AccountCredentials, path: ReadPath, pageSize: number, pageCap: number, noun: string): Promise<unknown[]> {
+    const out: unknown[] = [];
     const cursors = new Set<string>();
     let cursor = "";
-    for (let page = 0; page < COINSWITCH_POSITIONS_PAGE_CAP; page += 1) {
-      const query: (readonly [string, string])[] = [["category", "option"], ["limit", String(COINSWITCH_POSITIONS_PAGE_SIZE)]];
+    for (let n = 0; n < pageCap; n += 1) {
+      const query: (readonly [string, string])[] = [["category", "option"], ["limit", String(pageSize)]];
       if (cursor !== "") query.push(["cursor", cursor]);
-      const result = await this.read(creds, PATHS.positions, query);
-      const list = RawPositions.safeParse(result);
-      if (!list.success) throw unexpected("the positions", result);
-      for (const row of list.data.list) {
-        const position = toPosition(row);
-        if (position === "unknown") throw unexpected("a position", row);
-        if (position !== null) out.push(position);
-      }
-      const next = list.data.nextPageCursor ?? "";
-      // The end: no place to go on from, or a page with no rows at all (an exchange may hand out a place to go on from
-      // on its last page too; the page after it is then empty). A page with rows and a place to go on from is read on.
-      if (next === "" || list.data.list.length === 0) return out;
-      // a list that hands back a place it already gave would be read for ever: it has no end to read to. Like a list
-      // that does not end within the cap, this is the form of the answer and asking again would not change it
-      if (cursors.has(next)) throw new AccountReadError("unexpected", `${LABEL}'s positions could not be read to their end (the list repeats itself)`);
+      const { rows, next } = await this.page(creds, path, query, `the ${noun}`);
+      out.push(...rows);
+      if (next === "" || rows.length === 0) return out;
+      if (cursors.has(next)) throw new AccountReadError("unexpected", `${LABEL}'s ${noun} could not be read to their end (the list repeats itself)`);
       cursors.add(next);
       cursor = next;
     }
-    throw new AccountReadError("unexpected", `${LABEL}'s positions did not end within ${COINSWITCH_POSITIONS_PAGE_CAP} pages of ${COINSWITCH_POSITIONS_PAGE_SIZE}`);
+    throw new AccountReadError("unexpected", `${LABEL}'s ${noun} did not end within ${pageCap} pages of ${pageSize}`);
+  }
+
+  async getActivity(creds: AccountCredentials): Promise<AccountActivity> {
+    const gaps: AccountActivityGap[] = [];
+    const orders = new Map<string, AccountOrder>();
+    // a list is taken whole or not at all: a row that cannot be read fails its list before any of its rows is kept
+    const take = (rows: readonly unknown[], fromHistory: boolean): void => {
+      const read = rows.map((row) => {
+        const order = toOrder(row);
+        if (order === "unknown") throw unexpected("an order", row);
+        return order;
+      });
+      for (const order of read) {
+        const held = orders.get(order.orderId);
+        // The same order in several lists (an order open at the first read can be filled by the second): the fresher
+        // copy is the order, and the tax that the history row alone carries is kept whichever copy that is
+        if (held === undefined) orders.set(order.orderId, order);
+        else orders.set(order.orderId, { ...fresher(held, order, fromHistory), taxFee: held.taxFee ?? order.taxFee });
+      }
+    };
+    // the open orders are the part that must be whole: a failure there fails the read
+    take(await this.readAll(creds, PATHS.orders, COINSWITCH_ORDERS_PAGE_SIZE, COINSWITCH_OPEN_ORDERS_PAGE_CAP, "open orders"), false);
+    // the latest closed orders, from the venue's quick list and from its history: each a page, each of which may be missing
+    const closed: [string, ReadPath, (readonly [string, string])[]][] = [
+      ["the recent closed orders", PATHS.orders, [["category", "option"], ["openOnly", "1"], ["limit", String(COINSWITCH_ORDERS_PAGE_SIZE)]]],
+      ["the order history", PATHS.history, [["category", "option"], ["limit", String(COINSWITCH_ORDERS_PAGE_SIZE)]]],
+    ];
+    for (const [what, path, query] of closed) {
+      try {
+        take((await this.page(creds, path, query, what)).rows, path === PATHS.history);
+      } catch (e) {
+        gaps.push(this.gap(what, e));
+      }
+    }
+    const fills = new Map<string, AccountFill>();
+    for (const coin of COINSWITCH_OPTION_COINS) {
+      const what = `the ${coin} fills`;
+      try {
+        const { rows } = await this.page(creds, PATHS.fills, [["category", "option"], ["baseCoin", coin], ["limit", String(COINSWITCH_FILLS_PAGE_SIZE)]], what);
+        const read: AccountFill[] = [];
+        for (const row of rows) {
+          const fill = toFill(row);
+          if (fill === "unknown") throw unexpected("a fill", row);
+          read.push(fill);
+        }
+        for (const fill of read) fills.set(fill.fillId, fill); // a coin's fills are taken whole or not at all
+      } catch (e) {
+        gaps.push(this.gap(what, e));
+      }
+    }
+    return { orders: newestFirst([...orders.values()], (o) => o.createdAt), fills: newestFirst([...fills.values()], (f) => f.at), gaps };
+  }
+
+  /** A part that could not be read, as a gap; a refused key is no gap and fails the whole read. */
+  private gap(what: string, e: unknown): AccountActivityGap {
+    if (e instanceof AccountReadError && e.kind !== "refused") return { what, reason: e.message, fields: e.fields };
+    throw e;
+  }
+
+  async exportRaw(creds: AccountCredentials): Promise<Record<string, unknown>> {
+    const reads: [string, ReadPath, (readonly [string, string])[]][] = [
+      ["balance", PATHS.balance, [["accountType", "UNIFIED"]]],
+      ["positions", PATHS.positions, [["category", "option"], ["limit", String(COINSWITCH_POSITIONS_PAGE_SIZE)]]],
+      ["openOrders", PATHS.orders, [["category", "option"], ["limit", String(COINSWITCH_ORDERS_PAGE_SIZE)]]],
+      ["closedOrders", PATHS.orders, [["category", "option"], ["openOnly", "1"], ["limit", String(COINSWITCH_ORDERS_PAGE_SIZE)]]],
+      ["orderHistory", PATHS.history, [["category", "option"], ["limit", String(COINSWITCH_ORDERS_PAGE_SIZE)]]],
+      ...COINSWITCH_OPTION_COINS.map((coin): [string, ReadPath, (readonly [string, string])[]] => [`fills${coin}`, PATHS.fills, [["category", "option"], ["baseCoin", coin], ["limit", String(COINSWITCH_FILLS_PAGE_SIZE)]]]),
+    ];
+    const out: Record<string, unknown> = {};
+    for (const [name, path, query] of reads) {
+      try {
+        out[name] = await this.read(creds, path, query);
+      } catch (e) {
+        if (e instanceof AccountReadError && e.kind !== "refused") out[name] = { error: e.message };
+        else throw e;
+      }
+    }
+    return out;
   }
 }

@@ -28,13 +28,17 @@ describe("HC-SH-154 only a venue with an account reader can have its account rea
     expect(await fake.verify(CREDS)).toEqual({ ok: true });
     expect(await fake.getBalances(CREDS)).toEqual({ equityUsd: null, availableUsd: null, coins: [] });
     expect(await fake.getPositions(CREDS)).toEqual([]);
+    expect(await fake.getActivity(CREDS)).toEqual({ orders: [], fills: [], gaps: [] });
+    expect(await fake.exportRaw(CREDS)).toEqual({});
     fake.verifyResult = { ok: false, code: "refused", message: "no" };
     fake.failure = new AccountReadError("unexpected", "an unknown form", ["a", "b"]);
     expect(await fake.verify(CREDS)).toEqual({ ok: false, code: "refused", message: "no" });
     await expect(fake.getBalances(CREDS)).rejects.toMatchObject({ name: "AccountReadError", kind: "unexpected", fields: ["a", "b"] });
     await expect(fake.getPositions(CREDS)).rejects.toBe(fake.failure);
+    await expect(fake.getActivity(CREDS)).rejects.toBe(fake.failure);
+    await expect(fake.exportRaw(CREDS)).rejects.toBe(fake.failure);
     expect(new AccountReadError("unavailable", "down").fields).toEqual([]);
-    expect(fake.calls).toEqual(["verify abcd", "balances abcd", "positions abcd", "verify abcd", "balances abcd", "positions abcd"]);
+    expect(fake.calls).toEqual(["verify abcd", "balances abcd", "positions abcd", "activity abcd", "export abcd", "verify abcd", "balances abcd", "positions abcd", "activity abcd", "export abcd"]);
     expect(JSON.stringify(fake.calls)).not.toContain(CREDS.apiSecret);
   });
 });
