@@ -6,11 +6,14 @@
 // read; a figure the exchange left out is a dash, never a zero, and a read that failed shows the server's sentence,
 // never an empty table and never the figures of an earlier read. The account is read
 // when the card appears and on Refresh, not on a timer: every read reaches a real account.
-import type { AccountSnapshot, ReadOnlyAccount } from "@hapiecoin/schema";
-import { Button, cn } from "@hapiecoin/ui";
+// HC-TR-364 (ADR-180): under the positions, the account's recent orders and fills, read only and only when asked for
+// (they cost seven to nine reads), with any part that could not be read named; and the exchange's own answers as a
+// file, the fields named like an id replaced on the server, for the owner to look at before passing it on.
+import type { AccountActivity, AccountSnapshot, ReadOnlyAccount } from "@hapiecoin/schema";
+import { Button, cn, toast } from "@hapiecoin/ui";
 import { type VenueId, getVenueCore } from "@hapiecoin/venues/core";
 import { useState } from "react";
-import { useAccountSnapshot, useReadOnlyAccounts } from "@/lib/api/queries";
+import { fetchAccountExport, useAccountActivity, useAccountSnapshot, useReadOnlyAccounts } from "@/lib/api/queries";
 import { fmtExpiry, fmtStrike } from "@/lib/format";
 import { parseVenueSymbol } from "@/lib/strategy/positions";
 import { quoteCcyOf } from "@/lib/venue";
@@ -129,6 +132,162 @@ function Positions({ positions, venue }: { positions: readonly Position[]; venue
   );
 }
 
+/** A time the exchange gave, in the viewer's own zone; a dash for none. */
+function when(iso: string | null): string {
+  return iso === null ? "—" : readAtLabel(iso);
+}
+
+/** Bybit's word, on every order, for "not rejected": not shown as if it were a reason. */
+const NO_REJECTION = "EC_NoError";
+
+const TH = "py-1 pr-2 text-right";
+const TD = "num py-1 pr-2 text-right";
+
+function Orders({ orders, venue }: { orders: AccountActivity["orders"]; venue: VenueId }) {
+  if (orders.length === 0) return <div className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-orders-empty">No open or recent orders listed by the exchange.</div>;
+  return (
+    <div className="max-h-64 overflow-auto">
+      <table className="w-full min-w-[760px] text-xs" data-testid="account-orders" data-count={orders.length}>
+        <thead>
+          <tr className="micro text-left">
+            <th className="px-3 py-1">Order</th>
+            <th className="py-1 pr-2">Side</th>
+            <th className="py-1 pr-2" title="The exchange's own word for where the order stands">Status</th>
+            <th className={TH}>Size</th>
+            <th className={TH}>Price</th>
+            <th className={TH}>Filled</th>
+            <th className={TH}>Avg price</th>
+            <th className={TH} title="The trading fee the exchange has charged on this order so far">Fee</th>
+            <th className={TH} title="A tax the exchange recorded on the order beside its fee, when it reports one">Tax</th>
+            <th className="py-1 pr-3 text-right">Placed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => (
+            <tr key={o.orderId} className="border-t border-border" data-testid="account-order" data-status={o.status}>
+              <td className="px-3 py-1" title={`${o.symbol}${o.type ? ` · ${o.type}` : ""}${o.reduceOnly ? " · reduce only" : ""}${o.rejectReason && o.rejectReason !== NO_REJECTION ? ` · ${o.rejectReason}` : ""}`}>{positionLabel(o.symbol, venue)}</td>
+              <td className={cn("py-1 pr-2", o.side === "buy" ? "text-profit" : "text-loss")}>{o.side === "buy" ? "Buy" : "Sell"}</td>
+              <td className="py-1 pr-2">{o.status}</td>
+              <td className={TD}>{asReported(o.qty)}</td>
+              <td className={TD}>{figure(o.price)}</td>
+              <td className={TD}>{figure(o.filledQty)}</td>
+              <td className={TD}>{figure(o.avgFillPrice)}</td>
+              <td className={TD}>{figure(o.fee)}</td>
+              <td className={TD}>{figure(o.taxFee)}</td>
+              <td className="num py-1 pr-3 text-right">{when(o.createdAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Fills({ fills, venue }: { fills: AccountActivity["fills"]; venue: VenueId }) {
+  if (fills.length === 0) return <div className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-fills-empty">No recent fills listed by the exchange.</div>;
+  return (
+    <div className="max-h-64 overflow-auto">
+      <table className="w-full min-w-[760px] text-xs" data-testid="account-fills" data-count={fills.length}>
+        <thead>
+          <tr className="micro text-left">
+            <th className="px-3 py-1">Fill</th>
+            <th className="py-1 pr-2">Side</th>
+            <th className={TH}>Size</th>
+            <th className={TH}>Price</th>
+            <th className={TH} title="The trading fee of this fill, in the currency the exchange names">Fee</th>
+            <th className={TH} title="The fee as a share of the fill, as the exchange reports it">Fee rate</th>
+            <th className="py-1 pr-2" title="Further charges on this fill exactly as the exchange sent them (a tax, say); not interpreted">Further charges</th>
+            <th className="py-1 pr-3 text-right">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fills.map((x) => (
+            <tr key={x.fillId} className="border-t border-border" data-testid="account-fill">
+              <td className="px-3 py-1" title={`${x.symbol}${x.type ? ` · ${x.type}` : ""}${x.maker === null ? "" : x.maker ? " · maker" : " · taker"}`}>{positionLabel(x.symbol, venue)}</td>
+              <td className={cn("py-1 pr-2", x.side === "buy" ? "text-profit" : "text-loss")}>{x.side === "buy" ? "Bought" : "Sold"}</td>
+              <td className={TD}>{asReported(x.qty)}</td>
+              <td className={TD}>{asReported(x.price)}</td>
+              <td className={TD}>{x.fee === null ? "—" : `${asReported(x.fee)}${x.feeCurrency ? ` ${x.feeCurrency}` : ""}`}</td>
+              <td className={TD}>{figure(x.feeRate)}</td>
+              <td className="max-w-[260px] truncate py-1 pr-2 font-mono text-2xs" title={x.extraFees ?? ""}>{x.extraFees ?? "—"}</td>
+              <td className="num py-1 pr-3 text-right">{when(x.at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Hands the browser a file to save. The address is given up a little later: a browser may still be reading it right after the click. */
+function saveJson(name: string, data: unknown): void {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** HC-TR-364: the account's recent orders and fills, asked for only when the trader presses the button. */
+function Activity({ accountId, venue, label }: { accountId: string; venue: VenueId; label: string }) {
+  const [shown, setShown] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const activity = useAccountActivity(accountId, shown);
+  const save = (): void => {
+    setSaving(true);
+    fetchAccountExport(accountId)
+      .then((file) => {
+        saveJson(`${venue}-account-${file.exportedAt.slice(0, 10)}.json`, file);
+        toast.success("File saved", { description: `${label}'s own answers, with the fields named like an id replaced · look at it before passing it on` });
+      })
+      .catch((e: unknown) => toast.error("Could not make the file", { description: e instanceof Error ? e.message : "The file could not be made" }))
+      .finally(() => setSaving(false));
+  };
+  const state = !shown ? "closed" : activity.isError ? "error" : activity.data ? "ready" : "loading";
+  return (
+    <div className="border-t border-border" data-testid="account-activity" data-state={state}>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+        <span className="micro">Recent orders and fills</span>
+        {state === "closed" ? (
+          <Button size="sm" variant="outline" onClick={() => setShown(true)} data-testid="account-activity-show">
+            Show
+          </Button>
+        ) : (
+          <>
+            <span className="ml-auto text-2xs text-muted-foreground" data-testid="account-activity-read-at">{state === "ready" && activity.data ? `read at ${readAtLabel(activity.data.readAt)}` : ""}</span>
+            <Button size="sm" variant="outline" loading={activity.isFetching} onClick={() => void activity.refetch()} data-testid="account-activity-refresh">
+              Read again
+            </Button>
+          </>
+        )}
+        <Button size="sm" variant="outline" className={state === "closed" ? "ml-auto" : ""} loading={saving} onClick={save} title={`Save ${label}'s own answers as a file · fields named like an id and page cursors are replaced on the server first; balances, prices, sizes, times and states are real, so look at the file before passing it on`} data-testid="account-export">
+          Save {label}&apos;s answers
+        </Button>
+      </div>
+      {state === "error" ? (
+        <div className="px-3 pb-2 text-2xs text-loss" data-testid="account-activity-error">{activity.error?.message}</div>
+      ) : state === "ready" && activity.data ? (
+        <>
+          {activity.data.gaps.length > 0 ? (
+            <div className="px-3 pb-2 text-2xs text-warning" data-testid="account-activity-gaps">
+              Not everything could be read, so these lists are not the whole: {activity.data.gaps.map((g) => `${g.what} (${g.reason})`).join(" · ")}
+            </div>
+          ) : null}
+          <div className="micro px-3 pb-1" title="Every open order, and the latest closed ones the exchange still lists: it keeps cancelled and rejected orders for a short while only, and its history goes back seven days" data-testid="account-orders-caption">
+            Orders · every open one and the latest closed · a cancelled or rejected order may no longer be listed
+          </div>
+          <Orders orders={activity.data.orders} venue={venue} />
+          <div className="micro px-3 pt-2 pb-1">Fills · the latest of each coin</div>
+          <Fills fills={activity.data.fills} venue={venue} />
+        </>
+      ) : state === "loading" ? (
+        <div className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-activity-loading">Reading orders and fills…</div>
+      ) : null}
+    </div>
+  );
+}
+
 export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
   const label = getVenueCore(venue).label;
   const keys = useReadOnlyAccounts();
@@ -197,6 +356,7 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
       ) : (
         <div className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-loading">Reading the account…</div>
       )}
+      <Activity key={key.id} accountId={key.id} venue={venue} label={label} />
     </div>
   );
 }

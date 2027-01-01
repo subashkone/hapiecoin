@@ -178,6 +178,68 @@ export const AccountSnapshot = z.strictObject({
 });
 export type AccountSnapshot = z.infer<typeof AccountSnapshot>;
 
+/**
+ * ADR-180 (HC-TR-363): the recent orders and fills of a read-only key's account, as the exchange reports them. An
+ * order's `status`, `type`, `cancelType` and `rejectReason` are the exchange's own words, kept as they came.
+ * `gaps` names every part that could not be read: what is listed is then not the whole, and the screen says so.
+ */
+export const AccountActivity = z.strictObject({
+  accountId: Id,
+  brokerId: Id,
+  venue: Venue,
+  readAt: IsoDateTime,
+  orders: z.array(
+    z.strictObject({
+      orderId: z.string().min(1),
+      clientOrderId: z.string().nullable(),
+      symbol: z.string().min(1),
+      side: z.enum(["buy", "sell"]),
+      type: z.string().nullable(),
+      price: DecimalString.nullable(),
+      qty: DecimalString,
+      status: z.string().min(1),
+      filledQty: DecimalString.nullable(),
+      avgFillPrice: DecimalString.nullable(),
+      fee: DecimalString.nullable(),
+      taxFee: DecimalString.nullable(),
+      reduceOnly: z.boolean().nullable(),
+      cancelType: z.string().nullable(),
+      rejectReason: z.string().nullable(),
+      createdAt: IsoDateTime.nullable(),
+      updatedAt: IsoDateTime.nullable(),
+    }),
+  ),
+  fills: z.array(
+    z.strictObject({
+      fillId: z.string().min(1),
+      orderId: z.string().nullable(),
+      clientOrderId: z.string().nullable(),
+      symbol: z.string().min(1),
+      side: z.enum(["buy", "sell"]),
+      price: DecimalString,
+      qty: DecimalString,
+      fee: DecimalString.nullable(),
+      feeCurrency: z.string().nullable(),
+      feeRate: DecimalString.nullable(),
+      maker: z.boolean().nullable(),
+      type: z.string().nullable(),
+      /** Further charges exactly as the exchange sent them; their form was never seen, so they are not interpreted. */
+      extraFees: z.string().nullable(),
+      at: IsoDateTime.nullable(),
+    }),
+  ),
+  gaps: z.array(z.strictObject({ what: z.string().min(1), reason: z.string().min(1) })),
+});
+export type AccountActivity = z.infer<typeof AccountActivity>;
+
+/**
+ * ADR-180: the exchange's own answers to every read of a read-only key's account, by name, with the fields named like
+ * an id and the page cursors replaced by placeholders; `note` says what was replaced and what was not. For the
+ * account's owner to look at, and to pass on if the owner chooses.
+ */
+export const AccountExport = z.strictObject({ exportedAt: IsoDateTime, venue: Venue, note: z.string(), answers: z.record(z.string(), z.unknown()) });
+export type AccountExport = z.infer<typeof AccountExport>;
+
 /** HC-SH-138 (ADR-092): where live orders go. "production" only when the trading host is a real exchange host; a testnet, a local mock or a proxy is "testnet". The host is shown, never a key. */
 export const TradingEnv = z.strictObject({
   env: z.enum(["testnet", "production"]),

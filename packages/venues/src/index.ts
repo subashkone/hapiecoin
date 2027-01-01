@@ -183,7 +183,7 @@ export { VENUE_CORES, getVenueCore, listVenueCores } from "./port/core.js";
 export { UnknownVenueError, VenueCapabilityError, accountReaderOf, defaultLotSizes, isOffered, marketOf, offeredVenues, ownMarket, parseVenueList, shortLabelOf, tradingClientOf } from "./port/adapter.js";
 // ADR-179: the read-only account port and CoinSwitch's reader behind it
 export { AccountReadError, FakeAccountReader } from "./port/account.js";
-export type { AccountBalances, AccountCoinBalance, AccountCredentials, AccountPosition, AccountReadFailure, AccountReaderOptions, AccountVerifyCode, AccountVerifyResult, VenueAccountReader } from "./port/account.js";
+export type { AccountActivity, AccountActivityGap, AccountFill, AccountOrder, AccountBalances, AccountCoinBalance, AccountCredentials, AccountPosition, AccountReadFailure, AccountReaderOptions, AccountVerifyCode, AccountVerifyResult, VenueAccountReader } from "./port/account.js";
 export { COINSWITCH_ACCOUNT_PATHS, COINSWITCH_POSITIONS_PAGE_CAP, COINSWITCH_POSITIONS_PAGE_SIZE, COINSWITCH_REFUSED, CoinswitchAccountReader } from "./coinswitch/account.js";
 export { isCoinswitchKey, isCoinswitchSecret, signCoinswitchGet } from "./coinswitch/sign.js";
 export type {

@@ -5,6 +5,8 @@ import {
   Avatar,
   Broker,
   AccountLabel,
+  AccountActivity,
+  AccountExport,
   AccountSnapshot,
   BrokerCredentialPublic,
   ReadOnlyAccount,
@@ -232,5 +234,29 @@ describe("HC-SH-155 a read-only key and its account (ADR-179)", () => {
     expect(withPosition({ productId: 27 })).toBe(false);
     expect(AccountSnapshot.safeParse({ ...snapshot, balances: { ...snapshot.balances, coins: [{ coin: "USDT", walletBalance: "", equity: null, usdValue: null }] } }).success).toBe(false);
     expect(AccountSnapshot.safeParse({ ...snapshot, apiSecret: "s3cr3t" }).success).toBe(false);
+  });
+});
+
+describe("HC-TR-363 the recent orders and fills of a read-only key's account (ADR-180)", () => {
+  const order = { orderId: "ord-1", clientOrderId: null, symbol: "BTC-26MAR27-90000-C-USDT", side: "buy", type: "Limit", price: "1500.5", qty: "0.01", status: "PartiallyFilled", filledQty: "0", avgFillPrice: null, fee: null, taxFee: null, reduceOnly: null, cancelType: null, rejectReason: null, createdAt: "2026-12-30T10:00:00Z", updatedAt: null };
+  const fill = { fillId: "exec-1", orderId: null, clientOrderId: null, symbol: "BTC-26MAR27-90000-C-USDT", side: "sell", price: "1499.9", qty: "0.01", fee: "0.0145", feeCurrency: "USDT", feeRate: null, maker: null, type: null, extraFees: '[{"feeType":"GST"}]', at: null };
+  const activity = { accountId: "crd_1", brokerId: "brk_cs", venue: "coinswitch", readAt: "2026-12-30T10:00:05Z", orders: [order], fills: [fill], gaps: [{ what: "the SOL fills", reason: "CoinSwitch answered with its error code 10001" }] };
+
+  it("HC-TR-363 an order's state is the exchange's own word, any word; what an order is (id, symbol, side, size) is never missing, and nothing unlisted passes", () => {
+    expect(AccountActivity.safeParse(activity).success).toBe(true);
+    expect(AccountActivity.safeParse({ ...activity, orders: [], fills: [], gaps: [] }).success).toBe(true);
+    const withOrder = (patch: Record<string, unknown>) => AccountActivity.safeParse({ ...activity, orders: [{ ...order, ...patch }] }).success;
+    expect(withOrder({ status: "SomethingNew" })).toBe(true);
+    for (const bad of [{ status: "" }, { orderId: "" }, { qty: "" }, { side: "Buy" }, { price: "n/a" }, { productId: 27 }, { apiSecret: "s3cr3t" }]) expect(withOrder(bad), JSON.stringify(bad)).toBe(false);
+    const withFill = (patch: Record<string, unknown>) => AccountActivity.safeParse({ ...activity, fills: [{ ...fill, ...patch }] }).success;
+    for (const bad of [{ fillId: "" }, { price: null }, { qty: "one" }, { extraFees: { feeType: "GST" } }, { fields: ["a"] }]) expect(withFill(bad), JSON.stringify(bad)).toBe(false);
+    // a gap is words for the trader: the field names of an unknown answer are not part of it
+    expect(AccountActivity.safeParse({ ...activity, gaps: [{ what: "the SOL fills", reason: "x", fields: ["retMsg"] }] }).success).toBe(false);
+  });
+
+  it("HC-TR-363 the export is answers by name with a note of what was done to them", () => {
+    expect(AccountExport.safeParse({ exportedAt: "2026-12-30T10:00:05Z", venue: "coinswitch", note: "ids replaced", answers: { balance: { list: [] }, fillsSOL: { error: "x" } } }).success).toBe(true);
+    expect(AccountExport.safeParse({ exportedAt: "2026-12-30T10:00:05Z", venue: "coinswitch", answers: {} }).success).toBe(false);
+    expect(AccountExport.safeParse({ exportedAt: "2026-12-30T10:00:05Z", venue: "coinswitch", note: "x", answers: {}, apiKey: "k" }).success).toBe(false);
   });
 });

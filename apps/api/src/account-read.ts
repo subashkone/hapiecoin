@@ -32,3 +32,45 @@ export function linkableVenues(deps: Pick<AppDeps, "accountReaderFor">, user: Pi
     .map((v) => v.id)
     .filter((id) => accountReaderOfUser(deps, user, id) !== null);
 }
+
+/**
+ * A field that names something by an id (`orderId`, `execId`, `orderLinkID`, `parentUid`, `order_id`, `orderIds`,
+ * `uid`, `seq`), or a page cursor, which an exchange may build from the ids of the rows it follows.
+ */
+const ID_KEY = /(Id|ID|Ids|IDs|Uid|UID|_id|_ids)$|^(id|ids|uid|seq)$|[cC]ursor$/;
+
+/** What the export says of itself: what was replaced, what was not, and that it is the first page of each read. */
+export function exportNote(label: string): string {
+  return `${label}'s own answers (the result of each read, first page only). Replaced by placeholders: every field named like an id (ending in Id, Ids, Uid or _id, and id, uid, seq) and every page cursor; a number replaced this way is a text here. Everything else is as it came: balances, symbols, prices, sizes, times and states are real. Look at the file before passing it on.`;
+}
+
+/**
+ * ADR-180: an exchange's answer with the ids in it replaced by placeholders, so that it can leave the server and be
+ * passed on. Ids are known by the NAME of their field (`ID_KEY`): a text or a number under such a name is replaced,
+ * and so is each text or number of a list under it. The same id under the same field name gets the same placeholder
+ * throughout, so an order and its fills still belong together. Prices, sizes, times and states are kept: they are
+ * what the answer is looked at for. An empty id stays empty. An id carried under a name that does not look like one
+ * is NOT replaced, which the note of the export says. A new answer is built; what was passed in is not changed.
+ */
+export function maskIds(value: unknown, seen: Map<string, string> = new Map()): unknown {
+  if (Array.isArray(value)) return value.map((v) => maskIds(v, seen));
+  if (typeof value !== "object" || value === null) return value;
+  const placeholder = (key: string, v: string | number): string => {
+    const known = `${key}:${String(v)}`;
+    let made = seen.get(known);
+    if (made === undefined) {
+      made = `<${key}-${[...seen.keys()].filter((k) => k.startsWith(`${key}:`)).length + 1}>`;
+      seen.set(known, made);
+    }
+    return made;
+  };
+  const isId = (v: unknown): v is string | number => (typeof v === "string" && v !== "") || typeof v === "number";
+  const out: Record<string, unknown> = {};
+  for (const [key, v] of Object.entries(value)) {
+    if (!ID_KEY.test(key)) out[key] = maskIds(v, seen);
+    else if (isId(v)) out[key] = placeholder(key, v);
+    else if (Array.isArray(v)) out[key] = v.map((item) => (isId(item) ? placeholder(key, item) : maskIds(item, seen)));
+    else out[key] = maskIds(v, seen);
+  }
+  return out;
+}

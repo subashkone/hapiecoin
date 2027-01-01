@@ -2,7 +2,7 @@
 // (CoinSwitch). It shows what the exchange reported, with the time it was read, and it can send no order: no Exit,
 // no tick box, no row to click. A read that failed shows the server's sentence, never an empty table, and is not
 // asked again by itself. On Delta Exchange India and on Deribit the Live tab is what it was.
-import type { AccountSnapshot, ReadOnlyAccount, Strategy, StrategyLeg } from "@hapiecoin/schema";
+import type { AccountActivity, AccountSnapshot, ReadOnlyAccount, Strategy, StrategyLeg } from "@hapiecoin/schema";
 import { QueryClient } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -89,12 +89,12 @@ describe("HC-TR-362 the read-only account card (ADR-179)", () => {
     expect([...card.getAllByRole("columnheader")].map((h) => h.textContent)).toEqual(["Option", "Side", "Size · as reported", "Entry · USDT", "Mark · USDT", "Unrealised P&L · USDT"]);
   });
 
-  it("HC-TR-362 nothing on the card can send an order: one button, Refresh, and no Exit, tick box or link", async () => {
+  it("HC-TR-362 nothing on the card can send an order: its buttons read, show or save, and there is no Exit, tick box or link", async () => {
     owner();
     renderWithProviders(<AccountSnapshotCard venue="coinswitch" />);
     await waitFor(() => expect(screen.getByTestId("account-snapshot").dataset["state"]).toBe("ready"));
     const card = within(screen.getByTestId("account-snapshot"));
-    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Refresh"]);
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Refresh", "Show", "Save CoinSwitch's answers"]);
     expect(card.queryAllByRole("checkbox")).toEqual([]);
     expect(card.queryAllByRole("link")).toEqual([]);
     expect(card.queryByText(/exit|square off|close/i)).toBeNull();
@@ -323,6 +323,172 @@ describe("HC-TR-362 the read-only account card (ADR-179)", () => {
     } finally {
       globalThis.fetch = original;
     }
+  });
+});
+
+describe("HC-TR-364 the account's recent orders and fills on the card (ADR-180)", () => {
+  const ACTIVITY: Pick<AccountActivity, "orders" | "fills" | "gaps"> = {
+    orders: [
+      { orderId: "ord-2", clientOrderId: null, symbol: "ETH-25SEP26-2000-P-USDT", side: "sell", type: "Limit", price: "88.1", qty: "1.5", status: "New", filledQty: "0", avgFillPrice: null, fee: null, taxFee: null, reduceOnly: true, cancelType: null, rejectReason: "EC_NoError", createdAt: "2026-12-30T10:05:00.000Z", updatedAt: null },
+      { orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-25SEP26-80000-C-USDT", side: "buy", type: "Limit", price: "1500.55", qty: "0.01", status: "SomethingNew", filledQty: "0.01", avgFillPrice: "1499.9", fee: "0.0145", taxFee: "0.0026", reduceOnly: false, cancelType: null, rejectReason: "EC_PostOnlyWillTakeLiquidity", createdAt: null, updatedAt: null },
+    ],
+    fills: [
+      { fillId: "exec-1", orderId: "ord-1", clientOrderId: "hc-leg1-1", symbol: "BTC-25SEP26-80000-C-USDT", side: "buy", price: "1499.9", qty: "0.01", fee: "0.0145", feeCurrency: "USDT", feeRate: "0.0003", maker: false, type: "Trade", extraFees: '[{"feeType":"GST","feeAmount":"0.0026"}]', at: "2026-12-30T10:05:01.000Z" },
+      { fillId: "exec-0", orderId: null, clientOrderId: null, symbol: "SOL-25SEP26-150-C-USDT", side: "sell", price: "4", qty: "2", fee: null, feeCurrency: null, feeRate: null, maker: null, type: null, extraFees: null, at: null },
+    ],
+    gaps: [{ what: "the XAUT fills", reason: "CoinSwitch answered with its error code 10001" }],
+  };
+  const shown = async () => {
+    owner();
+    account().accountActivity = ACTIVITY;
+    const u = userEvent.setup();
+    renderWithProviders(<AccountSnapshotCard venue="coinswitch" />);
+    await waitFor(() => expect(screen.getByTestId("account-snapshot").dataset["state"]).toBe("ready"));
+    return u;
+  };
+  const cells = (testId: string) => screen.getAllByTestId(testId).map((r) => [...r.querySelectorAll("td")].map((td) => td.textContent));
+
+  it("HC-TR-364 the orders and fills are not asked for until the trader asks: the card alone reads the account and nothing more", async () => {
+    await shown();
+    expect(screen.getByTestId("account-activity").dataset["state"]).toBe("closed");
+    await new Promise((r) => setTimeout(r, 200));
+    expect(account().activityReads).toBe(0);
+    expect(account().exportReads).toBe(0);
+    expect(screen.queryByTestId("account-orders")).toBeNull();
+  });
+
+  it("HC-TR-364 shown, they are what the exchange reported: its own word for an order's state, every figure as sent, a dash for one it left out, and any part that could not be read named", async () => {
+    const u = await shown();
+    await u.click(screen.getByTestId("account-activity-show"));
+    await waitFor(() => expect(screen.getByTestId("account-activity").dataset["state"]).toBe("ready"));
+    expect(account().activityReads).toBe(1);
+    expect(screen.getByTestId("account-activity-read-at").textContent).toMatch(/^read at /);
+    expect(screen.getByTestId("account-activity-gaps").textContent).toBe("Not everything could be read, so these lists are not the whole: the XAUT fills (CoinSwitch answered with its error code 10001)");
+    const orders = cells("account-order");
+    expect(orders.map((r) => r.slice(0, 9))).toEqual([
+      ["ETH 25 Sep 2026 2,000 Put", "Sell", "New", "1.5", "88.1", "0", "—", "—", "—"],
+      ["BTC 25 Sep 2026 80,000 Call", "Buy", "SomethingNew", "0.01", "1,500.55", "0.01", "1,499.9", "0.0145", "0.0026"], // a state HapieCoin has no name for, as it came
+    ]);
+    expect(orders[1]![9]).toBe("—"); // no time given
+    expect(orders[0]![9]).toMatch(/\d{2}:\d{2}:\d{2}/);
+    expect(screen.getAllByTestId("account-order").map((r) => r.dataset["status"])).toEqual(["New", "SomethingNew"]);
+    // what the list is, and is not: a cancelled order may already be gone from it
+    expect(screen.getByTestId("account-orders-caption").textContent).toBe("Orders · every open one and the latest closed · a cancelled or rejected order may no longer be listed");
+    expect(screen.getByTestId("account-orders-caption").getAttribute("title")).toContain("its history goes back seven days");
+    // the exchange's word for "not rejected" is not shown as a reason; a real reason is
+    const titles = screen.getAllByTestId("account-order").map((r) => r.querySelector("td")!.getAttribute("title"));
+    expect(titles).toEqual(["ETH-25SEP26-2000-P-USDT · Limit · reduce only", "BTC-25SEP26-80000-C-USDT · Limit · EC_PostOnlyWillTakeLiquidity"]);
+    const fills = cells("account-fill");
+    expect(fills.map((r) => r.slice(0, 7))).toEqual([
+      ["BTC 25 Sep 2026 80,000 Call", "Bought", "0.01", "1,499.9", "0.0145 USDT", "0.0003", '[{"feeType":"GST","feeAmount":"0.0026"}]'], // a further charge exactly as sent, not interpreted
+      ["SOL-25SEP26-150-C-USDT", "Sold", "2", "4", "—", "—", "—"],
+    ]);
+    // read again on the button, never by itself
+    await u.click(screen.getByTestId("account-activity-refresh"));
+    await waitFor(() => expect(account().activityReads).toBe(2));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(account().activityReads).toBe(2);
+    // every request the card made, with the lists open, is a read
+    expect(mock.calls.filter((c) => c.method !== "GET")).toEqual([]);
+    expect(within(screen.getByTestId("account-snapshot")).queryByText(/^(exit|cancel|square off)/i)).toBeNull();
+  });
+
+  it("HC-TR-364 an account with no orders and no fills listed says so; a read that failed shows its reason and no lists", async () => {
+    const u = await shown();
+    account().accountActivity = { orders: [], fills: [], gaps: [] };
+    await u.click(screen.getByTestId("account-activity-show"));
+    await waitFor(() => expect(screen.getByTestId("account-activity").dataset["state"]).toBe("ready"));
+    expect(screen.getByTestId("account-orders-empty").textContent).toBe("No open or recent orders listed by the exchange.");
+    expect(screen.getByTestId("account-fills-empty").textContent).toBe("No recent fills listed by the exchange.");
+    expect(screen.queryByTestId("account-activity-gaps")).toBeNull();
+    account().accountReadFails = { status: 503, message: "CoinSwitch answered HTTP 503 · try again in a moment" };
+    await u.click(screen.getByTestId("account-activity-refresh"));
+    await waitFor(() => expect(screen.getByTestId("account-activity").dataset["state"]).toBe("error"));
+    expect(screen.getByTestId("account-activity-error").textContent).toBe("CoinSwitch answered HTTP 503 · try again in a moment");
+    expect(screen.queryByTestId("account-orders-empty")).toBeNull(); // never "no orders" for a list that could not be read
+    expect(screen.queryByTestId("account-fills-empty")).toBeNull();
+    expect(screen.getByTestId("account-activity-read-at").textContent).toBe("");
+  });
+
+  it("HC-TR-364 the exchange's own answers are saved as a file when asked for, with every id already replaced; a failure says so and saves nothing", async () => {
+    const u = await shown();
+    const saved: { name: string; text: string }[] = [];
+    const made = vi.fn((blob: Blob) => {
+      void blob.text().then((text) => saved.push({ name: "pending", text }));
+      return "blob:answers";
+    });
+    const urls = URL as unknown as { createObjectURL: unknown; revokeObjectURL: unknown };
+    const before = { create: urls.createObjectURL, revoke: urls.revokeObjectURL };
+    urls.createObjectURL = made;
+    urls.revokeObjectURL = vi.fn();
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push({ name: this.download, text: "" });
+    });
+    try {
+      await u.click(screen.getByTestId("account-export"));
+      expect(await screen.findByText("File saved")).toBeTruthy();
+      expect(account().exportReads).toBe(1);
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(saved.find((s) => s.name !== "pending")?.name).toMatch(/^coinswitch-account-\d{4}-\d{2}-\d{2}\.json$/);
+      await waitFor(() => expect(saved.some((s) => s.text.includes("<orderId-1>"))).toBe(true));
+      expect(saved.find((s) => s.text !== "")?.text).toContain("Look at the file before passing it on.");
+      expect(account().activityReads).toBe(0); // saving the file does not open the lists
+      // a file that could not be made
+      account().accountReadFails = { status: 503, message: "CoinSwitch answered HTTP 503 · try again in a moment" };
+      await u.click(screen.getByTestId("account-export"));
+      expect(await screen.findByText("Could not make the file")).toBeTruthy();
+      expect(clicked).toHaveBeenCalledTimes(1);
+    } finally {
+      urls.createObjectURL = before.create;
+      urls.revokeObjectURL = before.revoke;
+      clicked.mockRestore();
+    }
+  });
+
+  it("HC-TR-364 a key replaced in API Settings with the lists open: the orders and fills are read again for the new key, never left showing the old key's", async () => {
+    owner();
+    account().accountActivity = ACTIVITY;
+    useUiStore.setState({ venue: "coinswitch" });
+    account().brokers = [...account().brokers, { id: "brk_cs", venue: "coinswitch", name: "CoinSwitch", feePct: "0.01", gstPct: "18", feeCapPct: "100", scope: "USER" }];
+    const u = userEvent.setup();
+    const page = (dialog: boolean) => (
+      <>
+        <AccountSnapshotCard venue="coinswitch" />
+        <ApiSettingsDialog open={dialog} onOpenChange={() => undefined} />
+      </>
+    );
+    // the lists are opened first (an open dialog takes the clicks of the page behind it), then API Settings
+    const shown = renderWithProviders(page(false));
+    await waitFor(() => expect(screen.getByTestId("account-snapshot").dataset["state"]).toBe("ready"));
+    await u.click(screen.getByTestId("account-activity-show"));
+    await waitFor(() => expect(screen.getAllByTestId("account-order")).toHaveLength(2));
+    expect(account().activityReads).toBe(1);
+    shown.rerender(page(true));
+    account().accountActivity = { orders: [], fills: [], gaps: [] }; // the new key's account has none
+    await waitFor(() => expect(screen.getByTestId<HTMLInputElement>("api-label").value).toBe("Sub 1"));
+    await u.clear(screen.getByTestId("api-label"));
+    await u.type(screen.getByTestId("api-label"), "Main");
+    await u.type(screen.getByTestId("api-key"), "cs-key-0000ef01");
+    await u.type(screen.getByTestId("api-secret"), "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60");
+    await u.click(screen.getByTestId("connect-save"));
+    await waitFor(() => expect(account().activityReads).toBe(2));
+    await waitFor(() => expect(screen.getByTestId("account-orders-empty")).toBeTruthy());
+    expect(screen.queryByTestId("account-order")).toBeNull();
+  });
+
+  it("HC-TR-364 the lists belong to the key picked: picking another closes them, and they are asked for again only when shown", async () => {
+    owner([KEY, { ...KEY, id: "crd_cs2", label: "Sub 1" }]);
+    account().accountActivity = ACTIVITY;
+    const u = userEvent.setup();
+    renderWithProviders(<AccountSnapshotCard venue="coinswitch" />);
+    await waitFor(() => expect(screen.getByTestId("account-snapshot").dataset["state"]).toBe("ready"));
+    await u.click(screen.getByTestId("account-activity-show"));
+    await waitFor(() => expect(screen.getByTestId("account-activity").dataset["state"]).toBe("ready"));
+    await u.selectOptions(screen.getByTestId("account-pick"), "crd_cs2");
+    await waitFor(() => expect(screen.getByTestId("account-snapshot").dataset["accountId"]).toBe("crd_cs2"));
+    expect(screen.getByTestId("account-activity").dataset["state"]).toBe("closed");
+    expect(screen.queryByTestId("account-orders")).toBeNull();
+    expect(mock.calls.filter((c) => c.url.endsWith("/account/activity")).map((c) => c.url.split("/").at(-3))).toEqual(["crd_cs"]);
   });
 });
 

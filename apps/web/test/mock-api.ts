@@ -3,7 +3,7 @@
 // deliberately simple: one OTP (123456), sessions in a Map, settings/brokers/credentials per user.
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
-import type { AccountSnapshot, ReadOnlyAccount, Venue, Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
+import type { AccountActivity, AccountSnapshot, ReadOnlyAccount, Venue, Underlying, PublicPageSettings, AdminCommissionRow, Alert, AvailableCoupon, Banner, BannerFrequency, BillingInterval, Campaign, CampaignRecipient, Coupon, CouponReason, EmailSegment, Payment, Broker, BrokerCredentialPublic, CommissionStatus, LimitKey, MenuItem, Plan, PlanLimits, ReferralRow, Strategy, StrategyLeg, StrategyLegInput, StrategyOrder, User, UserSettings } from "@hapiecoin/schema";
 import { mockAnalyticsSnapshots } from "./mock-analytics";
 import { AUTOPILOT_PLAYBOOKS, type SweepAxisSpec } from "@hapiecoin/pricing";
 import { MANDATE_CONFIRM_MESSAGE, MANDATE_ENTRY_INCOMPLETE, MANDATE_EXIT_INCOMPLETE, MANDATE_REFUSALS, type Mandate, MandateSign } from "@hapiecoin/schema";
@@ -51,6 +51,11 @@ interface Account {
   accountReadFails?: { status: 409 | 503; message: string };
   /** ADR-179: how often each read-only key's account was asked for. */
   accountReads: number;
+  /** ADR-180: what the mock answers for a read-only key's recent orders and fills; a test sets it. */
+  accountActivity: Pick<AccountActivity, "orders" | "fills" | "gaps">;
+  /** ADR-180: how often the orders and fills, and the export, were asked for. */
+  activityReads: number;
+  exportReads: number;
   /** Fills "read from the exchange" per key (ADR-073); every product is a 0.001 BTC contract here. */
   fills: (FillLike & { id: string; accountId: string })[];
   /** Refresh presses (tests assert the read happened). */
@@ -274,6 +279,9 @@ export function createAccount(
     readOnlyKeys: [],
     accountSnapshot: { balances: { equityUsd: null, availableUsd: null, coins: [] }, positions: [] },
     accountReads: 0,
+    accountActivity: { orders: [], fills: [], gaps: [] },
+    activityReads: 0,
+    exportReads: 0,
     fills: [],
     verifiedReads: 0,
     publicPage: { ...DEFAULT_PUBLIC_PAGE },
@@ -1022,6 +1030,27 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
     if (acc.accountReadFails) return err(c, acc.accountReadFails.status, acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", acc.accountReadFails.message);
     const snapshot: AccountSnapshot = { accountId: key.id, brokerId: key.brokerId, venue: key.venue, readAt: new Date().toISOString(), ...acc.accountSnapshot };
     return c.json(snapshot);
+  });
+  // ADR-180: the recent orders and fills of a read-only key's account, and the exchange's own answers with every id replaced
+  const readOnlyKeyOf = (c: Context) => {
+    const acc = current(c)!;
+    const key = acc.readOnlyKeys.find((k) => k.id === c.req.param("id"));
+    return key && linkableFor(acc).includes(key.venue) ? { acc, key } : null;
+  };
+  v1.get("/credentials/:id/account/activity", (c) => {
+    const found = readOnlyKeyOf(c);
+    if (!found) return err(c, 409, "CONFLICT", "CoinSwitch accounts are not read on HapieCoin right now");
+    found.acc.activityReads += 1;
+    if (found.acc.accountReadFails) return err(c, found.acc.accountReadFails.status, found.acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", found.acc.accountReadFails.message);
+    const activity: AccountActivity = { accountId: found.key.id, brokerId: found.key.brokerId, venue: found.key.venue, readAt: new Date().toISOString(), ...found.acc.accountActivity };
+    return c.json(activity);
+  });
+  v1.get("/credentials/:id/account/export", (c) => {
+    const found = readOnlyKeyOf(c);
+    if (!found) return err(c, 409, "CONFLICT", "CoinSwitch accounts are not read on HapieCoin right now");
+    found.acc.exportReads += 1;
+    if (found.acc.accountReadFails) return err(c, found.acc.accountReadFails.status, found.acc.accountReadFails.status === 409 ? "CONFLICT" : "UNAVAILABLE", found.acc.accountReadFails.message);
+    return c.json({ exportedAt: new Date().toISOString(), venue: found.key.venue, note: "CoinSwitch's own answers (the result of each read, first page only). Replaced by placeholders: every field named like an id (ending in Id, Ids, Uid or _id, and id, uid, seq) and every page cursor; a number replaced this way is a text here. Everything else is as it came: balances, symbols, prices, sizes, times and states are real. Look at the file before passing it on.", answers: { openOrders: { list: [{ orderId: "<orderId-1>", orderStatus: "New" }] } } });
   });
   // ADR-107: the workspace needs a running subscription or a Free plan on offer; an admin always gets in
   const accessOf = (acc: Account) => acc.user.role === "admin" || activeSub(acc) !== null || acc.plan.state === "active" || acc.plan.state === "expiring_soon" || state.plans.some((p) => p.active && Number(p.intervals.monthly.priceInr) === 0);
