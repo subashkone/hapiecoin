@@ -26,6 +26,11 @@ const newBackupCodes = () => Array.from({ length: 10 }, (_, i) => `${(1000 + i *
 /** The typed confirmation the routes require on a live entry (ADR-078). */
 const isLiveWord = (w: string | undefined): boolean => (w ?? "").trim().toUpperCase() === "LIVE";
 export const WHITELIST_IP = "172.236.179.136";
+/**
+ * When a seed that is meant to be live (the BASIC20 coupon, the Welcome Offer banner) ends: the last minute of next
+ * year, by the clock. Written as 31 Dec 2026 both went out of date on 1 January 2027 and took two browser tests with them.
+ */
+const LIVE_UNTIL = new Date(Date.UTC(new Date().getUTCFullYear() + 1, 11, 31, 23, 59)).toISOString();
 /** ADR-179: the venues whose accounts are only read (the port's `readOnlyAccount`), all of them previews today. */
 const READ_ONLY_VENUES: readonly Venue[] = ["coinswitch"];
 
@@ -2725,7 +2730,7 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
       const at = nowIso();
       const mk = (x: Partial<Coupon> & Pick<Coupon, "code" | "discountType" | "discountValue" | "planIds">): Coupon => ({ id: id("cpn"), description: "", minOrderInr: "0", maxUses: null, usedCount: 0, perUserLimit: 1, startsAt: null, endsAt: null, scope: "public", intervals: ["monthly", "quarterly", "yearly"], assignedUserIds: [], active: true, createdAt: at, updatedAt: at, ...x });
       state.coupons.push(
-        mk({ code: "BASIC20", description: "Get 20% off your first plan", discountType: "percent", discountValue: "20", planIds: ["pln_basic", "pln_pro"], maxUses: 100, usedCount: 37, endsAt: "2026-12-31T23:59:00.000Z" }),
+        mk({ code: "BASIC20", description: "Get 20% off your first plan", discountType: "percent", discountValue: "20", planIds: ["pln_basic", "pln_pro"], maxUses: 100, usedCount: 37, endsAt: LIVE_UNTIL }),
         mk({ code: "PRO500", description: "₹500 off Pro yearly", discountType: "fixed", discountValue: "500", minOrderInr: "5000", planIds: ["pln_pro"], intervals: ["yearly"], maxUses: 200, usedCount: 58 }),
         mk({ code: "COMMUNITY25", description: "Community members & their referrals", discountType: "percent", discountValue: "25", planIds: ["pln_basic", "pln_pro", "pln_elite"], intervals: ["quarterly", "yearly"], scope: "community", assignedUserIds: [acc.user.id], perUserLimit: 2 }),
         mk({ code: "DIWALI30", description: "Festive offer (expired)", discountType: "percent", discountValue: "30", planIds: ["pln_basic", "pln_pro"], startsAt: "2025-10-15T00:00:00.000Z", endsAt: "2025-11-15T23:59:00.000Z", active: false }),
@@ -2758,7 +2763,7 @@ export function createMockApi(state: MockState = { plans: seedPlans(),
       // n banners: live once-a-day, live once-per-session, scheduled, hidden … cycling
       const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
       const presets: Omit<MockBanner, "id" | "createdAt" | "updatedAt" | "image" | "imageType" | "imageBytes">[] = [
-        { title: "Welcome Offer", description: "Get 20% off your first plan with code BASIC20", linkUrl: "https://hapiecoin.com/subscription", frequency: "once_per_day", startsAt: "2026-09-01T00:00:00.000Z", endsAt: "2026-12-31T23:59:00.000Z", active: true },
+        { title: "Welcome Offer", description: "Get 20% off your first plan with code BASIC20", linkUrl: "https://hapiecoin.com/subscription", frequency: "once_per_day", startsAt: "2026-09-01T00:00:00.000Z", endsAt: LIVE_UNTIL, active: true },
         { title: "Live Trading is here", description: "Connect your Delta Exchange API key and trade real orders from the builder.", linkUrl: "https://www.deltaexchange.com/", frequency: "once_per_session", startsAt: null, endsAt: null, active: true },
         { title: "Festive Sale", description: "30% off yearly plans", linkUrl: null, frequency: "every_time", startsAt: "2099-10-15T00:00:00.000Z", endsAt: "2099-11-15T23:59:00.000Z", active: true },
         { title: "Old Promo", description: "ended", linkUrl: null, frequency: "every_time", startsAt: "2025-10-15T00:00:00.000Z", endsAt: "2025-11-15T23:59:00.000Z", active: false },

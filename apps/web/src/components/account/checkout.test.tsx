@@ -57,7 +57,8 @@ describe("HC-AC-016..026 subscribe with coupons and the mock checkout", () => {
     await waitFor(() => expect(screen.getByTestId("sub-plan-name").textContent).toBe("Pro"));
     const pay = mock.state.payments[0]!;
     expect(pay).toMatchObject({ status: "paid", couponCode: "BASIC20", amountInr: "801.46", method: "card" });
-    expect(pay.invoiceNo).toMatch(/^INV-2026-\d{4}$/);
+    const year = new Date().getUTCFullYear(); // the invoice year is the clock's own: written as 2026 this went red on 1 January 2027
+    expect(pay.invoiceNo).toMatch(new RegExp(`^INV-${year}-\\d{4}$`));
     expect(mock.state.coupons.find((c) => c.code === "BASIC20")?.usedCount).toBe(38);
     // history shows the row with its invoice
     await waitFor(() => expect(screen.getByTestId("payment-history").dataset["count"]).toBe("1"));
@@ -67,7 +68,7 @@ describe("HC-AC-016..026 subscribe with coupons and the mock checkout", () => {
     expect(screen.getByTestId("invoice-lines").textContent).toContain("BASIC20");
     expect(screen.getByTestId("invoice").textContent).toContain("CGST 9%");
     await u.click(screen.getByTestId("invoice-copy"));
-    expect(await clipboard()).toContain("TAX INVOICE INV-2026-");
+    expect(await clipboard()).toContain(`TAX INVOICE INV-${year}-`);
   });
 
   it("cancel, failure and confirmation failure each leave the right row and toast; a ₹0 total activates", async () => {
