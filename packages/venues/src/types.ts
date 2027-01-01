@@ -39,6 +39,14 @@ export interface Instrument {
   contractValue: string;
   /** Minimum price increment ("0.1", "0.01"). */
   tickSize: string;
+  /**
+   * The price bands of a venue whose tick changes with the price (Bybit BTC options: 1 under 100, 5 from 100), each
+   * from `min` up to `max` (null: no upper end); absent on a venue with one tick. An order's price sits on the tick
+   * of its own band (ADR-181).
+   */
+  tickSteps?: { min: string; max: string | null; tickSize: string }[] | undefined;
+  /** The smallest size of one order, in the venue's own unit (Bybit `minOrderQty`); absent when the venue lists none here. */
+  minOrderQty?: string | undefined;
   /** Venue lifecycle state ("live", "expired", ...). */
   state: string;
   /** Venue trading status ("operational", "disrupted_cancel_only", ...); null when absent. */

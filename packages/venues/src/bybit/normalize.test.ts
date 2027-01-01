@@ -5,6 +5,7 @@ import {
   bybitPerpetual,
   bybitPerpetualId,
   finestTick,
+  tickSteps,
   formatBybitOption,
   isBybitOption,
   linearToQuote,
@@ -91,6 +92,12 @@ describe("HC-SH-150 [VENUES] instruments and tickers normalise to USDT quotes wi
       settlementTime: "2027-01-08T08:00:00.000Z",
       contractValue: "1",
       tickSize: "1",
+      // ADR-181: the price bands and the smallest order, as the venue lists them, for an order's price and size
+      tickSteps: [
+        { min: "0", max: "100", tickSize: "1" },
+        { min: "100", max: null, tickSize: "5" },
+      ],
+      minOrderQty: "0.01",
       state: "live",
       tradingStatus: "operational",
     });
@@ -102,6 +109,30 @@ describe("HC-SH-150 [VENUES] instruments and tickers normalise to USDT quotes wi
     const pre = btc.find((r) => r.status === "PreLaunch");
     if (!pre) throw new Error("fixture row missing");
     expect(toBybitInstrument(pre)).toMatchObject({ state: "upcoming", tradingStatus: "prelaunch" });
+  });
+
+  it("HC-TR-368 the price bands are the venue's own, each with its tick; a band without a tick is left out, and a venue that lists none gives none (ADR-181)", () => {
+    expect(tickSteps({ tickSize: "5", tickSizeStep: [{ min: "0", max: "100", tickSize: "1" }, { min: "100", max: "", tickSize: "5.0" }] })).toEqual([
+      { min: "0", max: "100", tickSize: "1" },
+      { min: "100", max: null, tickSize: "5" },
+    ]);
+    expect(tickSteps({ tickSize: "0.10", tickSizeStep: [{ min: "", max: "", tickSize: "0.10" }] })).toEqual([{ min: "0", max: null, tickSize: "0.1" }]);
+    expect(tickSteps({ tickSize: "0.01" })).toBeUndefined();
+    expect(tickSteps({ tickSize: "5", tickSizeStep: [] })).toBeUndefined();
+    // bands that were listed and of which none can be read are not "no bands": no price has a step, so no order is sent
+    expect(tickSteps({ tickSize: "5", tickSizeStep: [{ min: "0", max: "1", tickSize: "0" }] })).toEqual([]);
+    // a band whose ends are not numbers is left out by itself: a price in it then has no step, and the others stand
+    expect(tickSteps({ tickSize: "5", tickSizeStep: [{ min: "0", max: "n/a", tickSize: "1" }, { min: "soon", max: "200", tickSize: "1" }, { min: "200", max: "", tickSize: "5" }] })).toEqual([{ min: "200", max: null, tickSize: "5" }]);
+  });
+
+  it("HC-TR-368 a smallest order or a band that is not a number never fails the instrument: the chain is built from it (ADR-181)", () => {
+    const row = btc.find((r) => r.status === "Trading");
+    if (!row) throw new Error("fixture row missing");
+    const odd = toBybitInstrument({ ...row, lotSizeFilter: { ...row.lotSizeFilter, minOrderQty: "" }, priceFilter: { ...row.priceFilter, tickSizeStep: [{ min: "0", max: "oops", tickSize: "1" }] } });
+    expect(odd.symbol).toBe(row.symbol);
+    expect(odd.minOrderQty).toBeUndefined(); // no order is sent for it (the order check refuses without a smallest size)
+    expect(odd.tickSteps).toEqual([]); // listed, and unreadable: no price has a step
+    expect(toBybitInstrument({ ...row, lotSizeFilter: { ...row.lotSizeFilter, minOrderQty: "0.010" } }).minOrderQty).toBe("0.01");
   });
 
   it("the finest tick is the smallest band where the tick changes with the price, else the listed one", () => {

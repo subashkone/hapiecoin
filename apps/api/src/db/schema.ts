@@ -6,7 +6,7 @@
  * Money-shaped values (fee percentages, conversion rate, lot sizes) are stored as decimal strings in
  * text/jsonb columns, never as floats (brief: decimal strings cross package boundaries).
  */
-import { type AutopilotRunDetail, type AutopilotStrategy, DEFAULT_MINDFUL, type SavedApproval, type SavedBacktest, type SavedBacktestResolution, type SavedBacktestRun, type SavedDefinition, type MindfulSettings, type PlanIntervals, type PlaybookRecord, type ProposalLeg, VENUES } from "@hapiecoin/schema";
+import { type PreviewOrderState, type AutopilotRunDetail, type AutopilotStrategy, DEFAULT_MINDFUL, type SavedApproval, type SavedBacktest, type SavedBacktestResolution, type SavedBacktestRun, type SavedDefinition, type MindfulSettings, type PlanIntervals, type PlaybookRecord, type ProposalLeg, VENUES } from "@hapiecoin/schema";
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, customType, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
@@ -1063,3 +1063,69 @@ export const autopilotSavedBacktests = pgTable(
   },
   (t) => [index("autopilot_saved_backtests_strategy_id_idx").on(t.strategyId, t.createdAt)],
 );
+
+/**
+ * Single orders sent to a preview exchange through its order port (ADR-181; HC-TR-366..368). A table of its own, apart
+ * from `strategy_orders`: an order here belongs to no strategy, is known by text ids and a decimal size, and its state
+ * is what the exchange was READ to say. The row is written before the request is sent, so no order can exist at the
+ * exchange without one, and its id is the id the exchange knows the order by (the client order id): sending an order
+ * again sends the same id. Every row is an order for real money: there is no test environment behind this table.
+ */
+export const venueOrders = pgTable(
+  "venue_orders",
+  {
+    /** Also the client order id sent to the exchange: letters, digits, dashes and underscores, at most 36. */
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** The key the order went through; null once that key was removed (the row is kept). */
+    accountId: text("account_id").references(() => brokerCredentials.id, { onDelete: "set null" }),
+    /** The moment that key was connected when the order was sent: a key connected again under the same name is another key, and the order is not followed with it. */
+    keyConnectedAt: timestamp("key_connected_at", { withTimezone: true, mode: "date" }).notNull(),
+    /** The name the request gave itself: the same request sent twice is one order. */
+    idempotencyKey: text("idempotency_key").notNull(),
+    venue: text("venue", { enum: VENUES }).notNull(),
+    symbol: text("symbol").notNull(),
+    side: text("side", { enum: ["buy", "sell"] }).notNull(),
+    /** Decimal text, in the exchange's own unit. */
+    qty: text("qty").notNull(),
+    limitPrice: text("limit_price").notNull(),
+    reduceOnly: boolean("reduce_only").notNull(),
+    state: text("state").$type<PreviewOrderState>().notNull(),
+    venueOrderId: text("venue_order_id"),
+    /** The exchange's own word for the order's state at the last read. */
+    venueStatus: text("venue_status"),
+    filledQty: text("filled_qty"),
+    avgFillPrice: text("avg_fill_price"),
+    fee: text("fee"),
+    note: text("note"),
+    attempts: integer("attempts").notNull().default(1),
+    /** When the order was last sent: an order is not believed missing until a while after. */
+    sentAt: timestamp("sent_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    /** Counts the changes of the row: a change is written only over the version it was decided on, so two requests at work on one order never overwrite each other. */
+    version: integer("version").notNull().default(0),
+    /** The exchange's row for this order exactly as it was last read, for later questions. */
+    lastRow: jsonb("last_row").$type<unknown>(),
+    checkedAt: timestamp("checked_at", { withTimezone: true, mode: "date" }),
+    ...timestamps,
+  },
+  (t) => [index("venue_orders_user_created_idx").on(t.userId, t.createdAt), index("venue_orders_account_idx").on(t.accountId), uniqueIndex("venue_orders_user_request_uq").on(t.userId, t.idempotencyKey)],
+);
+
+/**
+ * A key's owner agreed that the key may be used for orders (ADR-181; HC-SH-157). A key connected to READ an account
+ * (ADR-179) is used for an order only while a row here names it and still matches it: `keyConnectedAt` is the moment
+ * the key was connected when its owner agreed, so a key replaced under the same name has no agreement. Removing the
+ * key removes the row.
+ */
+export const venueOrderConsents = pgTable("venue_order_consents", {
+  credentialId: text("credential_id")
+    .primaryKey()
+    .references(() => brokerCredentials.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  keyConnectedAt: timestamp("key_connected_at", { withTimezone: true, mode: "date" }).notNull(),
+  agreedAt: timestamp("agreed_at", { withTimezone: true, mode: "date" }).notNull(),
+});

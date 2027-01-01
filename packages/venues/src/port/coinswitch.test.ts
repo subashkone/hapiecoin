@@ -48,7 +48,7 @@ describe("HC-SH-150 [VENUES] CoinSwitch is a preview, data-only venue with no tr
     expect(COINSWITCH_CORE.label).toBe("CoinSwitch");
     expect(shortLabelOf(COINSWITCH_CORE)).toBe("CoinSwitch");
     expect(COINSWITCH_CORE.dataSource).toBe("Bybit's public market data");
-    expect(COINSWITCH_CORE.capabilities).toEqual({ options: true, perpetuals: true, liveTrading: false, greeksFromVenue: true, oiInCompactTicker: true, spotFallback: null, readOnlyAccount: true }); // ADR-179: a key reads the account; `liveTrading` stays false
+    expect(COINSWITCH_CORE.capabilities).toEqual({ options: true, perpetuals: true, liveTrading: false, greeksFromVenue: true, oiInCompactTicker: true, spotFallback: null, readOnlyAccount: true, previewOrders: true }); // ADR-179: a key reads the account; ADR-181: single smallest orders where the server names the venue; `liveTrading` stays false
     expect(COINSWITCH.trading).toBeUndefined();
     expect("trading" in COINSWITCH).toBe(false);
     expect(() => tradingClientOf(COINSWITCH, { baseUrl: "https://api.bybit.example" })).toThrowError(VenueCapabilityError);

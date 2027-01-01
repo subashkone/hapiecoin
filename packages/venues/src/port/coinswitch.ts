@@ -81,6 +81,8 @@ export const COINSWITCH_CORE: VenueCore = {
     spotFallback: null,
     // ADR-179: a trader's own key can be connected to read the account; no order can be placed (`liveTrading` stays false)
     readOnlyAccount: true,
+    // ADR-181: single smallest orders by an admin where the server names the venue; still not live trading
+    previewOrders: true,
   },
   schema: {
     isSupported: isSchemaInstrument,

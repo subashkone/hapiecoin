@@ -95,6 +95,32 @@ describe("HC-SH-125 [API] venue clients (ADR-070)", () => {
     expect(() => createVenueClients({ ...config, accountReadVenues: ["okx" as Venue] }, { fetch: fetchFixtures })).toThrowError("Venue okx has no account reader");
   });
 
+  it("HC-TR-368 an order port exists only for a venue PREVIEW_ORDER_VENUES names, sends to that venue's own account address, and gives the venue no trading client (ADR-181)", async () => {
+    const read = { ...BASE, API_VENUES: "delta_india,coinswitch", ACCOUNT_READ_VENUES: "coinswitch" };
+    const off = createVenueClients(loadConfig(read, { warn: () => undefined }), { fetch: fetchFixtures });
+    expect(off.orderPortFor("coinswitch")).toBeNull(); // read, not named: no port, so no order can be built
+    expect(off.orderPortFor("delta_india")).toBeNull();
+    const config = loadConfig({ ...read, PREVIEW_ORDER_VENUES: "coinswitch" }, { warn: () => undefined });
+    const on = createVenueClients(config, { fetch: fetchFixtures });
+    const port = on.orderPortFor("coinswitch");
+    expect(port).not.toBeNull();
+    expect(on.orderPortFor("delta_india")).toBeNull();
+    expect(on.orderPortFor("deribit")).toBeNull();
+    expect(on.orderPortFor("okx")).toBeNull();
+    // an order port is not a trading client: every Delta-shaped route still has nothing to trade CoinSwitch with
+    expect(() => on.tradingFor("coinswitch")).toThrowError(VenueCapabilityError);
+    expect(on.tradingFor("delta_india")).toBeDefined();
+    // it asks CoinSwitch's own address, never the public market-data one
+    requested.length = 0;
+    await port!.find({ apiKey: "key-abcd", apiSecret: "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60" }, { symbol: "BTC-24SEP27-46000-C-USDT", clientOrderId: "hc_AbCdEf012345" });
+    expect(requested.length).toBeGreaterThan(0);
+    expect(requested.every((url) => url.startsWith("https://dma.coinswitch.co/v5/order/"))).toBe(true);
+    // a venue that is named and has no port, or no address to send to, stops the server: it is never left looking switched on
+    expect(() => createVenueClients({ ...config, previewOrderVenues: ["deribit"] }, { fetch: fetchFixtures })).toThrowError("Venue deribit has no order port");
+    expect(() => createVenueClients({ ...config, accountReadVenues: [], accountReadUrls: {} }, { fetch: fetchFixtures })).toThrowError("Venue coinswitch has no order port");
+    expect(() => createVenueClients({ ...config, previewOrderVenues: ["okx" as Venue] }, { fetch: fetchFixtures })).toThrowError("Venue okx has no order port");
+  });
+
   it("the default venue's trading client signs against DELTA_TRADING_REST_URL, not the public base", async () => {
     const config = loadConfig({ ...BASE, DELTA_TRADING_REST_URL: "https://testnet.example.test" }, { warn: () => undefined });
     const clients = createVenueClients(config, { fetch: fetchFixtures });

@@ -1,0 +1,732 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Buy",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "5",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-1>",
+        "reduceOnly": false
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-1>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/cancel",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "orderLinkId": "<order-1>"
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-1>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-1>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Buy",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "6",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-2>",
+        "reduceOnly": false
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderStatus=Cancelled%2CRejected%2CDeactivated&limit=50",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderStatus=Cancelled%2CRejected%2CDeactivated&limit=50",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderStatus=Cancelled%2CRejected%2CDeactivated&limit=50",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderStatus=Cancelled%2CRejected%2CDeactivated&limit=50",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/history?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderStatus=Cancelled%2CRejected%2CDeactivated&limit=50",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Buy",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "6",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-2>",
+        "reduceOnly": false
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/cancel",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "orderLinkId": "<order-2>"
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-2>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Buy",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "7",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-3>",
+        "reduceOnly": false
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-3>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/cancel",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "orderLinkId": "<order-3>"
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-3>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-3>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Buy",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "260",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-4>",
+        "reduceOnly": false
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-4>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-4>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/position/list?category=option&limit=200",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/create",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "side": "Sell",
+        "orderType": "Limit",
+        "qty": "0.01",
+        "price": "400",
+        "timeInForce": "GTC",
+        "orderLinkId": "<order-5>",
+        "reduceOnly": true
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-5>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "POST",
+      "url": "https://dma.coinswitch.co/v5/order/cancel",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": {
+        "category": "option",
+        "symbol": "BTC-24SEP27-46000-C-USDT",
+        "orderLinkId": "<order-5>"
+      },
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-5>",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    },
+    {
+      "method": "GET",
+      "url": "https://dma.coinswitch.co/v5/order/realtime?category=option&symbol=BTC-24SEP27-46000-C-USDT&orderLinkId=<order-5>&openOnly=1",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-AUTH-APIKEY": "cs-golden-key-0001"
+      },
+      "body": null,
+      "signature": "valid"
+    }
+  ],
+  "orders": [
+    {
+      "step": "a buy far below the market rests",
+      "id": "<order-1>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "5",
+      "reduceOnly": false,
+      "state": "resting",
+      "venueOrderId": "cs-order-1",
+      "venueStatus": "New",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": null,
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "it is cancelled",
+      "id": "<order-1>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "5",
+      "reduceOnly": false,
+      "state": "cancelled",
+      "venueOrderId": "cs-order-1",
+      "venueStatus": "Cancelled",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": "CoinSwitch: CancelByUser",
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "a request that never arrives stays not confirmed",
+      "id": "<order-2>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "6",
+      "reduceOnly": false,
+      "state": "unconfirmed",
+      "venueOrderId": null,
+      "venueStatus": null,
+      "filledQty": null,
+      "avgFillPrice": null,
+      "fee": null,
+      "note": "CoinSwitch did not answer; the request may have reached it · it is not listed yet · check again in a moment",
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "sent again under the same id, it rests",
+      "id": "<order-2>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "6",
+      "reduceOnly": false,
+      "state": "resting",
+      "venueOrderId": "cs-order-2",
+      "venueStatus": "New",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": null,
+      "attempts": 2,
+      "realMoney": true
+    },
+    {
+      "step": "and is cancelled",
+      "id": "<order-2>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "6",
+      "reduceOnly": false,
+      "state": "cancelled",
+      "venueOrderId": "cs-order-2",
+      "venueStatus": "Cancelled",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": "CoinSwitch: CancelByUser",
+      "attempts": 2,
+      "realMoney": true
+    },
+    {
+      "step": "an order whose answer was lost is read back as resting",
+      "id": "<order-3>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "7",
+      "reduceOnly": false,
+      "state": "resting",
+      "venueOrderId": "cs-order-3",
+      "venueStatus": "New",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": null,
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "and is cancelled too",
+      "id": "<order-3>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "7",
+      "reduceOnly": false,
+      "state": "cancelled",
+      "venueOrderId": "cs-order-3",
+      "venueStatus": "Cancelled",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": "CoinSwitch: CancelByUser",
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "a buy at the ask fills",
+      "id": "<order-4>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "buy",
+      "qty": "0.01",
+      "limitPrice": "260",
+      "reduceOnly": false,
+      "state": "filled",
+      "venueOrderId": "cs-order-4",
+      "venueStatus": "Filled",
+      "filledQty": "0.01",
+      "avgFillPrice": "260",
+      "fee": "0.0003",
+      "note": null,
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "a sell that only closes rests",
+      "id": "<order-5>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "sell",
+      "qty": "0.01",
+      "limitPrice": "400",
+      "reduceOnly": true,
+      "state": "resting",
+      "venueOrderId": "cs-order-5",
+      "venueStatus": "New",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": null,
+      "attempts": 1,
+      "realMoney": true
+    },
+    {
+      "step": "and is cancelled as well",
+      "id": "<order-5>",
+      "accountId": "crd_golden_cs",
+      "venue": "coinswitch",
+      "symbol": "BTC-24SEP27-46000-C-USDT",
+      "side": "sell",
+      "qty": "0.01",
+      "limitPrice": "400",
+      "reduceOnly": true,
+      "state": "cancelled",
+      "venueOrderId": "cs-order-5",
+      "venueStatus": "Cancelled",
+      "filledQty": "0",
+      "avgFillPrice": "0",
+      "fee": "0",
+      "note": "CoinSwitch: CancelByUser",
+      "attempts": 1,
+      "realMoney": true
+    }
+  ]
+}

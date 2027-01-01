@@ -2,7 +2,7 @@
 import type { MarginInputsSource } from "../margin.js";
 import type { MarkSource } from "../mark-candles.js";
 import type { Auth } from "../auth.js";
-import type { DeltaTradingClient, VenueAccountReader } from "@hapiecoin/venues";
+import type { DeltaTradingClient, VenueAccountReader, VenueOrderPort, VenueRest } from "@hapiecoin/venues";
 import { randomBytes } from "node:crypto";
 import { ApiError } from "@hapiecoin/schema";
 import type { z } from "@hono/zod-openapi";
@@ -44,6 +44,12 @@ export interface AppDeps {
   tradingFor: (venue: string) => DeltaTradingClient;
   /** ADR-179: the read-only account reader of a venue ACCOUNT_READ_VENUES names; null for every other venue. It can place no order. */
   accountReaderFor: (venue: string) => VenueAccountReader | null;
+  /** ADR-181: the order port of a venue PREVIEW_ORDER_VENUES names; null for every other venue. The only way an order reaches such a venue. */
+  orderPortFor: (venue: string) => VenueOrderPort | null;
+  /** ADR-181: the public market data of a venue this API serves (its instruments and their prices), against which an order is checked; null for a venue it does not serve. Absent in tests that place no such order. */
+  venueRestFor?: ((venue: string) => VenueRest | null) | undefined;
+  /** ADR-181: the wait between two reads of an order just sent; the real clock when absent (tests pass one that does not wait). */
+  previewOrderSleep?: ((ms: number) => Promise<void>) | undefined;
   /** HC-TR-257: the venue's public margin parameters and spot, read when a paper trade is entered; absent in tests that do not name one (the trade is then entered without a margin figure). */
   marginInputs?: MarginInputsSource | undefined;
   /** ADR-144: the default venue's public mark candles, for the backtest in the app; absent where the venue offers none (the route then answers 503). */

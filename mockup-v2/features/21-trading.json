@@ -3615,5 +3615,49 @@
     "how": "Under the positions, the read-only account card has a part for recent orders and fills. It is read only when Show is pressed, and again only on Read again. Orders show CoinSwitch's own word for their state, size, price, what has filled, the average price, the fee and any tax; fills show size, price, fee, fee rate and any further charge exactly as CoinSwitch sent it. A part that could not be read is named above the lists. The list says that a cancelled or rejected order may no longer be listed. A button saves CoinSwitch's own answers as a file with the fields named like an id replaced. There is still no Exit and no Cancel: nothing on the card sends an order",
     "evidence": "ADR-180 (31 Dec 2026): apps/web/src/components/trading/AccountSnapshotCard.tsx (Activity, Orders, Fills), apps/web/src/lib/api/queries.ts (useAccountActivity, fetchAccountExport); test: apps/web/src/components/trading/account-snapshot.test.tsx HC-TR-364",
     "test": "unit (Vitest)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "What CoinSwitch would be sent for an order is two addresses, in a fixed form, pinned by a saved recording",
+    "how": "CoinSwitch has an order module of its own beside Delta's. It can write to two addresses, placing an order and cancelling one, and to no other. An order is a limit order for an option by symbol, with its side, a decimal size, a price, the caller's own id and whether it may only reduce a position; a cancel names the order by that id. Each request is signed as CoinSwitch's sample signs a POST, is never sent on to another address, and is spaced from the one before. Only an answer known to be a refusal is read as one: a code or a status HapieCoin does not know may mean the order was made. A scripted run through the order routes (a buy that rests and is cancelled, a request that never arrives and is sent again, an answer that is lost, a buy that fills, a sell that only closes) is held against a saved file of every request. Nothing of it has been sent to CoinSwitch",
+    "evidence": "ADR-181, GAPS #215 (1 Jan 2027): packages/venues/src/port/orders.ts (VenueOrderPort), packages/venues/src/coinswitch/orders.ts (CoinswitchOrderClient), order-sign.ts (signCoinswitchPost, COINSWITCH_ORDER_WRITE_PATHS), rows.ts; apps/api/src/test-support/scripted-coinswitch.ts, golden/coinswitch-orders.json; tests: venues coinswitch/orders.test.ts, order-sign.test.ts HC-TR-365, api coinswitch-wire.golden.test.ts HC-TR-365",
+    "test": "unit (venues, api)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "An order on CoinSwitch is what CoinSwitch was read to say, never what a placement's answer implied",
+    "how": "A row is written before a request goes out, under the id CoinSwitch will know the order by. An accepted placement books nothing: the order is read back by that id in four lists (the open orders, the recent closed ones, the history, and the history asked for cancelled and rejected orders), a few times over about eight seconds, and then whenever Check again is asked. Read back as open it is resting; as filled, filled; as cancelled with a part filled, part filled and the rest cancelled; as cancelled or rejected with nothing filled, cancelled or refused. CoinSwitch's own refusal of the first request, where it is known to be one, closes the row as refused. A cancel that was taken is not a cancelled order until a read shows it closed. A state HapieCoin has no name for is shown as it came. The list always holds every order that may still be open. Every answer says the order is for real money",
+    "evidence": "ADR-181 (1 Jan 2027): apps/api/src/preview-orders.ts (stateFromVenue, foundPatch, readBack), apps/api/src/routes/preview-orders.ts (place, check, cancel), apps/api/src/db/schema.ts (venue_orders, migration 0042), packages/schema/src/preview-orders.ts (PreviewOrder); tests: api preview-orders.test.ts HC-TR-366, schema preview-orders.test.ts HC-TR-366",
+    "test": "unit (api, schema)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "An order whose answer was lost is never called failed and never sent twice",
+    "how": "A timeout, a server error, an error code HapieCoin does not know or an answer that cannot be read leaves the order not confirmed, and so does an order CoinSwitch took and does not list. Nothing but its owner settles such an order, and not within a minute of its last send. Send again first reads: an order CoinSwitch lists is not sent again, and one it cannot be asked about is not either. Otherwise the same order goes out under the same id, at most three times in all and under the checks of a new order; CoinSwitch's refusal of it as a repeat is read as the first one existing, and a rejected repeat it lists is never taken for the order. Mark as not placed is refused unless a read made at that moment finds nothing; an order read as open before and listed no more is settled as no longer listed. Of two requests at work on one order the later is refused; the same placement sent twice is one order; and an order is followed only with the key it was sent through",
+    "evidence": "ADR-181 (1 Jan 2027): apps/api/src/routes/preview-orders.ts (afterPlacement, save, keyOfOrder, requireBelievable, send-again, settle), apps/api/src/preview-orders.ts (MAX_ORDER_ATTEMPTS, mayBeRepeat, secondsUntilBelievable), packages/venues/src/coinswitch/orders.ts (find); tests: api preview-orders.test.ts HC-TR-367, venues coinswitch/orders.test.ts HC-TR-367, coinswitch-wire.golden.test.ts (a request that never arrives, an answer that is lost)",
+    "test": "unit (api)"
+  },
+  {
+    "route": "/desk",
+    "screen": "Trading · server",
+    "status": "working",
+    "phase": 5,
+    "new": true,
+    "feature": "Orders on CoinSwitch are off unless a setting of their own names it, and twelve locks stand before one",
+    "how": "A server sends CoinSwitch an order only when PREVIEW_ORDER_VENUES names it, which is a second list beside LIVE_TRADING_VENUES: it does not make CoinSwitch a live-trading exchange, and a name that cannot be honoured stops the server with the reason. Then, each refusing before the next is looked at: the user is an admin; the key's owner agreed for that key; neither kill switch is on; the typed word; the order rate limit and ten orders a day; the option is on the current list; the size is the smallest order (the request carries none); a limit price on the option's price step; a buy no more than 5 % above the best ask and a sell no more than 5 % below the best bid, or the mark where there is none; a buy that costs at most 10 USDT; and a sell that only closes what the account, read in that request, holds. A list, a price or a position that cannot be read refuses",
+    "evidence": "ADR-181 amending ADR-175 (1 Jan 2027): apps/api/src/config.ts (PREVIEW_ORDER_VENUES, previewOrderVenuesOf, PREVIEW_ORDER_MAX_PREMIUM, PREVIEW_ORDER_MAX_PER_DAY), apps/api/src/venues.ts (orderPortFor), apps/api/src/preview-orders.ts (orderPortOfUser, checkOrder), apps/api/src/routes/preview-orders.ts; tests: api preview-orders.test.ts HC-TR-368, config-preview-orders.test.ts HC-TR-368, venues.test.ts HC-TR-368, schema preview-orders.test.ts HC-TR-368",
+    "test": "unit (api, schema)"
   }
 ]

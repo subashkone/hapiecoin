@@ -11,6 +11,7 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { registerBrokerRoutes } from "./routes/brokers.js";
 import { registerCredentialRoutes } from "./routes/credentials.js";
 import { registerAccountReadRoutes } from "./routes/account-read.js";
+import { registerPreviewOrderRoutes } from "./routes/preview-orders.js";
 import { registerMeRoutes } from "./routes/me.js";
 import { registerPlanRoutes } from "./routes/plan.js";
 import { registerSettingsRoutes } from "./routes/settings.js";
@@ -147,6 +148,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerBrokerRoutes(app, deps);
   registerCredentialRoutes(app, deps);
   registerAccountReadRoutes(app, deps); // ADR-179: read-only keys and their accounts; no order route
+  registerPreviewOrderRoutes(app, deps); // ADR-181: an admin's single orders on a venue PREVIEW_ORDER_VENUES names; every route refuses elsewhere
   registerPlanRoutes(app, deps);
   registerStrategyRoutes(app, deps);
   registerLiveRoutes(app, deps);
