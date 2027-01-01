@@ -10,8 +10,8 @@
  *  - an order's state is what the exchange was READ to say. A placement's answer books nothing but "not confirmed",
  *    and a read that finds nothing changes no state by itself.
  */
-import { PREVIEW_ORDER_OPEN_STATES, type PreviewOrder, type PreviewOrderState, compareDecimal, isPositiveDecimal } from "@hapiecoin/schema";
-import { type AccountOrder, type FindOrderAnswer, type Instrument, type Quote, VENUE_REGISTRY, type VenueOrderPort, canonDecimal, getVenueCore } from "@hapiecoin/venues";
+import { PREVIEW_ORDER_MAX_SENDS, PREVIEW_ORDER_OPEN_STATES, type PreviewOrder, type PreviewOrderState, type PreviewOrderTicket, type Venue, compareDecimal, isPositiveDecimal } from "@hapiecoin/schema";
+import { type AccountOrder, type FindOrderAnswer, type Instrument, type Quote, VENUE_REGISTRY, type VenueOrderPort, canonDecimal, getVenueCore, listVenueCores } from "@hapiecoin/venues";
 import type { venueOrders } from "./db/schema.js";
 import type { AppDeps } from "./routes/shared.js";
 import type { SessionUser } from "./security/context.js";
@@ -33,6 +33,13 @@ export function orderPortOfUser(deps: Pick<AppDeps, "orderPortFor">, user: Pick<
   return deps.orderPortFor(venue);
 }
 
+/** The venues on which `user` could place single orders on this server, in registry order (ADR-182); empty where none. */
+export function orderableVenues(deps: Pick<AppDeps, "orderPortFor">, user: Pick<SessionUser, "role">): Venue[] {
+  return listVenueCores()
+    .map((v) => v.id)
+    .filter((id) => orderPortOfUser(deps, user, id) !== null);
+}
+
 /**
  * How long a row may say "sent" before its request is taken to have ended without a word (the server stopped). A
  * request is on its way for a few seconds at most; while a row is that fresh no other request is begun for the order.
@@ -45,7 +52,7 @@ export function inFlight(row: Pick<VenueOrderRow, "state" | "sentAt">, now: numb
 }
 
 /** How many times one order may be sent under its id. */
-export const MAX_ORDER_ATTEMPTS = 3;
+export const MAX_ORDER_ATTEMPTS = PREVIEW_ORDER_MAX_SENDS;
 
 /** The waits before each read of an order just sent: about eight seconds in all, then its owner asks again. */
 export const READ_BACK_WAITS_MS: readonly number[] = [500, 1000, 2000, 4000];
@@ -91,6 +98,29 @@ export function tickOf(instrument: Pick<Instrument, "tickSize" | "tickSteps">, p
   return tick !== undefined && isPositiveDecimal(tick) ? tick : null;
 }
 
+/**
+ * The option an order is for and the size it has: the list's entry when it is an option that trades, and the list's
+ * smallest order. No order is sent for anything else, nor when the list gives no size (locks 7 and 8 of ADR-181).
+ */
+export function listedOption(o: Pick<OrderCheck, "label" | "symbol" | "instrument">): { ok: true; instrument: Instrument; qty: string } | { ok: false; message: string } {
+  const i = o.instrument;
+  if (i === undefined || (i.kind !== "call" && i.kind !== "put") || i.state !== "live") return { ok: false, message: `${o.symbol} is not an option ${o.label} lists for trading right now` };
+  const qty = i.minOrderQty;
+  if (qty === undefined || !isPositiveDecimal(qty)) return { ok: false, message: `${o.label}'s list gives no smallest order size for ${o.symbol}, so no order is sent` };
+  return { ok: true, instrument: i, qty };
+}
+
+/**
+ * The market price an order's price is held against: for a buy the best ask, for a sell the best bid, and the mark
+ * where the book shows none on that side. Null when the exchange shows neither.
+ */
+export function marketPriceFor(side: "buy" | "sell", quote: Quote | undefined): { what: "best ask" | "best bid" | "mark"; price: string } | null {
+  const near = side === "buy" ? quote?.ask : quote?.bid;
+  const mark = quote?.mark;
+  if (near !== undefined && near !== null && isPositiveDecimal(near)) return { what: side === "buy" ? "best ask" : "best bid", price: near };
+  return mark !== undefined && isPositiveDecimal(mark) ? { what: "mark", price: mark } : null;
+}
+
 export interface OrderCheck {
   label: string;
   symbol: string;
@@ -118,17 +148,14 @@ export interface OrderCheck {
  */
 export function checkOrder(o: OrderCheck): { ok: true; qty: string } | { ok: false; message: string } {
   const no = (message: string): { ok: false; message: string } => ({ ok: false, message });
-  const i = o.instrument;
-  if (i === undefined || (i.kind !== "call" && i.kind !== "put") || i.state !== "live") return no(`${o.symbol} is not an option ${o.label} lists for trading right now`);
-  const qty = i.minOrderQty;
-  if (qty === undefined || !isPositiveDecimal(qty)) return no(`${o.label}'s list gives no smallest order size for ${o.symbol}, so no order is sent`);
+  const listed = listedOption(o);
+  if (!listed.ok) return listed;
+  const { instrument: i, qty } = listed;
   const tick = tickOf(i, o.price);
   if (tick === null) return no(`The price step of ${o.symbol} at ${o.price} cannot be told from ${o.label}'s list, so no order is sent`);
   if (!onTick(o.price, tick)) return no(`${o.price} is not on the price step of ${o.symbol} (${tick})`);
   if (o.side === "buy") {
-    const ask = o.quote?.ask;
-    const mark = o.quote?.mark;
-    const ref = ask !== undefined && ask !== null && isPositiveDecimal(ask) ? { what: "best ask", price: ask } : mark !== undefined && isPositiveDecimal(mark) ? { what: "mark", price: mark } : null;
+    const ref = marketPriceFor("buy", o.quote);
     if (ref === null) return no(`${o.label} shows no price for ${o.symbol} right now, so a buy cannot be checked and is not sent`);
     // price <= ref x (100 + band) / 100, in whole numbers
     if (compareDecimal(mulDecimal(o.price, "100"), mulDecimal(ref.price, String(100 + o.limits.bandPct))) > 0) return no(`${o.price} is more than ${o.limits.bandPct} % above the ${ref.what} (${ref.price}) · a buy is not sent that far above the market`);
@@ -136,14 +163,31 @@ export function checkOrder(o: OrderCheck): { ok: true; qty: string } | { ok: fal
     const max = String(o.limits.maxPremium);
     if (!isPositiveDecimal(max) || compareDecimal(premium, max) > 0) return no(`This order would cost ${premium} ${i.quoteAsset}, above the limit of ${max} ${i.quoteAsset} for one order`);
   } else {
-    const bid = o.quote?.bid;
-    const mark = o.quote?.mark;
-    const ref = bid !== undefined && bid !== null && isPositiveDecimal(bid) ? { what: "best bid", price: bid } : mark !== undefined && isPositiveDecimal(mark) ? { what: "mark", price: mark } : null;
+    const ref = marketPriceFor("sell", o.quote);
     if (ref === null) return no(`${o.label} shows no price for ${o.symbol} right now, so a sell cannot be checked and is not sent`);
     // price >= ref x (100 - band) / 100, in whole numbers
     if (compareDecimal(mulDecimal(o.price, "100"), mulDecimal(ref.price, String(100 - o.limits.bandPct))) < 0) return no(`${o.price} is more than ${o.limits.bandPct} % below the ${ref.what} (${ref.price}) · a sell is not sent that far below the market`);
   }
   return { ok: true, qty };
+}
+
+/**
+ * What a ticket shows of one order before it is sent (ADR-182, HC-TR-369): the size, the step, how far from the
+ * market the price may be, the cost, and the refusal. The refusal is `checkOrder`'s own answer for the same list and
+ * prices, so a ticket never says yes to what a placement would refuse; with no price typed yet, only the option and
+ * its size are checked.
+ */
+export function ticketTerms(o: Omit<OrderCheck, "price"> & { price: string | null }): Pick<PreviewOrderTicket, "qty" | "tick" | "bound" | "cost" | "refusal"> {
+  const listed = listedOption(o);
+  const qty = listed.ok ? listed.qty : null;
+  const ref = marketPriceFor(o.side, o.quote);
+  // ref x (100 +/- band) / 100, in whole numbers
+  const bound = ref === null ? null : { price: mulDecimal(mulDecimal(ref.price, String(o.side === "buy" ? 100 + o.limits.bandPct : 100 - o.limits.bandPct)), "0.01"), from: ref.what };
+  const at = o.price ?? ref?.price ?? null;
+  const tick = listed.ok && at !== null ? tickOf(listed.instrument, at) : null;
+  const cost = o.price !== null && qty !== null ? mulDecimal(o.price, qty) : null;
+  const verdict = o.price === null ? listed : checkOrder({ ...o, price: o.price });
+  return { qty, tick, bound, cost, refusal: verdict.ok ? null : verdict.message };
 }
 
 /**
@@ -262,6 +306,7 @@ export function toPreviewOrder(r: VenueOrderRow): PreviewOrder {
     realMoney: true,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
+    sentAt: r.sentAt.toISOString(),
     checkedAt: r.checkedAt === null ? null : r.checkedAt.toISOString(),
   };
 }

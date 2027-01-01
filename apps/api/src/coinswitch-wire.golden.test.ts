@@ -60,7 +60,7 @@ const place = (side: "buy" | "sell", price: string) => ok("/v1/preview-orders", 
 const cancel = (o: PreviewOrder) => ok(`/v1/preview-orders/${o.id}/cancel`, { method: "POST" });
 
 /** The moments of a row, which differ on every run. */
-const TIMES = ["createdAt", "updatedAt", "checkedAt"];
+const TIMES = ["createdAt", "updatedAt", "sentAt", "checkedAt"];
 // a sell is checked against the best bid too: 400 is above it
 
 /** Compare with the saved file, to the byte; GOLDEN_RECORD=1 writes it instead (never in CI). */

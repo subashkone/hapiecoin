@@ -9,6 +9,7 @@ import { AccountReadError, type VenueAccountReader, getVenueCore } from "@hapiec
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, eq } from "drizzle-orm";
 import { accountReaderOfUser, exportNote, isReadOnlyVenue, linkableVenues, maskIds } from "../account-read.js";
+import { orderableVenues } from "../preview-orders.js";
 import { brokerCredentials, brokers } from "../db/schema.js";
 import { type AppEnv, type SessionUser, currentUser } from "../security/context.js";
 import { errors } from "../security/errors.js";
@@ -89,7 +90,7 @@ export function registerAccountReadRoutes(app: OpenAPIHono<AppEnv>, deps: AppDep
         .where(eq(brokerCredentials.userId, me.id))
         .orderBy(brokerCredentials.connectedAt);
       const items = rows.filter((r) => isReadOnlyVenue(r.venue)).map((r) => toReadOnlyAccount(r.key, r.venue));
-      return c.json({ items, linkable: linkableVenues(deps, me) }, 200);
+      return c.json({ items, linkable: linkableVenues(deps, me), orderable: orderableVenues(deps, me) }, 200);
     },
   );
 

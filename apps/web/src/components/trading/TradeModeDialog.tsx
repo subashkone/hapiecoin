@@ -44,6 +44,8 @@ export interface TradeModeProps {
   connected: boolean;
   /** The plain sentence that blocks Live on a data-only venue (ADR-067 / ADR-069); null on a trading venue. */
   dataOnly?: string | null | undefined;
+  /** The heading over that sentence, where "data-only" would not be true (an exchange this user could place single orders on, ADR-182). */
+  dataOnlyTitle?: string | undefined;
   /** The venue the trade is on (HC-SH-152, HC-TR-342): names its currency when that is not US dollars, and says when its fee rule is not confirmed. */
   venue?: string | undefined;
   /**
@@ -207,7 +209,7 @@ export function TradeModeDialog(p: TradeModeProps) {
           </dl>
           {live && p.dataOnly ? (
             <div className="mt-3 rounded border border-warning/40 bg-warning-bg p-2 text-2xs" data-testid="trade-data-only">
-              <b>Data-only venue</b>
+              <b>{p.dataOnlyTitle ?? "Data-only venue"}</b>
               <div>{p.dataOnly}</div>
             </div>
           ) : live && !p.connected ? (

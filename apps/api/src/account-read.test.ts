@@ -77,7 +77,7 @@ describe("HC-SH-154 a CoinSwitch key is accepted only where the server names the
     const res = await link(off, offAdmin, broker);
     expect(res.status).toBe(409);
     expect(await message(res)).toBe(DATA_ONLY);
-    expect(await readOnly(off, offAdmin)).toEqual({ items: [], linkable: [] });
+    expect(await readOnly(off, offAdmin)).toEqual({ items: [], linkable: [], orderable: [] });
     // even a key row that exists is not read there
     const id = await storeKey(off, SEED.adminId, broker);
     const account = await off.request(`/v1/credentials/${id}/account`, { cookie: offAdmin });
@@ -96,7 +96,7 @@ describe("HC-SH-154 a CoinSwitch key is accepted only where the server names the
     const res = await link(on, customer, broker);
     expect(res.status).toBe(409);
     expect(await message(res)).toBe(DATA_ONLY);
-    expect(await readOnly(on, customer)).toEqual({ items: [], linkable: [] });
+    expect(await readOnly(on, customer)).toEqual({ items: [], linkable: [], orderable: [] });
     expect(await on.db.select().from(brokerCredentials).where(eq(brokerCredentials.userId, customerId))).toEqual([]);
     // and a row made past the route is listed for what it is, but its account is not read for a customer
     const id = await storeKey(on, customerId, broker);

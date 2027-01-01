@@ -1,7 +1,8 @@
 "use client";
-// HC-TR-362 (ADR-179): what a READ-ONLY exchange account holds, on the Live tab of an exchange HapieCoin places no
-// orders on (CoinSwitch). It stands where the net-positions table stands for an exchange that trades, and differs
-// from it on purpose: no tick boxes, no Exit, no row to click, because nothing here can send an order. Every figure
+// HC-TR-362 (ADR-179): what an exchange account holds that HapieCoin READS, on the Live tab of an exchange it trades
+// no strategies on (CoinSwitch). It stands where the net-positions table stands for an exchange that trades, and
+// differs from it on purpose: no tick boxes, no Exit, no row to click. The account's own part of the card can send
+// no order; the one thing that can is the ticket of ADR-182 under it, and only where the lines below say so. Every figure
 // is the exchange's own, shown exactly as it was reported (grouped for reading, never rounded) with the time it was
 // read; a figure the exchange left out is a dash, never a zero, and a read that failed shows the server's sentence,
 // never an empty table and never the figures of an earlier read. The account is read
@@ -9,34 +10,29 @@
 // HC-TR-364 (ADR-180): under the positions, the account's recent orders and fills, read only and only when asked for
 // (they cost seven to nine reads), with any part that could not be read named; and the exchange's own answers as a
 // file, the fields named like an id replaced on the server, for the owner to look at before passing it on.
+// HC-SH-158 (ADR-182): where the server says this user could place single orders here (`orderable`: an admin, on a
+// server that names the exchange), the card also says whether THIS key may be used for them. Not agreed: "read only",
+// one line and a button. Agreed: "read only" gives way to REAL MONEY, the sentence no longer says that no orders are
+// placed, and the ticket stands under the account. While the agreement is being read, or could not be, the card
+// claims neither: it does not say "read only" of a key that may place orders. The orders already sent from HapieCoin
+// are listed wherever orders could be placed at all, whatever is known of this key's agreement: an open order is
+// never hidden. Everywhere else nothing changes and nothing about orders is asked.
 import type { AccountActivity, AccountSnapshot, ReadOnlyAccount } from "@hapiecoin/schema";
 import { Button, cn, toast } from "@hapiecoin/ui";
 import { type VenueId, getVenueCore } from "@hapiecoin/venues/core";
 import { useState } from "react";
+import { useOrderConsent, useWithdrawOrders } from "@/lib/api/preview-orders";
 import { fetchAccountExport, useAccountActivity, useAccountSnapshot, useReadOnlyAccounts } from "@/lib/api/queries";
-import { fmtExpiry, fmtStrike } from "@/lib/format";
-import { parseVenueSymbol } from "@/lib/strategy/positions";
 import { quoteCcyOf } from "@/lib/venue";
+import { asReported, positionLabel, readAtLabel } from "./account-format";
+import { OrderConsentDialog } from "./OrderConsentDialog";
+import { PreviewOrdersCard } from "./PreviewOrdersCard";
 import { QuoteCurrencyTag } from "./QuoteCurrencyTag";
+import { RealMoneyTag } from "./RealMoneyTag";
 
 type Position = AccountSnapshot["positions"][number];
 
-/** "BTC 24 Sep 2027 46,000 Call" when the exchange's symbol is one this app can read; the symbol as it was sent otherwise. */
-export function positionLabel(symbol: string, venue: string): string {
-  const parsed = parseVenueSymbol(symbol, venue);
-  if (parsed === null || parsed.kind === "future") return symbol;
-  return `${parsed.asset} ${fmtExpiry(parsed.expiry, true)} ${fmtStrike(parsed.strike)} ${parsed.kind === "call" ? "Call" : "Put"}`;
-}
-
-/**
- * A decimal exactly as the exchange reported it: the whole part grouped in thousands for reading, every digit after
- * the point kept, nothing rounded. Anything that is not a plain decimal is shown as it came.
- */
-export function asReported(value: string): string {
-  const m = /^(-?)(\d+)(\.\d+)?$/.exec(value);
-  if (!m) return value;
-  return `${m[1] ?? ""}${(m[2] ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${m[3] ?? ""}`;
-}
+export { asReported, positionLabel, readAtLabel };
 
 /** A figure the exchange may have left out: as reported, or a dash; never a zero of our own. */
 function figure(value: string | null): string {
@@ -47,18 +43,6 @@ function figure(value: string | null): string {
 function signOf(value: string | null): -1 | 0 | 1 {
   if (value === null || !/[1-9]/.test(value)) return 0;
   return value.startsWith("-") ? -1 : 1;
-}
-
-/**
- * When a read was made, in the viewer's own zone, to the second; with its day in front when that day is not today,
- * because the card is not read again by itself and may have been left open.
- */
-export function readAtLabel(iso: string, timeZone?: string, now: Date = new Date()): string {
-  const at = new Date(iso);
-  const zone = timeZone ? { timeZone } : {};
-  const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", ...zone }).format(d);
-  const time = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short", ...zone }).format(at);
-  return day(at) === day(now) ? time : `${day(at)}, ${time}`;
 }
 
 function Balance({ balances }: { balances: AccountSnapshot["balances"] }) {
@@ -296,8 +280,22 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
   const [picked, setPicked] = useState<string | null>(null);
   const key = mine.find((k) => k.id === picked) ?? mine[0] ?? null;
   const account = useAccountSnapshot(key?.id ?? null);
+  // HC-SH-158: asked only where the server says this user could place orders on this exchange at all
+  const mayOrder = (keys.data?.orderable ?? []).includes(venue);
+  const consent = useOrderConsent(key?.id ?? null, mayOrder);
+  const withdraw = useWithdrawOrders();
+  const [agreeing, setAgreeing] = useState(false);
+  const [withdrawRefusal, setWithdrawRefusal] = useState<string | null>(null);
+  // what is known of orders with this key: none can be placed here by this user; not known (being read, or the read
+  // failed: an answer kept from before is not believed over a failure); or the server's answer
+  const known = mayOrder && !consent.isError && consent.data !== undefined ? consent.data : null;
+  const ordering: "none" | "unknown" | "not-agreed" | "agreed" = !mayOrder ? "none" : known === null ? "unknown" : known.possible && known.agreedAt !== null ? "agreed" : "not-agreed";
+  const orders = known !== null && known.possible ? known : null;
+  const agreedAt = ordering === "agreed" ? (orders?.agreedAt ?? null) : null;
 
-  if (keys.isError) {
+  // (a list read before that cannot be read again keeps the card of the key it named; where it named none for this
+  // exchange there is no card to keep, and the error is what is shown)
+  if (keys.isError && (keys.data === undefined || key === null)) {
     // the list of keys could not be read: that is said, and is never shown as "no key connected"
     return (
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-2xs text-loss" data-testid="account-snapshot" data-state="keys-error">
@@ -315,7 +313,7 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
     if (!mayLink) return null;
     return (
       <div className="border-b border-border px-3 py-2 text-2xs text-muted-foreground" data-testid="account-snapshot" data-state="no-key">
-        Connect a {label} key in Settings → API Settings to see that account&apos;s balance and positions here. HapieCoin places no orders on {label}.
+        Connect a {label} key in Settings → API Settings to see that account&apos;s balance and positions here. {mayOrder ? `A key only reads the account until you agree here that it may place orders on ${label}.` : `HapieCoin places no orders on ${label}.`}
       </div>
     );
   }
@@ -325,10 +323,16 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
     <div className="border-b border-border" data-testid="account-snapshot" data-state={state} data-account-id={key.id}>
       <div className="flex flex-wrap items-center gap-2 px-3 py-2">
         <span className="micro">{label} account</span>
-        <span className="micro rounded border border-border px-1.5 py-0.5 text-muted-foreground" data-testid="account-read-only">read only</span>
+        {ordering === "agreed" ? (
+          <RealMoneyTag label={label} />
+        ) : ordering === "unknown" ? (
+          <span className="micro rounded border border-border px-1.5 py-0.5 text-muted-foreground" title="Whether this key may place orders is being read, or could not be read" data-testid="account-orders-unknown-tag">{consent.isError ? "orders: not known" : "orders: checking…"}</span>
+        ) : (
+          <span className="micro rounded border border-border px-1.5 py-0.5 text-muted-foreground" data-testid="account-read-only">read only</span>
+        )}
         <QuoteCurrencyTag venue={venue} />
         {mine.length > 1 ? (
-          <select value={key.id} onChange={(e) => setPicked(e.target.value)} className="h-6 rounded border border-input bg-background px-1 text-2xs" aria-label="Account" title="Which connected key to read" data-testid="account-pick">
+          <select value={key.id} onChange={(e) => { setPicked(e.target.value); setWithdrawRefusal(null); }} className="h-6 rounded border border-input bg-background px-1 text-2xs" aria-label="Account" title="Which connected key to read" data-testid="account-pick">
             {mine.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.label}
@@ -343,9 +347,64 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
           Refresh
         </Button>
       </div>
-      <p className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-no-orders">
-        HapieCoin places no orders on {label}. These figures are {label}&apos;s own, exactly as it reported them; trades in HapieCoin are not part of this account.
-      </p>
+      {agreedAt !== null && orders !== null ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2 px-3 pb-1 text-2xs" data-testid="account-orders-allowed">
+            <span>Orders are allowed with this key since {readAtLabel(agreedAt)}.</span>
+            <Button
+              size="sm"
+              variant="outline"
+              loading={withdraw.isPending}
+              onClick={() => {
+                setWithdrawRefusal(null);
+                withdraw.mutate(orders.accountId, { onSuccess: () => toast.success("Agreement withdrawn", { description: `Key ${key.label} reads the ${label} account again and nothing else` }), onError: (e) => setWithdrawRefusal(e.message) });
+              }}
+              title="The key reads the account again and nothing else · refused while an order sent through it may still be open"
+              data-testid="account-orders-withdraw"
+            >
+              Withdraw
+            </Button>
+            {withdrawRefusal !== null ? <span className="text-loss" role="alert" data-testid="account-orders-withdraw-refusal">{withdrawRefusal}</span> : null}
+          </div>
+          <p className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-real-orders">
+            HapieCoin sends an order to {label} only when you place one below. {label} has no test environment: every order is for real money. These figures are {label}&apos;s own, exactly as it reported them; trades in HapieCoin are not part of this account.
+          </p>
+        </>
+      ) : ordering === "unknown" ? (
+        <p className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-figures-note">
+          These figures are {label}&apos;s own, exactly as it reported them; trades in HapieCoin are not part of this account.
+        </p>
+      ) : (
+        <p className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-no-orders">
+          {ordering === "not-agreed" ? `HapieCoin places no orders on ${label} with this key.` : `HapieCoin places no orders on ${label}.`} These figures are {label}&apos;s own, exactly as it reported them; trades in HapieCoin are not part of this account.
+        </p>
+      )}
+      {keys.isError ? (
+        // read before and not now: the card stays, with what it last knew. A ticket with a request on its way, and the
+        // orders that may be open, are not taken off the screen by a list that failed to refresh
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-2 text-2xs text-loss" role="alert" data-testid="account-keys-stale">
+          <span>The list of connected keys could not be read again: {keys.error.message} · what is shown is from the last read</span>
+          <Button size="sm" variant="outline" loading={keys.isFetching} onClick={() => void keys.refetch()} data-testid="account-keys-reread">
+            Try again
+          </Button>
+        </div>
+      ) : null}
+      {mayOrder && consent.isError ? (
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-2 text-2xs text-loss" role="alert" data-testid="account-orders-unknown">
+          <span>Could not check whether orders are allowed with this key: {consent.error.message}</span>
+          <Button size="sm" variant="outline" loading={consent.isFetching} onClick={() => void consent.refetch()} data-testid="account-orders-recheck">
+            Try again
+          </Button>
+        </div>
+      ) : null}
+      {orders !== null && agreedAt === null ? (
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-2 text-2xs" data-testid="account-orders-offer">
+          <span className="text-muted-foreground">This key only reads the account. To place single orders of {label}&apos;s smallest size with it, for real money, agree to that first.</span>
+          <Button size="sm" variant="outline" onClick={() => setAgreeing(true)} data-testid="account-orders-allow">
+            Allow orders with this key…
+          </Button>
+        </div>
+      ) : null}
       {state === "error" ? (
         <div className="px-3 pb-2 text-2xs text-loss" data-testid="account-error">{account.error?.message}</div>
       ) : state === "ready" && account.data ? (
@@ -357,6 +416,8 @@ export function AccountSnapshotCard({ venue }: { venue: VenueId }) {
         <div className="px-3 pb-2 text-2xs text-muted-foreground" data-testid="account-loading">Reading the account…</div>
       )}
       <Activity key={key.id} accountId={key.id} venue={venue} label={label} />
+      {ordering !== "none" ? <PreviewOrdersCard venue={venue} accountId={key.id} keyLabel={key.label} positions={state === "ready" && account.data ? account.data.positions : null} agreed={ordering === "agreed"} keys={mine} /> : null}
+      {agreeing && orders !== null && agreedAt === null ? <OrderConsentDialog consent={orders} label={label} keyLabel={key.label} onOpenChange={setAgreeing} /> : null}
     </div>
   );
 }

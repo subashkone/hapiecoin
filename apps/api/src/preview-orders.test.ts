@@ -278,7 +278,7 @@ describe("HC-TR-368 each lock, removed one at a time, lets no request out (ADR-1
     expect((await place()).status).toBe(409);
     on.market.down = false;
     const list = PreviewOrderList.parse(await json(await on.request("/v1/preview-orders", { cookie: admin })));
-    expect(list.limits).toEqual({ maxPremium: "10", maxPerDay: 10, usedToday: 10 });
+    expect(list.limits).toEqual({ maxPremium: "10", maxPerDay: 10, usedToday: 10, waitMs: 0, inFlightMs: IN_FLIGHT_MS });
     expect(list.realMoney).toBe(true);
     expect(list.items).toHaveLength(11);
   });

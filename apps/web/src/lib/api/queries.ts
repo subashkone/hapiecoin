@@ -26,6 +26,8 @@ export const queryKeys = {
   readOnlyAccounts: ["read-only-accounts"] as const,
   accountSnapshot: (id: string) => ["read-only-accounts", "snapshot", id] as const,
   accountActivity: (id: string) => ["read-only-accounts", "activity", id] as const,
+  /** ADR-182: everything read for the single orders of a preview exchange (the agreement, the ticket, the list) sits under this. */
+  previewOrders: ["preview-orders"] as const,
   plan: ["plan"] as const,
 };
 
@@ -196,7 +198,7 @@ export function useConnectExchange() {
 }
 
 /** What a server answers that has no read-only keys to speak of: none connected, and none may be. */
-const NO_READ_ONLY: ReadOnlyAccountList = { items: [], linkable: [] };
+const NO_READ_ONLY: ReadOnlyAccountList = { items: [], linkable: [], orderable: [] };
 
 /**
  * ADR-179 (HC-SH-155): the keys connected to read an account, and the venues on which this user may connect one.
@@ -251,7 +253,8 @@ export function useConnectReadOnly() {
     mutationFn: (v: ConnectBody & { venue: Venue; secondFactor?: string | undefined }) => f.connect({ brokerId: v.brokerId, label: v.label, apiKey: v.apiKey, apiSecret: v.apiSecret }, v.secondFactor),
     onSuccess: (created, { venue }) => {
       const row: ReadOnlyAccount = { ...created, venue };
-      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: [...(prev?.items ?? []).filter((k) => k.id !== row.id), row] }));
+      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], orderable: prev?.orderable ?? [], items: [...(prev?.items ?? []).filter((k) => k.id !== row.id), row] }));
+      qc.removeQueries({ queryKey: queryKeys.previewOrders }); // ADR-182: a key connected again has no agreement, and what was read for the old one is not shown for it
       qc.removeQueries({ queryKey: queryKeys.accountSnapshot(row.id) }); // a replaced key keeps its id: what the old key read is not shown for the new one
       qc.removeQueries({ queryKey: queryKeys.accountActivity(row.id) });
     },
@@ -264,7 +267,8 @@ export function useDisconnectReadOnly() {
     mutationFn: (v: DisconnectInput) => f.disconnect(disconnectId(v), typeof v === "string" ? undefined : v.secondFactor),
     onSuccess: (_void, v) => {
       const id = disconnectId(v);
-      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], items: (prev?.items ?? []).filter((k) => k.id !== id) }));
+      qc.setQueryData<ReadOnlyAccountList>(queryKeys.readOnlyAccounts, (prev) => ({ linkable: prev?.linkable ?? [], orderable: prev?.orderable ?? [], items: (prev?.items ?? []).filter((k) => k.id !== id) }));
+      qc.removeQueries({ queryKey: queryKeys.previewOrders });
       qc.removeQueries({ queryKey: queryKeys.accountSnapshot(id) });
       qc.removeQueries({ queryKey: queryKeys.accountActivity(id) });
       void qc.invalidateQueries({ queryKey: ["strategies"] }); // a paper trade that named the key comes back without it

@@ -90,6 +90,8 @@ describe("HC-TR-368 the order port is reached from one place (ADR-181)", () => {
 
   it("HC-TR-368 only the order routes ask for an order port: no strategy, Autopilot, settlement or background job can", () => {
     expect(naming(/orderPortFor|orderPortOfUser|orderPortOf\b/)).toEqual(["main.ts", "preview-orders.ts", "routes/preview-orders.ts", "routes/shared.ts", "test-support/harness.ts", "venues.ts"]);
+    // one more name reaches a port without handing it on: which venues a user could order on, for the key list. It answers venue ids, never a port
+    expect(naming(/orderableVenues/)).toEqual(["preview-orders.ts", "routes/account-read.ts"]);
     // and of those, one file calls it to place or cancel
     expect(naming(/port\.(place|cancel)\(/)).toEqual(["routes/preview-orders.ts"]);
     // nothing builds the order client or its signature by another road: the package hands out neither, and no app names them
